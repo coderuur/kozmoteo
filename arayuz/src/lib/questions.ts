@@ -29,7 +29,17 @@ export const QUESTION_POOL = {
     "Tanrı'nın varlığı mantıkla kanıtlanamasa bile, yokluğu fikri hayatı anlamsız bir boşluğa sürükler.",
     "Hayattaki gece ile gündüz, doğum ile ölüm gibi zıtlıkların uyumu tek bir kaynağın dengesini gösterir.",
     "Yaratıcı aramaktansa, varoluşun gizemini çözülemeyen ama saygı duyulası bir soru olarak bırakmak daha dürüsttür.",
-    "Sonsuz bir yaratıcı insana akıl verdiyse, onun her kuralı sorgulamasını ve şüphe etmesini de hoş görür."
+    "Sonsuz bir yaratıcı insana akıl verdiyse, onun her kuralı sorgulamasını ve şüphe etmesini de hoş görür.",
+    "Zor zamanlarda içimden gelen dua etme isteği, insan ruhunda yüce bir sığınak arayışı olduğunu gösterir.",
+    "Evren sadece kör atomların çarpışması olamayacak kadar ince bir sanat ve anlam taşıyor.",
+    "Kader kavramı beni pasifleştirmez; tam tersine büyük bir planın parçası olduğum için huzur verir.",
+    "Tanrı'yı gökyüzünde oturan bir figür gibi değil, her şeyi ayakta tutan görünmez bir güç gibi düşünürüm.",
+    "Bilim her şeyi açıklasa bile, 'neden yokluk değil de varlık var' sorusu hep baki kalacaktır.",
+    "İnsanların başına gelen her olayda mutlaka gizli bir adalet veya ders ararım.",
+    "Yüce bir yaratıcı yoksa bile, varoluşun bu denli anlamlı hissettirmesi başlı başına büyük bir mucizedir.",
+    "Bana zarar vermediği sürece herkesin bambaşka bir Tanrı tasavvuruna sahip olması gayet doğaldır.",
+    "Bazen başıma gelen bir tesadüf o kadar yerinde olur ki, bunun rastlantı olamayacağını hissederim.",
+    "Eğer evrenin sahibi varsa, bizden beklediği şey kör itaat değil dürüst bir vicdan olmalıdır."
   ],
   rituelizm: [
     "İbadet ve düzenli ritüeller, ruhsal gelişim ve iç huzur için kesinlikle şarttır.",
@@ -61,7 +71,17 @@ export const QUESTION_POOL = {
     "Hilal, haç veya mandala gibi kadim sembollerin insanlık için derin ortak anlamlar taşıdığını düşünürüm.",
     "Evimde sadece kendime ayırdığım sessiz bir köşe bulundurmak bana güven ve huzur verir.",
     "Kurallara, biçimlere ve kılık kıyafete fazla takılmak, inancın özündeki sevgi ve iyiliği gölgeler.",
-    "Müzik üretmek, resim yapmak veya dans etmek de en az tapınak ibadetleri kadar kutsal bir deneyimdir."
+    "Müzik üretmek, resim yapmak veya dans etmek de en az tapınak ibadetleri kadar kutsal bir deneyimdir.",
+    "Sabah uyanınca pencereyi açıp iki dakika derin nefes almak bile benim için küçük bir şükür ritüelidir.",
+    "Aile büyükleriyle kurulan geleneksel sofralar ve bayram ziyaretleri ruhumu köklere bağlar.",
+    "Düzenli bir ibadet ya da meditasyon alışkanlığı olmadan zihin kolayca dağılır.",
+    "Sessiz bir mum ışığında oturmak, bazen en kalabalık sohbetlerden daha çok şey anlatır.",
+    "Bir yere dua ederek ya da iyi dileklerle adım atmak bana içsel bir güven verir.",
+    "Şekle dayalı zorunlu ibadetler bana samimi gelmez; içimden ne zaman gelirse o zaman yönelirim.",
+    "İnsanların aynı anda aynı melodiyi veya duayı söylemesi görünmez bir bağ kurar.",
+    "Günlük küçük rutinlerimin olması, hayatın belirsizliği karşısında beni ayakta tutar.",
+    "İnanç dediğin şeyi göstermek zorunda değilsin; sessiz ve görünmez yaşamak daha kıymetlidir.",
+    "Doğa yürüyüşü yaparken ya da spor yaparken de zihnen tıpkı ibadetteki gibi arındığımı hissederim."
   ],
   olum_sonrasi: [
     "Ölümden sonra bilincimin cennet veya cehennem gibi bir yerde bireysel olarak süreceğine inanıyorum.",
@@ -93,7 +113,17 @@ export const QUESTION_POOL = {
     "Sonsuz ve acımasız bir cehennem fikri, sonsuz merhametli bir yaratıcı anlayışıyla bana hiç uyuşmuyor.",
     "Hayatın tek seferlik ve sonlu olması, aldığımız her nefesi ve kurduğumuz her bağı çok daha değerli kılar.",
     "Ömür biterken keşke demek yerine, bu dünyada yaşamış olmanın şükrünü ve tatminini hissetmek isterim.",
-    "İnsanın kendi vicdanı, ölüm sonrasında yaşayacağı huzurun veya huzursuzluğun gerçek mimarıdır."
+    "İnsanın kendi vicdanı, ölüm sonrasında yaşayacağı huzurun veya huzursuzluğun gerçek mimarıdır.",
+    "Bazen daha önce hiç gitmediğim bir yeri sanki geçmişten tanıyormuşum gibi garip bir hisse kapılırım.",
+    "Ölümü düşünmek hayatımı karartmaz; tam tersine gereksiz dertleri küçültüp neyin önemli olduğunu gösterir.",
+    "Bir insan tamamen öldüğünde bilinci de kesin olarak biter; bunu kabul etmek bana dürüst geliyor.",
+    "Sevdiklerimizi kaybettiğimizde onların hatırası ve sevgisi etrafımızda sessizce yaşamaya devam eder.",
+    "Ölümden sonraki hayatı korkuyla değil merakla bekleyenlerdenim.",
+    "Eğer bir öte dünya varsa bile, insanları inancına göre değil kalbinin iyiliğine göre karşılamalıdır.",
+    "Bana sonsuz gençlik verilseydi bir süre sonra sıkılıp anlamı kaybedebileceğimi düşünüyorum.",
+    "İnsan öldüğünde bedeni dinlenir ama zihninden çıkıp başkalarına değmiş her iyilik yaşamayı sürdürür.",
+    "Ruh diye ayrı bir parça yok; bütün hislerimiz ve hafızamız beynimizin mucizevi çalışmasıdır.",
+    "Hayat bir sınavdan ziyade, deneyimleyip anlamaya geldiğimiz eşsiz bir yolculuk gibi hissettiriyor."
   ],
   dogma: [
     "Kutsal metinler, hayatın her dönemi için kesin ve asla değiştirilemez tek yol göstericidir.",
@@ -125,7 +155,17 @@ export const QUESTION_POOL = {
     "Toplumsal vicdanın en güçlü sigortası yasalardan önce insanın içindeki ilahi sorumluluk duygusudur.",
     "Sonu gelmeyen soyut felsefe tartışmaları insanı huzursuz eder; sükunet net ve köklü öğretilerde bulunur.",
     "Her çağ kendi sorularını getirir; binlerce yıl öncesinin yanıtları bugünün dünyasına artık dar geliyor.",
-    "Şüphe etmek inkâr değil; taklitten kurtulup kendi sağlam anlayışına ulaşmanın en doğal yoludur."
+    "Şüphe etmek inkâr değil; taklitten kurtulup kendi sağlam anlayışına ulaşmanın en doğal yoludur.",
+    "Ailem neye inanıyorsa ben de tartışmasız aynısını kabul etmeliydim fikri bana hiç uymuyor.",
+    "Herkesin kesinlikle uyması gereken tek bir kitap veya kural listesi olabileceğine inanmıyorum.",
+    "Bazen insan aklının yetmediği yerde büyüklerin ve kadim geleneğin tecrübesine kulak vermek gerekir.",
+    "Doğru bildiğim bir görüş bile sağlam bir karşı argümanla çürütülürse fikrimi değiştirebilirim.",
+    "Sorgulamaya kapalı ortamlarda gerçek erdem değil, sadece korkuya dayalı bir uyum yetişir.",
+    "Modern bilimin ve özgür aklın ürettiği ilkeler, insanlığı geçmişin baskılarından kurtarmıştır.",
+    "Net sınırlar ve kesin kurallar olmasa insanlar zamanla kendi bencilliğinin içinde kaybolur.",
+    "Farklı inançlardan ve görüşlerden insanlarla oturup kendi doğrularımı tartışmak ufkumu açar.",
+    "Bir şeyi sırf atalarımız öyle yaptı diye sürdürmek bana mantıklı gelmiyor.",
+    "İnsanın kendi hayatını anlamlandırmak için kimsenin onayına ya da yazılı kuralına ihtiyacı yoktur."
   ],
   doga: [
     "Evren ve doğanın ta kendisi benim için yaratıcının görünen yüzüdür.",
@@ -157,7 +197,17 @@ export const QUESTION_POOL = {
     "Yüzüme vuran rüzgar ve yaprak sesleri, gündelik hayatın bütün stresini silip atmaya yeter.",
     "Yeryüzü kendi kendini onaran canlı bir sistem gibidir; biz de onun üzerinde yaşayan geçici yolcularız.",
     "Bedenimizdeki atomların milyarlarca yıl önce sönmüş yıldızlardan geldiğini bilmek beni kozmosa bağlıyor.",
-    "Hayvanları ve doğayı yalnızca insanın tüketimi için var olmuş kaynaklar saymak büyük bir kibirdir."
+    "Hayvanları ve doğayı yalnızca insanın tüketimi için var olmuş kaynaklar saymak büyük bir kibirdir.",
+    "Deniz kenarında ya da ormanın içinde yürümek bana psikolojik bir terapiden daha hızlı iyi gelir.",
+    "İnsanlığın en büyük hatası, kendini doğanın efendisi sanıp onun ritmini bozmasıdır.",
+    "Yağmur yağarken toprağın kokusunu duymak, içimde tarif edemediğim eski bir aidiyet uyandırır.",
+    "Sadece insanı kurtarmak için doğadaki diğer canlıları feda etmek adil değildir.",
+    "Gökyüzüne baktığımda evrenin büyüklüğü beni korkutmuyor, tam tersine dertlerimi hafifletiyor.",
+    "Doğanın işleyişi bazen acımasız görünse de arkasında kusursuz bir yenilenme ve denge vardır.",
+    "Büyük şehirlerin gürültüsü içinde yaşarken insan kendi öz sesini duymakta zorlanır.",
+    "Bir bitkiye bakmak ya da bir hayvanın sorumluluğunu almak insanı gerçekten yumuşatır ve büyütür.",
+    "Doğa sadece manzara değil; bizim hem ilk yuvamız hem de son sığınağımızdır.",
+    "İnsanın ürettiği hiçbir yapay ışık, gerçek bir yıldızlı gecenin ya da gün batımının yerini tutamaz."
   ],
   senaryolar: [
     {
@@ -239,8 +289,127 @@ export const QUESTION_POOL = {
         { label: "Kabul etmem; beni ben yapan şey sevdiklerimle yaşadığım küçük anılardır.", val: 0.8 },
         { label: "Yalnızca ömrümün son gününde bunu deneyimlemek isterim.", val: 0.5 }
       ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Bir düğmeye basarsan dünyadaki tüm yoksulluk ve savaşlar tamamen bitecek; ama bunun bedeli olarak tüm insanlık sanat, müzik ve edebiyat yeteneğini sonsuza dek kaybedecek. Basar mısın?",
+      options: [
+        { label: "Hemen basarım; acı çekmeyen tek bir çocuğun hayatı tüm sanatlardan değerlidir.", val: 0.2 },
+        { label: "Basmam; anlam, güzellik ve estetik olmadan yaşanacak hayat mekanikleşir.", val: 0.8 },
+        { label: "Başka bir çözüm ararım; insanlığın ruhunu feda etmeyi seçemem.", val: 0.5 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Yaptığın büyük bir hata sonucu kimsenin bilmediği ama bir şehri kurtarabilecek önemli bir gerçeği öğrendin. Gerçeği açıklarsan ömrün boyu haksız yere suçlu damgası yiyeceksin. Ne yaparsın?",
+      options: [
+        { label: "Adımın lekelenmesini göze alır, binlerce insan için gerçeği açıklarım.", val: 0.8 },
+        { label: "Önce kendimi ve ailemi korurum; suçu tek başıma üstlenmek adil değil.", val: 0.2 },
+        { label: "Gerçeği anonim yollarla yetkililere ulaştırmaya çalışırım.", val: 0.5 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Bilim insanları gelecekteki tüm insanların doğuştan tamamen barışçıl ve öfkesiz olmasını sağlayan bir müdahale geliştirdi; fakat artık kimse büyük tutkular veya cesur isyanlar da yaşamayacak. Onaylar mısın?",
+      options: [
+        { label: "Onaylarım; huzurlu ve şiddetsiz bir dünya öfkeli bir özgürlükten iyidir.", val: 0.3 },
+        { label: "Onaylamam; özgür irade olmadan yaşanan iyilik gerçek iyilik sayılmaz.", val: 0.9 },
+        { label: "Yalnızca gönüllü yetişkinlerin kendi rızasıyla seçebilmesini savunurum.", val: 0.5 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Ölmeden önceki son 24 saatini seçebiliyorsun. Hangisini yaşamak isterdin?",
+      options: [
+        { label: "Sevdiklerimle hiçbir maske olmadan baş başa, sakin bir masa etrafında vedalaşmayı.", val: 0.7 },
+        { label: "Yüksek bir dağın zirvesinde tek başıma doğayı ve gökyüzünü seyretmeyi.", val: 0.9 },
+        { label: "Hayatım boyunca ürettiğim işlerin ve düşüncelerin bir insanda iz bıraktığını görmeyi.", val: 0.3 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Çok yakın bir dostun senden asla kimseye söylememeni isteyerek ciddi bir sırrını paylaştı; fakat birkaç gün sonra bu sırrın başka masum birine büyük zarar vereceğini anladın. Ne yaparsın?",
+      options: [
+        { label: "Dostumu kaybedecek olsam da masumu korumak için müdahale ederim.", val: 0.2 },
+        { label: "Önce dostumun karşısına dikilir, gerçeği kendisinin düzeltmesi için baskı yaparım.", val: 0.6 },
+        { label: "Verilen söz ve emanet kutsaldır; doğrudan ihbar edemem.", val: 0.9 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Bir gün hafızandan sadece tek bir tür bilgiyi tamamen silmek zorundasın. Hangisinden vazgeçerdin?",
+      options: [
+        { label: "Başkalarından duyduğum tüm kalıp yargılardan ve toplumsal kurallardan.", val: 0.1 },
+        { label: "Geleceğe dair tüm mantıksal planlarımdan ve endişelerimden.", val: 0.6 },
+        { label: "Geçmişteki tüm kırgınlıklarımdan ve pişmanlıklarımdan.", val: 0.8 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Yalnızca senin duyabildiğin içsel bir ses, yıllardır doğru bildiğin bir geleneği bırakıp tamamen belirsiz bir yola çıkmanı söylüyor. Herkes sana deli gözüyle bakacak. Gider misin?",
+      options: [
+        { label: "Giderim; kalabalığın onayı için kendi hakikatime ihanet edemem.", val: 0.8 },
+        { label: "Gitmem; yüzlerce yıllık ortak akıl ve düzen bireysel hislerden daha sağlamdır.", val: 0.1 },
+        { label: "Adım adım sınar, somut işaretler gördükçe yolumu değiştiririm.", val: 0.5 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Yapay zekâ sayesinde vefat etmiş bir yakınının tüm ses ve anılarıyla seninle birebir konuşabilen kusursuz bir kopyası üretilebiliyor. Onunla konuşur musun?",
+      options: [
+        { label: "Konuşurum; vedalaşamadığım cümleleri kurmak kalbime iyi gelir.", val: 0.3 },
+        { label: "Konuşmam; yas da ölümün doğallığı da gerçektir, sahtesi gerçeği kirletir.", val: 0.8 },
+        { label: "Sadece sesini bir kez duyup ardından tamamen kapatırdım.", val: 0.5 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Dünyanın bir köşesinde hiç kimsenin görmediği çok güzel, nadir bir ormanı koruman için bütün teknolojik ayrıcalıklarından ve konforundan vazgeçmen isteniyor. Vazgeçer misin?",
+      options: [
+        { label: "Vazgeçerim; doğanın sessiz bir parçasını yaşatmak modern konfordan kıymetlidir.", val: 0.9 },
+        { label: "Vazgeçmem; insanlığın bugünkü teknolojik hayatı da kendi başına değerlidir.", val: 0.1 },
+        { label: "Teknolojiyi doğayı korumak ve büyütmek için bir araca çevirmeyi savunurum.", val: 0.5 }
+      ]
+    },
+    {
+      text: "HAYATİ İKİLEM: Hayatının geri kalanında ya her sorunun kesin ve değişmez bir cevabına sahip olacaksın ya da hiçbir kesin cevap olmadan ömrün boyu merakla arayacaksın. Hangisini seçersin?",
+      options: [
+        { label: "Kesin cevabı seçerim; insan ruhu ancak net bir hakikate yaslanınca huzur bulur.", val: 0.9 },
+        { label: "Bitmeyen arayışı seçerim; cevaplar zihni dondurur, sorular ise canlı tutar.", val: 0.1 },
+        { label: "Temel ahlaki pusulam kesin olsun, evrenin geri kalanı ise meraka açık kalsın.", val: 0.5 }
+      ]
     }
   ]
+};
+
+const SEEN_QUESTIONS_KEY = 'kozmo_seen_questions';
+const SEEN_DILEMMAS_KEY = 'kozmo_seen_dilemmas';
+
+const readSeenSet = (key: string): Set<string> => {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed) : new Set();
+  } catch {
+    return new Set();
+  }
+};
+
+const writeSeenSet = (key: string, items: Set<string>, maxPoolSize: number) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const arr = Array.from(items);
+    const trimmed = arr.length >= maxPoolSize ? arr.slice(-Math.floor(maxPoolSize * 0.3)) : arr;
+    localStorage.setItem(key, JSON.stringify(trimmed));
+  } catch {}
+};
+
+// Öncelikle daha önce görülmemiş sorulardan çeken akıllı tekrarsız seçici
+export const pickUnseenFirst = <T,>(
+  pool: T[],
+  count: number,
+  seenSet: Set<string>,
+  getKey: (item: T) => string
+): T[] => {
+  const unseen = shuffleArray(pool.filter((item) => !seenSet.has(getKey(item))));
+  if (unseen.length >= count) {
+    return unseen.slice(0, count);
+  }
+  const seen = shuffleArray(pool.filter((item) => seenSet.has(getKey(item))));
+  return [...unseen, ...seen].slice(0, Math.min(count, pool.length));
 };
 
 // Fisher-Yates karıştırma algoritması (Tamamen tarafsız ve tekrarsız)
@@ -302,6 +471,9 @@ export const generateRandomizedTest = (totalQuestions: number, dilemmaCount: num
     QUESTION_POOL.doga,
   ];
 
+  const seenQuestions = readSeenSet(SEEN_QUESTIONS_KEY);
+  const seenDilemmas = readSeenSet(SEEN_DILEMMAS_KEY);
+
   const baseCount = Math.floor(totalQuestions / categories.length);
   const remainder = totalQuestions % categories.length;
   const extraCategories = new Set(shuffleArray([0, 1, 2, 3, 4]).slice(0, remainder));
@@ -309,19 +481,26 @@ export const generateRandomizedTest = (totalQuestions: number, dilemmaCount: num
   const taggedItems: { text: string; categoryIndex: number }[] = [];
   categories.forEach((pool, catIdx) => {
     const count = baseCount + (extraCategories.has(catIdx) ? 1 : 0);
-    const picked = getRandomSample(pool, count);
-    picked.forEach((text) => taggedItems.push({ text, categoryIndex: catIdx }));
+    const picked = pickUnseenFirst(pool, count, seenQuestions, (item) => item);
+    picked.forEach((text) => {
+      taggedItems.push({ text, categoryIndex: catIdx });
+      seenQuestions.add(text);
+    });
   });
 
   // Tüm kategorilerdeki soruları kendi aralarında karıştır (her test benzersiz sıra)
   const mixed = shuffleArray(taggedItems);
 
-  // İkilemlerin hem kendisini hem şık sıralamasını karıştır
-  const rawDilemmas = getRandomSample(QUESTION_POOL.senaryolar, dilemmaCount);
+  // İkilemlerin hem kendisini (görülmemiş öncelikli) hem şık sıralamasını karıştır
+  const rawDilemmas = pickUnseenFirst(QUESTION_POOL.senaryolar, dilemmaCount, seenDilemmas, (d) => d.text);
+  rawDilemmas.forEach((d) => seenDilemmas.add(d.text));
   const dilemmas = rawDilemmas.map((d) => ({
     ...d,
     options: shuffleArray(d.options),
   }));
+
+  writeSeenSet(SEEN_QUESTIONS_KEY, seenQuestions, 200);
+  writeSeenSet(SEEN_DILEMMAS_KEY, seenDilemmas, QUESTION_POOL.senaryolar.length);
 
   return {
     questions: mixed.map((item) => item.text),
