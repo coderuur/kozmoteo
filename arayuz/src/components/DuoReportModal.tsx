@@ -45,7 +45,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
   const handleCopyShareLink = () => {
     playCosmicChime(soundEnabled);
     if (typeof window !== 'undefined') {
-      const shareText = `Bizim Kozmo-Teo felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} 🔥 Bakalım seninki kaç: ${window.location.origin}`;
+      const shareText = `Bizim Kozmo-Teo felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} Bakalım seninki kaç: ${window.location.origin}`;
       navigator.clipboard.writeText(shareText);
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);

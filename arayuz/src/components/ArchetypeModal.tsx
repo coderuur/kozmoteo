@@ -408,7 +408,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
             fontSize: '12px'
           }}
         >
-          ✨ Tüm Seriyi İndir — Story Paketi
+          Tüm Seriyi İndir — Story Paketi
         </button>
 
         <button

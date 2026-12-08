@@ -363,7 +363,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
                 boxShadow: '0 4px 25px rgba(212, 175, 55, 0.3)'
               }}
             >
-              🚀 Şimdi Sen De Kendi Testini Çöz & Arkadaşlarına Meydan Oku!
+              Şimdi Sen De Kendi Testini Çöz & Arkadaşlarına Meydan Oku!
             </button>
           </div>
         )}

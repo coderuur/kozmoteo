@@ -228,7 +228,7 @@ export const getDuoRelationshipReport = (
     dynamics = `İkiniz de aynı arketipin • ${userResult.archetype} • frekansındasınız. Birbirinizin cümlelerini henüz söylemeden tamamlarsınız. Gece konuşmalarınız saatlerce sürer çünkü dünyayı aynı filtreden seyrediyorsunuz. Ancak dikkat: Birbirinizin kör noktalarını göremezsiniz; biri batarken diğeri onu kurtarmak yerine batışı felsefi olarak onaylayabilir!`;
     biggestFightTopic = "Kim daha tutarlı bir varoluşçu / inançlı? Küçük detaylardaki felsefi kibir tartışmaları.";
     secretBond = "Dünyada kimsenin anlamadığı o garip şakaları ve varoluşsal sancıları sadece siz ikiniz anlıyorsunuz.";
-    verdictBadge = "🔥 %98 Ruh İkizi";
+    verdictBadge = "%98 Ruh İkizi";
   } else if (isNihilist && isTheist) {
     compatibility = 84;
     conflictRisk = 88;

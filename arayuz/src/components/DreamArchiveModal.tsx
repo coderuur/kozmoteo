@@ -174,14 +174,14 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
             <button
               onClick={handleInterpret}
               disabled={isLoading || dreamText.trim().length < 10}
-              style={{ width: '100%', padding: '14px', background: isLoading || dreamText.trim().length < 10 ? '#1e1a2e' : 'linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%)', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#4b5563' : '#ffffff', borderRadius: '10px', fontWeight: 'bold', fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.3s' }}
+              style={{ width: '100%', padding: '14px', background: isLoading || dreamText.trim().length < 10 ? '#1c1a24' : 'linear-gradient(135deg, #D4AF37 0%, #997618 100%)', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#4b5563' : '#09090d', borderRadius: '10px', fontWeight: 'bold', fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.3s' }}
             >
-              {isLoading ? '🌙 Yıldızlar yorumlanıyor...' : '🌙 Felsefi Yorum Al'}
+              {isLoading ? 'Rüya yorumlanıyor...' : 'Felsefi Yorum Al'}
             </button>
 
-            <div style={{ marginTop: '16px', backgroundColor: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.2)', borderRadius: '8px', padding: '12px' }}>
+            <div style={{ marginTop: '16px', backgroundColor: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '8px', padding: '12px' }}>
               <p style={{ color: '#94a3b8', fontSize: '12px', lineHeight: '1.6', margin: 0 }}>
-                <strong style={{ color: '#c4b5fd' }}>Not:</strong> Rüyalar yalnızca yerel cihazında saklanır, sunucuya gönderilmez. Yorumlar arketip vektörüne göre kişiselleştirilir.
+                <strong style={{ color: '#FFE699' }}>Not:</strong> Rüyalar yalnızca yerel cihazında saklanır, sunucuya gönderilmez. Yorumlar arketip vektörüne göre kişiselleştirilir.
               </p>
             </div>
           </>
@@ -190,10 +190,9 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
         {activeTab === 'archive' && (
           <>
             {dreams.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px 20px', backgroundColor: '#13111f', borderRadius: '10px', border: '1px dashed #2d2645' }}>
-                <p style={{ fontSize: '36px', marginBottom: '12px' }}>🌙</p>
-                <p style={{ color: '#9ca3af', fontSize: '14px' }}>Henüz hiç rüya kaydın yok. İlk rüyanı anlat!</p>
-                <button onClick={() => setActiveTab('write')} style={{ marginTop: '12px', padding: '8px 20px', background: 'rgba(167,139,250,0.2)', border: '1px solid #7c3aed', color: '#c4b5fd', borderRadius: '20px', cursor: 'pointer', fontSize: '12px' }}>
+              <div style={{ textAlign: 'center', padding: '40px 20px', backgroundColor: '#111116', borderRadius: '10px', border: '1px dashed rgba(212,175,55,0.25)' }}>
+                <p style={{ color: '#9ca3af', fontSize: '14px', marginBottom: '12px' }}>Henüz hiç rüya kaydın yok. İlk rüyanı anlat.</p>
+                <button onClick={() => setActiveTab('write')} style={{ marginTop: '4px', padding: '8px 20px', background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.45)', color: '#FFE699', borderRadius: '20px', cursor: 'pointer', fontSize: '12px' }}>
                   Rüya Yaz →
                 </button>
               </div>

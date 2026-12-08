@@ -8,7 +8,7 @@ interface EvolutionModalProps {
 
 const GOLD = '#D4AF37';
 const GOLD_LIGHT = '#FFE699';
-const PURPLE = '#8b5cf6';
+const PURPLE = '#c08457';
 
 export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
   const [log, setLog] = useState<EvolutionEntry[]>([]);

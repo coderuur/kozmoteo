@@ -743,10 +743,10 @@ export default function Home() {
           </span>
         </div>
 
-        <h1 style={{ textAlign: 'center', color: '#FFE699', fontSize: '2.5rem', marginBottom: '10px', letterSpacing: '2px', textShadow: '0 0 25px rgba(212, 175, 55, 0.3)' }}>
+        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: '2.5rem', marginBottom: '10px', letterSpacing: '2px', textShadow: '0 0 25px rgba(212, 175, 55, 0.3)' }}>
           Aslında Neye İnanıyorsun?
         </h1>
-        <p style={{ textAlign: 'center', color: '#cbd5e1', fontSize: '15px', letterSpacing: '0.5px', marginBottom: '35px', maxWidth: '580px', margin: '0 auto 35px auto', lineHeight: '1.6' }}>
+        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: '15px', letterSpacing: '0.5px', marginBottom: '35px', maxWidth: '580px', margin: '0 auto 35px auto', lineHeight: '1.6' }}>
           Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 30 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?
         </p>
 

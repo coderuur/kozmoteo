@@ -1,8 +1,9 @@
-from fastapi import FastAPI, Depends, UploadFile, File, Form, HTTPException, WebSocket, WebSocketDisconnect, Header, Query
+from fastapi import FastAPI, Depends, UploadFile, File, Form, HTTPException, WebSocket, WebSocketDisconnect, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
+import re
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -520,6 +521,16 @@ def verify_room_access(session: models.MatchSession | None, room_token: str | No
         if not room_token or not secrets.compare_digest(session.room_secret, room_token.strip()):
             raise HTTPException(status_code=403, detail="Bu sohbet odasına erişim yetkiniz yok.")
 
+RATE_LIMIT_BUCKETS: dict[str, list[float]] = collections.defaultdict(list)
+
+def check_rate_limit(key: str, max_requests: int = 15, window_seconds: int = 60):
+    now = time.time()
+    recent = [ts for ts in RATE_LIMIT_BUCKETS[key] if now - ts < window_seconds]
+    if len(recent) >= max_requests:
+        raise HTTPException(status_code=429, detail="Çok fazla istek gönderildi. Lütfen biraz bekleyin.")
+    recent.append(now)
+    RATE_LIMIT_BUCKETS[key] = recent
+
 class RegisterAnonymousInput(BaseModel):
     username: str
     password: str
@@ -550,10 +561,13 @@ def health_check():
 # --- KIMLIK DOGRULAMA & KOZMIK PASAPORT UÇ NOKTALARI ---
 
 @app.post("/api/auth/register-anonymous")
-def register_anonymous(data: RegisterAnonymousInput, db: Session = Depends(get_db)):
-    clean_username = html.escape(data.username.strip().lower())
-    if len(clean_username) < 3 or len(clean_username) > 30:
-        raise HTTPException(status_code=400, detail="Kullanıcı adı 3 ile 30 karakter arasında olmalıdır.")
+def register_anonymous(data: RegisterAnonymousInput, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"register:{client_ip}", max_requests=10, window_seconds=60)
+    raw_username = data.username.strip().lower()
+    if not re.match(r"^[a-z0-9_.-]{3,30}$", raw_username):
+        raise HTTPException(status_code=400, detail="Kullanıcı adı 3-30 karakter arası sadece harf, rakam ve _ . - içerebilir.")
+    clean_username = raw_username
     if len(data.password) < 4:
         raise HTTPException(status_code=400, detail="Şifre en az 4 karakter olmalıdır.")
 
@@ -585,7 +599,9 @@ def register_anonymous(data: RegisterAnonymousInput, db: Session = Depends(get_d
     }
 
 @app.post("/api/auth/login-anonymous")
-def login_anonymous(data: LoginAnonymousInput, db: Session = Depends(get_db)):
+def login_anonymous(data: LoginAnonymousInput, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"login:{client_ip}", max_requests=12, window_seconds=60)
     clean_username = data.username.strip().lower()
     user = db.query(models.User).filter(models.User.username == clean_username).first()
     if not user or not user.hashed_password:
@@ -827,19 +843,37 @@ def match_with_religion(data: VectorInput):
 
 @app.post("/api/verify-and-register")
 async def verify_user(
+    request: Request,
     username: str = Form("Anonim"),
     gender: str = Form("male"),
     vector: str = Form("[]"),
     file: UploadFile = File(...),
     db: Session = Depends(get_db)
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"voice:{client_ip}", max_requests=10, window_seconds=60)
+
+    allowed_exts = {".wav", ".webm", ".ogg", ".mp3", ".m4a"}
+    raw_ext = os.path.splitext(file.filename or "")[1].lower()
+    file_ext = raw_ext if raw_ext in allowed_exts else ".wav"
+    if raw_ext and raw_ext not in allowed_exts:
+        raise HTTPException(status_code=400, detail="Yalnızca ses dosyaları (.wav, .webm, .ogg, .mp3, .m4a) yüklenebilir.")
+
     os.makedirs("uploads", exist_ok=True)
-    file_ext = os.path.splitext(file.filename)[1] or ".wav"
     temp_path = f"uploads/{uuid.uuid4().hex}{file_ext}"
+    max_bytes = 5 * 1024 * 1024  # 5 MB sınır
 
     try:
+        total_read = 0
         with open(temp_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+            while True:
+                chunk = await file.read(65536)
+                if not chunk:
+                    break
+                total_read += len(chunk)
+                if total_read > max_bytes:
+                    raise HTTPException(status_code=413, detail="Ses dosyası boyutu en fazla 5 MB olabilir.")
+                buffer.write(chunk)
 
         result = security.verify_voice_identity(temp_path, gender)
     finally:

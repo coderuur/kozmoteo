@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { MotionPolish } from '../components/MotionPolish'
 
 export const viewport: Viewport = {
   themeColor: '#07060c',
@@ -26,7 +27,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="tr" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <MotionPolish />
+        {children}
+      </body>
     </html>
   )
 }
