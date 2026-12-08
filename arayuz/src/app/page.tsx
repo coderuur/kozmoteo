@@ -32,6 +32,19 @@ import { PulseDashboard } from '../components/PulseDashboard';
 import { getBrutalTruth, decodeSoulDuel, SoulDuelData, getHumanizedPersona } from '../lib/viral';
 import { getPhilosophyDeepDive } from '../lib/philosophyData';
 
+const PHILOSOPHY_FRAGMENTS = [
+  { text: "Zihnin kalitesi, düşüncelerinin rengini belirler.", author: "Marcus Aurelius" },
+  { text: "Suyun yumuşaklığı, kayanın sertliğini zamanla aşar.", author: "Laozi" },
+  { text: "Ne arıyorsan, o da seni aramaktadır.", author: "Mevlana" },
+  { text: "Kışın ortasında, içimde yenilmez bir yaz olduğunu öğrendim.", author: "Albert Camus" },
+  { text: "İnsan özgürlüğünü, neyin elinde olduğunu bildiği an kazanır.", author: "Epiktetos" },
+  { text: "Ne biliyorum ki? Bilgelik, şüpheyle dürüst kalabilmektir.", author: "Michel de Montaigne" },
+  { text: "Bizler, evrenin kendi kendini tanımasının bir yoluyuz.", author: "Carl Sagan" },
+  { text: "İlim ilim bilmektir, ilim kendin bilmektir.", author: "Yunus Emre" },
+  { text: "Ağlamamak, gülmemek, küçümsememek; yalnızca anlamak.", author: "Baruch Spinoza" },
+  { text: "Kendi içine dön ve bak; fazlalıkları yonttukça öz görünür.", author: "Plotinos" },
+];
+
 export default function Home() {
   const [testType, setTestType] = useState<'short' | 'medium' | 'long' | null>(null);
   const [currentQuestions, setCurrentQuestions] = useState<string[]>([]);
@@ -41,6 +54,7 @@ export default function Home() {
   const [activeScale, setActiveScale] = useState<AnswerScaleOption[]>(ANSWER_SCALE_VARIANTS[0]);
   const [personalSignature, setPersonalSignature] = useState<string>('');
   const [explorerCount, setExplorerCount] = useState<number>(1428);
+  const [fragmentIndex, setFragmentIndex] = useState<number>(0);
   const [dilemmaVector, setDilemmaVector] = useState<number[]>([]);
   const [result, setResult] = useState<MatchResult | null>(null);
   const [pastVector, setPastVector] = useState<number[] | null>(null);
@@ -119,6 +133,7 @@ export default function Home() {
       const hourOffset = new Date().getHours();
       const jitter = Math.floor(Math.random() * 19);
       setExplorerCount(1180 + daysSince * 6 + hourOffset + jitter);
+      setFragmentIndex(Math.floor(Math.random() * PHILOSOPHY_FRAGMENTS.length));
     } catch {}
 
     // 0. Oturum Kontrolü (Token & Kullanıcı)
@@ -749,12 +764,60 @@ export default function Home() {
           </span>
         </div>
 
-        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: 'clamp(1.7rem, 6vw, 2.5rem)', marginBottom: '10px', letterSpacing: '1.5px', lineHeight: 1.2, textShadow: '0 0 25px rgba(212, 175, 55, 0.3)' }}>
+        {/* Minimal Geometrik Astrolab Pusula Amblemi */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }} aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+            <g className="kozmo-astrolabe-ring">
+              <circle cx="20" cy="20" r="17" stroke="rgba(212, 175, 55, 0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
+              <line x1="20" y1="2" x2="20" y2="7" stroke="#D4AF37" strokeWidth="1" />
+              <line x1="20" y1="33" x2="20" y2="38" stroke="#D4AF37" strokeWidth="1" />
+              <line x1="2" y1="20" x2="7" y2="20" stroke="#D4AF37" strokeWidth="1" />
+              <line x1="33" y1="20" x2="38" y2="20" stroke="#D4AF37" strokeWidth="1" />
+            </g>
+            <circle cx="20" cy="20" r="10" stroke="rgba(255, 230, 153, 0.45)" strokeWidth="0.8" />
+            <polygon points="20,12 22.4,20 20,28 17.6,20" fill="rgba(255, 230, 153, 0.8)" />
+          </svg>
+        </div>
+
+        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: 'clamp(1.9rem, 6.5vw, 2.85rem)', fontWeight: 500, marginBottom: '10px', letterSpacing: '1.2px', lineHeight: 1.15, textShadow: '0 0 25px rgba(212, 175, 55, 0.28)' }}>
           Aslında Neye İnanıyorsun?
         </h1>
-        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13.5px, 3.6vw, 15px)', letterSpacing: '0.3px', marginBottom: '28px', maxWidth: '580px', margin: '0 auto 28px auto', lineHeight: '1.6', padding: '0 4px' }}>
+        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13.5px, 3.6vw, 15px)', letterSpacing: '0.3px', marginBottom: '24px', maxWidth: '580px', margin: '0 auto 24px auto', lineHeight: '1.65', padding: '0 4px' }}>
           Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?
         </p>
+
+        {/* Etkileşimli Editoryal Günün Fragmanı (Yalnızca Giriş Ekranında) */}
+        {!testType && !result && (
+          <div className="kozmo-fragment-card" style={{ maxWidth: '540px', margin: '0 auto 26px auto', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: '8px', textAlign: 'center' }}>
+            <p className="kozmo-serif" style={{ margin: 0, fontSize: 'clamp(15px, 4vw, 17px)', fontStyle: 'italic', color: '#f1f5f9', lineHeight: 1.5 }}>
+              "{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}"
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '1.5px', textTransform: 'uppercase', fontWeight: 600 }}>
+                — {PHILOSOPHY_FRAGMENTS[fragmentIndex].author}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setFragmentIndex((prev) => (prev + 1) % PHILOSOPHY_FRAGMENTS.length);
+                  playTone(540, 'sine', 0.14, soundEnabled);
+                }}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255, 230, 153, 0.25)',
+                  color: '#cbd5e1',
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  fontSize: '10.5px',
+                  cursor: 'pointer',
+                  letterSpacing: '0.4px'
+                }}
+              >
+                Yeni Düşünce ↻
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* SONUÇ EKRANI */}
         {result && (
