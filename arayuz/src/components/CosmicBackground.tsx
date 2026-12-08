@@ -11,18 +11,22 @@ export const CosmicBackground: React.FC = () => {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    // Render at 0.5x resolution for crisp soft stars with 4x less GPU fillrate
+    let width = (canvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5)));
+    let height = (canvas.height = Math.max(240, Math.floor(window.innerHeight * 0.5)));
 
     let resizeTimer: NodeJS.Timeout;
     const handleResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (!canvas) return;
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      }, 150);
+        width = canvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5));
+        height = canvas.height = Math.max(240, Math.floor(window.innerHeight * 0.5));
+      }, 200);
     };
     window.addEventListener('resize', handleResize);
 
@@ -43,8 +47,12 @@ export const CosmicBackground: React.FC = () => {
     let lastTime = performance.now();
 
     const render = (time: number) => {
-      // 30fps veya zaman delta kontrolü ile pürüzsüz akış
-      if (time - lastTime < 32) {
+      if (document.hidden) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+      // ~20fps calm ambient drift to keep GPU/CPU usage near zero
+      if (time - lastTime < 50) {
         animationFrameId = requestAnimationFrame(render);
         return;
       }

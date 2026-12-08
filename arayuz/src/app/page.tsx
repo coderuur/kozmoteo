@@ -543,8 +543,7 @@ export default function Home() {
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '10px 18px',
-        backgroundColor: 'rgba(15, 13, 22, 0.75)',
-        backdropFilter: 'blur(12px)',
+        backgroundColor: 'rgba(15, 13, 22, 0.96)',
         border: '1px solid rgba(255, 230, 153, 0.15)',
         borderRadius: '999px',
         boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4)'
@@ -701,7 +700,7 @@ export default function Home() {
 
       {/* TEST ESNASINDA ÜST BİLGİ & KARARLILIK ÇUBUĞU */}
       {testType && !result && (
-        <div style={{ maxWidth: '720px', margin: '0 auto 25px auto', position: 'sticky', top: '15px', zIndex: 50, backgroundColor: 'rgba(15, 13, 24, 0.92)', backdropFilter: 'blur(10px)', border: '1px solid rgba(212, 175, 55, 0.5)', borderRadius: '12px', padding: '14px 20px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' }}>
+        <div style={{ maxWidth: '720px', margin: '0 auto 25px auto', position: 'sticky', top: '15px', zIndex: 50, backgroundColor: 'rgba(15, 13, 24, 0.97)', border: '1px solid rgba(212, 175, 55, 0.5)', borderRadius: '12px', padding: '14px 20px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#FFE699', marginBottom: '8px', fontWeight: 'bold' }}>
             <span className="pulse">● Canlı Bilinçaltı Analizi</span>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -752,7 +751,7 @@ export default function Home() {
 
         {/* SONUÇ EKRANI */}
         {result && (
-          <div style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: 'rgba(13, 11, 20, 0.85)', backdropFilter: 'blur(8px)', border: '1px solid #D4AF37', borderRadius: '12px', textAlign: 'center', boxShadow: '0 0 40px rgba(212, 175, 55, 0.2)' }}>
+          <div style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: 'rgba(13, 11, 20, 0.96)', border: '1px solid #D4AF37', borderRadius: '12px', textAlign: 'center', boxShadow: '0 0 40px rgba(212, 175, 55, 0.2)' }}>
             <p style={{ color: '#9ca3af', fontSize: '13px', letterSpacing: '3px', textTransform: 'uppercase' }}>Bilinçaltı İnanç Eşleşmesi</p>
             <h3 style={{ margin: '10px 0', color: '#f8fafc', fontSize: '2.2rem', fontFamily: 'Georgia, serif' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
             <h2 style={{ margin: '0 0 10px 0', color: '#FFE699', fontSize: '3.4rem', textShadow: '0 0 25px rgba(212, 175, 55, 0.4)' }}>%{result.similarity_percentage}</h2>
@@ -1527,7 +1526,7 @@ export default function Home() {
           <div>
             {/* 1. KART / STEPPER MODU (Mobil & Odaklanmış Görünüm) */}
             {viewMode === 'stepper' ? (
-              <div style={{ backgroundColor: 'rgba(17, 15, 28, 0.92)', backdropFilter: 'blur(8px)', padding: '35px 25px', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}>
+              <div style={{ backgroundColor: 'rgba(17, 15, 28, 0.97)', padding: '35px 25px', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}>
                 {/* Soru Sayacı */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px', fontSize: '13px', color: '#FFE699', letterSpacing: '1px' }}>
                   <span>✦ {currentStep < currentQuestions.length ? `SORU ${currentStep + 1} / ${currentQuestions.length}` : 'HAYATİ İKİLEM'}</span>
