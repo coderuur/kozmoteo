@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { MatchResult, MatchSessionData, ChatMessageItem } from '../lib/types';
 import { QUESTION_POOL, getRandomSample, generateRandomizedTest, pickRandomScale, ANSWER_SCALE_VARIANTS, AnswerScaleOption } from '../lib/questions';
 import { compressVectorTo5D, getCategoryOrderedVector } from '../lib/dictionary';
-import { playTone, playCosmicChime, toggleCosmicAmbient } from '../lib/audio';
+import { playTone, playCosmicChime, startCosmicAmbient, stopCosmicAmbient, unlockAmbientAudio } from '../lib/audio';
 import { getApiUrl } from '../lib/api';
 
 import { CosmicBackground } from '../components/CosmicBackground';
@@ -158,7 +158,7 @@ export default function Home() {
 
   const [showModal, setShowModal] = useState(false);
   const [showArchetype, setShowArchetype] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabled = true;
 
   // Sosyal Tanışma & Anonim Ağ Durumları
   const [socialStep, setSocialStep] = useState<
@@ -250,17 +250,36 @@ export default function Home() {
       // sessiz geç
     }
 
-    // 5. 432 Hz Kozmik Tınıyı anında başlat (Doğrudan Mount + Mikro Etkileşim Serbest Bırakıcı)
-    toggleCosmicAmbient(true);
+    // 5. Rahatlatıcı arka plan müziğini başlat (otomatik veya ilk kullanıcı etkileşiminde açılır)
+    let audioDisposed = false;
+    const audioUnlockEvents = ['pointerdown', 'touchstart', 'keydown', 'click'] as const;
 
-    const unlockAudio = () => {
-      toggleCosmicAmbient(true);
-      const events = ['pointerdown', 'pointermove', 'touchstart', 'scroll', 'wheel', 'keydown', 'focus'];
-      events.forEach(ev => window.removeEventListener(ev, unlockAudio));
+    const detachAudioListeners = () => {
+      audioUnlockEvents.forEach((ev) => window.removeEventListener(ev, unlockAudio));
     };
 
-    const audioUnlockEvents = ['pointerdown', 'pointermove', 'touchstart', 'scroll', 'wheel', 'keydown', 'focus'];
-    audioUnlockEvents.forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true, once: true }));
+    const unlockAudio = () => {
+      unlockAmbientAudio().then((started) => {
+        if (audioDisposed) {
+          stopCosmicAmbient();
+          detachAudioListeners();
+          return;
+        }
+        if (started) {
+          detachAudioListeners();
+        }
+      });
+    };
+
+    if (!startCosmicAmbient()) {
+      audioUnlockEvents.forEach((ev) => window.addEventListener(ev, unlockAudio, { passive: true }));
+    }
+
+    return () => {
+      audioDisposed = true;
+      detachAudioListeners();
+      stopCosmicAmbient();
+    };
   }, []);
 
   // Yarıda Kalan Testi Geri Yükle
@@ -816,28 +835,6 @@ export default function Home() {
             }}
           >
             ✦ Keşfet
-          </button>
-
-          {/* Mistik Tını Açık / Kapalı */}
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              toggleCosmicAmbient(next);
-            }}
-            style={{
-              background: soundEnabled ? 'rgba(255, 230, 153, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-              border: soundEnabled ? '1px solid rgba(255, 230, 153, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: soundEnabled ? '#FFE699' : '#64748b',
-              padding: '6px 12px',
-              borderRadius: '999px',
-              fontSize: '11px',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {soundEnabled ? 'Tını: Açık' : 'Tını: Kapalı'}
           </button>
         </div>
       </header>
