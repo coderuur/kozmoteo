@@ -1250,27 +1250,73 @@ def generate_offline_ai_reading(archetype: str, similarity: float, vector: list[
     dogma = vector[3] if len(vector) > 3 else 0.5
     doga = vector[4] if len(vector) > 4 else 0.5
 
-    p1 = f"{archetype} arketipiyle kurduğun bu derin frekans, varoluşu sıradan bir seyirci gibi değil, onun dokusunu ve çatışmalarını derinden hisseden bir düşünür gibi deneyimlediğini gösteriyor. "
+    openings = [
+        f"{archetype} arketipiyle kurduğun %{round(similarity)} oranındaki bu rezonans, varoluşu sıradan bir seyirci gibi değil, onun dokusunu ve çatışmalarını derinden hisseden bir düşünür gibi deneyimlediğini gösteriyor. ",
+        f"Zihin haritanın {archetype} çizgisinde (%{round(similarity)}) hizalanması, gündelik kalabalığın ötesinde kendine ait sessiz ama keskin bir felsefi merkez kurduğunu ortaya koyuyor. ",
+        f"{archetype} frekansında şekillenen bu profil, senin dünyayı hazır kalıplarla değil; kendi içsel süzgecin ve sorgulamalarınla anlamlandırdığını fısıldıyor. ",
+    ]
+    p1 = random.choice(openings)
+
     if tektanri > 0.6:
-        p1 += "Kainatın arkasında bilinçli, tek ve muazzam bir aklın nabzını hissediyorsun; varoluş senin için tesadüflerin savurduğu bir yaprak değil, hikmetli bir mimarinin nakışı."
+        p1 += random.choice([
+            "Kainatın arkasında bilinçli, tek ve muazzam bir aklın nabzını hissediyorsun; varoluş senin için tesadüflerin savurduğu bir yaprak değil, hikmetli bir mimarinin nakışı.",
+            "Gördüğün düzenin ardında tek ve kuşatıcı bir irade seziyorsun; bu da sana kaosun ortasında bile görünmez bir anlam dayanağı veriyor.",
+            "Varlığın özünde tek bir kaynağa işaret eden bir bütünlük arıyorsun; aklın ile kalbin bu yüksek düzen fikrinde birleşiyor.",
+        ])
     elif tektanri < 0.4:
-        p1 += "Kişisel ve dogmatik bir tanrı figüründen ziyade, evrenin kendi iç dinamiğine, soğuk ve görkemli sessizliğine yaslanmayı daha dürüst ve sahici buluyorsun."
+        p1 += random.choice([
+            "Kişisel ve dogmatik bir tanrı figüründen ziyade, evrenin kendi iç dinamiğine, soğuk ve görkemli sessizliğine yaslanmayı daha dürüst ve sahici buluyorsun.",
+            "Hazır bir yaratıcı anlatısına sığınmak yerine, evreni kendi çıplak gerçekliği ve bilinmezliği içinde karşılamayı seçiyorsun.",
+            "Anlamı gökyüzünden inen kesin hükümlerde değil, insanın kendi duruşunda ve varoluşla kurduğu doğrudan temasta arıyorsun.",
+        ])
     else:
-        p1 += "Aklın şüpheyle kalbin sezgisi arasında hassas bir sarkaç gibi salınıyorsun; ne kör bir inanca teslim oluyor ne de evrenin gizemini tamamen inkar ediyorsun."
+        p1 += random.choice([
+            "Aklın şüpheyle kalbin sezgisi arasında hassas bir sarkaç gibi salınıyorsun; ne kör bir inanca teslim oluyor ne de evrenin gizemini tamamen inkar ediyorsun.",
+            "Kesin inkar ile mutlak iman arasındaki o verimli gri alanda yürüyorsun; soruların senin için bir zayıflık değil, zihinsel dürüstlüğünün kanıtı.",
+            "Hem rasyonel şüpheye hem de açıklanamayan sezgilere alan açan nadir bir dengedesin.",
+        ])
 
-    p2 = "Karakterindeki düşünsel gerilim oldukça dikkat çekici: "
+    p2 = random.choice([
+        "Karakterindeki düşünsel gerilim oldukça dikkat çekici: ",
+        "İç dünyandaki asıl dengeyi ise şu eğilimin belirliyor: ",
+        "Karar alma ve hayata tutunma biçiminde belirgin bir iz var: ",
+    ])
     if dogma < 0.4 and rituel > 0.6:
-        p2 += "Dışarıdan dikte edilen katı kurallardan ve dogmalardan uzak dururken, kendi içsel ritüellerine, sessizlik anlarına ve tefekkür disiplinine derinden bağlısın. Şekilcilik değil, sahici içsel deneyim senin pusulandır."
+        p2 += random.choice([
+            "Dışarıdan dikte edilen katı kurallardan ve dogmalardan uzak dururken, kendi içsel ritüellerine, sessizlik anlarına ve tefekkür disiplinine derinden bağlısın. Şekilcilik değil, sahici içsel deneyim senin pusulandır.",
+            "Kurumların dayattığı kalıpları reddedip kendi kişisel sükunet ritüellerini yaratıyorsun; senin için kutsal olan, gürültüsüz ve doğrudan yaşanan andır.",
+        ])
     elif dogma > 0.6:
-        p2 += "Kadim köklerin, nesiller boyu sınanmış mutlak ilkelerin ve sarsılmaz prensiplerin insanı anlamsızlık kaosundan koruyan yegane kale olduğuna inanıyorsun."
+        p2 += random.choice([
+            "Kadim köklerin, nesiller boyu sınanmış mutlak ilkelerin ve sarsılmaz prensiplerin insanı anlamsızlık kaosundan koruyan yegane kale olduğuna inanıyorsun.",
+            "Zamanın rüzgarıyla savrulmayan köklü değerlere yaslanmayı seçiyorsun; bu sadakat sana net bir ahlaki omurga kazandırıyor.",
+        ])
     else:
-        p2 += "Kendi ahlak pusulanı kendi vicdanında eğitiyorsun; başkalarının yazdığı hazır reçeteler yerine kendi deneyimlerinin imbiklerinden süzülen gerçeğe güveniyorsun."
+        p2 += random.choice([
+            "Kendi ahlak pusulanı kendi vicdanında eğitiyorsun; başkalarının yazdığı hazır reçeteler yerine kendi deneyimlerinin imbiklerinden süzülen gerçeğe güveniyorsun.",
+            "Doğruyu tek bir kitaba ya da tek bir slogana hapsetmeden, yaşadıkça rafine ettiğin kişisel bir bilgelik inşa ediyorsun.",
+        ])
 
-    p3 = "Geleceğe ve evrensel akışa dair duruşun ise çok net: "
+    p3 = random.choice([
+        "Geleceğe ve evrensel akışa dair duruşun ise çok net: ",
+        "Önündeki yola ve varoluşun sonuna bakışın da karakterini tamamlıyor: ",
+        "Zamanla ve sonlulukla kurduğun bağ seni şu noktaya taşıyor: ",
+    ])
     if doga > 0.6:
-        p3 += "Doğanın ve kainatın ayrılmaz bir parçası olduğunu, bir ağacın ya da yıldızın senden kopuk olmadığını biliyorsun. Bu kozmik aidiyet sana hayatın fırtınaları karşısında bile dingin bir sükunet kazandırıyor."
+        p3 += random.choice([
+            "Doğanın ve kainatın ayrılmaz bir parçası olduğunu, bir ağacın ya da yıldızın senden kopuk olmadığını biliyorsun. Bu kozmik aidiyet sana hayatın fırtınaları karşısında bile dingin bir sükunet kazandırıyor.",
+            "Kendini doğanın üstünde değil, onun nefes alıp veren bir halkası olarak görüyorsun; bu farkındalık egonun gürültüsünü azaltıp seni büyütüyor.",
+        ])
+    elif olum > 0.6:
+        p3 += random.choice([
+            "Ölümün bir bitişten ziyade bilincin ya da enerjinin başka bir evreye geçişi olduğu hissi, bugünkü adımlarına derin bir anlam ve sorumluluk yüklüyor.",
+            "Bu hayatı tek ve kısa bir parantez olarak değil, daha büyük bir döngünün ya da devamlılığın anlamlı bir sahnesi olarak yaşıyorsun.",
+        ])
     else:
-        p3 += "Zihninin sınırlarını genişletmek, aklın ve iradenin ışığıyla belirsizliği aydınlatmak en büyük erdemin. Bu içsel pusulana güven ve kendi hakikatini yaşamaktan asla çekinme."
+        p3 += random.choice([
+            "Zihninin sınırlarını genişletmek, aklın ve iradenin ışığıyla belirsizliği aydınlatmak en büyük erdemin. Bu içsel pusulana güven ve kendi hakikatini yaşamaktan asla çekinme.",
+            "Hayatın sonlu ve biricik olması senin için korku değil, her anı daha sahici ve cesur yaşama çağrısı.",
+        ])
 
     return f"{p1}\n\n{p2}\n\n{p3}"
 

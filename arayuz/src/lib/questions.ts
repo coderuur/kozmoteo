@@ -258,3 +258,69 @@ export const getRandomSample = <T,>(array: T[], n: number): T[] => {
   const shuffled = shuffleArray(array);
   return shuffled.slice(0, Math.min(n, shuffled.length));
 };
+
+export interface AnswerScaleOption {
+  label: string;
+  icon: string;
+  val: number;
+}
+
+export const ANSWER_SCALE_VARIANTS: AnswerScaleOption[][] = [
+  [
+    { label: 'Asla', icon: '✕', val: 0.0 },
+    { label: 'Pek Değil', icon: '—', val: 0.25 },
+    { label: 'Kararsızım', icon: '•', val: 0.5 },
+    { label: 'Bana Yakın', icon: '✓', val: 0.75 },
+    { label: 'Kesinlikle', icon: '★', val: 1.0 },
+  ],
+  [
+    { label: 'Hiç Katılmam', icon: '✕', val: 0.0 },
+    { label: 'Uzak', icon: '—', val: 0.25 },
+    { label: 'Ortadayım', icon: '•', val: 0.5 },
+    { label: 'Yakınım', icon: '✓', val: 0.75 },
+    { label: 'Tam Benim Fikrim', icon: '★', val: 1.0 },
+  ],
+  [
+    { label: 'Reddederim', icon: '✕', val: 0.0 },
+    { label: 'Şüpheliyim', icon: '—', val: 0.25 },
+    { label: 'Nötr', icon: '•', val: 0.5 },
+    { label: 'Onaylarım', icon: '✓', val: 0.75 },
+    { label: 'Gönülden', icon: '★', val: 1.0 },
+  ],
+];
+
+export const pickRandomScale = (): AnswerScaleOption[] => {
+  return ANSWER_SCALE_VARIANTS[Math.floor(Math.random() * ANSWER_SCALE_VARIANTS.length)];
+};
+
+export const generateRandomizedTest = (questionsPerCategory: number, dilemmaCount: number) => {
+  const categories = [
+    QUESTION_POOL.tektanricilik,
+    QUESTION_POOL.rituelizm,
+    QUESTION_POOL.olum_sonrasi,
+    QUESTION_POOL.dogma,
+    QUESTION_POOL.doga,
+  ];
+
+  const taggedItems: { text: string; categoryIndex: number }[] = [];
+  categories.forEach((pool, catIdx) => {
+    const picked = getRandomSample(pool, questionsPerCategory);
+    picked.forEach((text) => taggedItems.push({ text, categoryIndex: catIdx }));
+  });
+
+  // Tüm kategorilerdeki soruları kendi aralarında karıştır (her test benzersiz sıra)
+  const mixed = shuffleArray(taggedItems);
+
+  // İkilemlerin hem kendisini hem şık sıralamasını karıştır
+  const rawDilemmas = getRandomSample(QUESTION_POOL.senaryolar, dilemmaCount);
+  const dilemmas = rawDilemmas.map((d) => ({
+    ...d,
+    options: shuffleArray(d.options),
+  }));
+
+  return {
+    questions: mixed.map((item) => item.text),
+    categoryMap: mixed.map((item) => item.categoryIndex),
+    dilemmas,
+  };
+};

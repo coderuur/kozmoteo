@@ -1,8 +1,8 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { MatchResult, MatchSessionData, ChatMessageItem } from '../lib/types';
-import { QUESTION_POOL, getRandomSample } from '../lib/questions';
-import { compressVectorTo5D } from '../lib/dictionary';
+import { QUESTION_POOL, getRandomSample, generateRandomizedTest, pickRandomScale, ANSWER_SCALE_VARIANTS, AnswerScaleOption } from '../lib/questions';
+import { compressVectorTo5D, getCategoryOrderedVector } from '../lib/dictionary';
 import { playTone, playCosmicChime, toggleCosmicAmbient } from '../lib/audio';
 import { getApiUrl } from '../lib/api';
 
@@ -37,6 +37,9 @@ export default function Home() {
   const [currentQuestions, setCurrentQuestions] = useState<string[]>([]);
   const [currentDilemmas, setCurrentDilemmas] = useState<any[]>([]);
   const [vector, setVector] = useState<number[]>([]);
+  const [categoryMap, setCategoryMap] = useState<number[]>([]);
+  const [activeScale, setActiveScale] = useState<AnswerScaleOption[]>(ANSWER_SCALE_VARIANTS[0]);
+  const [personalSignature, setPersonalSignature] = useState<string>('');
   const [dilemmaVector, setDilemmaVector] = useState<number[]>([]);
   const [result, setResult] = useState<MatchResult | null>(null);
   const [pastVector, setPastVector] = useState<number[] | null>(null);
@@ -187,6 +190,7 @@ export default function Home() {
         setCurrentQuestions(parsed.currentQuestions);
         setCurrentDilemmas(parsed.currentDilemmas);
         setVector(parsed.vector);
+        if (Array.isArray(parsed.categoryMap)) setCategoryMap(parsed.categoryMap);
         setDilemmaVector(parsed.dilemmaVector);
         setCurrentStep(parsed.currentStep || 0);
         setHasSavedDraft(false);
@@ -212,12 +216,13 @@ export default function Home() {
           currentQuestions,
           currentDilemmas,
           vector,
+          categoryMap,
           dilemmaVector,
           currentStep
         }));
       } catch (e) {}
     }
-  }, [testType, result, currentQuestions, currentDilemmas, vector, dilemmaVector, currentStep]);
+  }, [testType, result, currentQuestions, currentDilemmas, vector, categoryMap, dilemmaVector, currentStep]);
 
   // Modal açıkken arka plan kaydırmasını kilitle
   useEffect(() => {
@@ -254,22 +259,16 @@ export default function Home() {
     setHasSavedDraft(false);
 
     let questionsPerCategory = 4;
-    if (type === 'medium') questionsPerCategory = 12;
-    if (type === 'long') questionsPerCategory = 20;
+    let dilemmaCount = 1;
+    if (type === 'medium') { questionsPerCategory = 12; dilemmaCount = 2; }
+    if (type === 'long') { questionsPerCategory = 20; dilemmaCount = 3; }
 
-    const getQuestions = (cat: string[]) => getRandomSample(cat, questionsPerCategory);
+    const { questions: generatedQuestions, categoryMap: newCategoryMap, dilemmas } = generateRandomizedTest(questionsPerCategory, dilemmaCount);
 
-    const generatedQuestions = [
-      ...getQuestions(QUESTION_POOL.tektanricilik),
-      ...getQuestions(QUESTION_POOL.rituelizm),
-      ...getQuestions(QUESTION_POOL.olum_sonrasi),
-      ...getQuestions(QUESTION_POOL.dogma),
-      ...getQuestions(QUESTION_POOL.doga)
-    ];
-
-    const dilemmas = getRandomSample(QUESTION_POOL.senaryolar, 1);
-
+    setActiveScale(pickRandomScale());
+    setPersonalSignature(`KT-${Math.random().toString(36).substring(2, 6).toUpperCase()}`);
     setCurrentQuestions(generatedQuestions);
+    setCategoryMap(newCategoryMap);
     setCurrentDilemmas(dilemmas);
     setVector(new Array(generatedQuestions.length).fill(0.5));
     setDilemmaVector(new Array(dilemmas.length).fill(0.5));
@@ -291,16 +290,18 @@ export default function Home() {
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       playTone(528, 'sine', 1.5, soundEnabled);
+      const orderedVector = getCategoryOrderedVector(vector, categoryMap);
+      const vector5D = compressVectorTo5D(vector, categoryMap);
       const response = await fetch(`${getApiUrl()}/api/match/religion`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_vector: vector, test_type: testType })
+        body: JSON.stringify({ user_vector: orderedVector, test_type: testType })
       });
       if (!response.ok) throw new Error("Ağ hatası");
       const data = await response.json();
       setResult(data);
       playCosmicChime(soundEnabled);
-      localStorage.setItem('kozmo_past_vector', JSON.stringify(vector));
+      localStorage.setItem('kozmo_past_vector', JSON.stringify(orderedVector));
       localStorage.removeItem('kozmo_active_draft');
 
       // v2.0: Felsefi Evrim Haritasına kaydet
@@ -308,7 +309,7 @@ export default function Home() {
         archetype: data.archetype,
         belief_name: data.belief_name,
         similarity_percentage: data.similarity_percentage,
-        vector_5d: compressVectorTo5D(vector),
+        vector_5d: vector5D,
         test_type: testType || 'short'
       });
 
@@ -344,7 +345,7 @@ export default function Home() {
         body: JSON.stringify({
           archetype: result.archetype,
           similarity: result.similarity_percentage,
-          vector: compressVectorTo5D(vector)
+          vector: compressVectorTo5D(vector, categoryMap)
         })
       });
       const data = await response.json();
@@ -370,7 +371,7 @@ export default function Home() {
           target_gender: targetGender,
           intent: intent || 'friend',
           preference: pref,
-          vector: compressVectorTo5D(vector)
+          vector: compressVectorTo5D(vector, categoryMap)
         })
       });
       const data = await res.json();
@@ -415,7 +416,7 @@ export default function Home() {
 
   const myDuoCode = useMemo(() => {
     if (vector.length === 0) return "";
-    const compressed = compressVectorTo5D(vector);
+    const compressed = compressVectorTo5D(vector, categoryMap);
     return compressed.map(n => {
       const val = Math.min(99, Math.max(0, Math.round(n * 100)));
       return val.toString().padStart(2, '0');
@@ -462,7 +463,7 @@ export default function Home() {
           archetype: result.archetype,
           similarity_percentage: result.similarity_percentage,
           belief_name: result.belief_name,
-          vector_5d: compressVectorTo5D(vector)
+          vector_5d: compressVectorTo5D(vector, categoryMap)
         })
       });
       if (res.ok) {
@@ -503,12 +504,12 @@ export default function Home() {
   };
 
   const duoCompatibilityScore = duoResult && result ?
-    Math.round(100 - (compressVectorTo5D(vector).reduce((acc, val, i) => acc + Math.abs(val - duoResult[i]), 0) / 5 * 100))
+    Math.round(100 - (compressVectorTo5D(vector, categoryMap).reduce((acc, val, i) => acc + Math.abs(val - duoResult[i]), 0) / 5 * 100))
     : 0;
 
   const duoAnalysis = useMemo(() => {
     if (!duoResult || vector.length === 0) return null;
-    const myCompressed = compressVectorTo5D(vector);
+    const myCompressed = compressVectorTo5D(vector, categoryMap);
     const axes = ["Tektanrıcılık", "Ritüelizm", "Ölüm Sonrası", "Metin/Dogma", "Doğa Bütünlüğü"];
     const diffs = myCompressed.map((val, i) => ({ axis: axes[i], diff: Math.abs(val - duoResult[i]) }));
     diffs.sort((a, b) => a.diff - b.diff);
@@ -518,7 +519,7 @@ export default function Home() {
   // Kozmik Gölge & Bilinçaltı Çelişki Raporu
   const shadowParadox = useMemo(() => {
     if (!result || vector.length === 0) return null;
-    return analyzeShadowParadox(compressVectorTo5D(vector));
+    return analyzeShadowParadox(compressVectorTo5D(vector, categoryMap));
   }, [result, vector]);
 
   return (
@@ -752,7 +753,9 @@ export default function Home() {
         {/* SONUÇ EKRANI */}
         {result && (
           <div style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: 'rgba(13, 11, 20, 0.96)', border: '1px solid #D4AF37', borderRadius: '12px', textAlign: 'center', boxShadow: '0 0 40px rgba(212, 175, 55, 0.2)' }}>
-            <p style={{ color: '#9ca3af', fontSize: '13px', letterSpacing: '3px', textTransform: 'uppercase' }}>Bilinçaltı İnanç Eşleşmesi</p>
+            <p style={{ color: '#9ca3af', fontSize: '13px', letterSpacing: '3px', textTransform: 'uppercase' }}>
+              Bilinçaltı İnanç Eşleşmesi {personalSignature ? `· İmza ${personalSignature}` : ''}
+            </p>
             <h3 style={{ margin: '10px 0', color: '#f8fafc', fontSize: '2.2rem', fontFamily: 'Georgia, serif' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
             <h2 style={{ margin: '0 0 10px 0', color: '#FFE699', fontSize: '3.4rem', textShadow: '0 0 25px rgba(212, 175, 55, 0.4)' }}>%{result.similarity_percentage}</h2>
             <p style={{ color: '#d1d5db', fontSize: '16px', fontStyle: 'italic', marginBottom: '25px', maxWidth: '580px', margin: '0 auto 25px auto' }}>"{result.description}"</p>
@@ -1185,7 +1188,7 @@ export default function Home() {
             </div>
 
             {/* Radar Grafiği */}
-            <RadarChart vector1={compressVectorTo5D(vector)} vector2={result.belief_base_vector} pastVector={compressVectorTo5D(pastVector || [])} label1="Senin Profilin" label2="İdeal İnanç" color1="#f8fafc" color2="#D4AF37" />
+            <RadarChart vector1={compressVectorTo5D(vector, categoryMap)} vector2={result.belief_base_vector} pastVector={compressVectorTo5D(pastVector || [])} label1="Senin Profilin" label2="İdeal İnanç" color1="#f8fafc" color2="#D4AF37" />
 
             {/* KOZMİK AYNA: BİLİNÇALTI GÖLGE PARADOKSU */}
             {shadowParadox && (
@@ -1317,7 +1320,7 @@ export default function Home() {
                     </div>
                   )}
 
-                  <RadarChart vector1={compressVectorTo5D(vector)} vector2={duoResult} label1="Sen" label2="Partnerin" color1="#D4AF37" color2="#9d72ff" />
+                  <RadarChart vector1={compressVectorTo5D(vector, categoryMap)} vector2={duoResult} label1="Sen" label2="Partnerin" color1="#D4AF37" color2="#9d72ff" />
                   <button onClick={() => setDuoResult(null)} style={{ marginTop: '12px', background: 'transparent', border: 'none', color: '#94a3b8', textDecoration: 'underline', cursor: 'pointer', fontSize: '12px' }}>
                     Farklı Kod Dene
                   </button>
@@ -1362,7 +1365,7 @@ export default function Home() {
               {socialStep === 'voice-verify' && userGender && (
                 <VoiceVerification
                   userGender={userGender}
-                  vector={compressVectorTo5D(vector)}
+                  vector={compressVectorTo5D(vector, categoryMap)}
                   soundEnabled={soundEnabled}
                   onVerified={() => setSocialStep('target-gender')}
                 />
@@ -1548,15 +1551,9 @@ export default function Home() {
                       {currentQuestions[currentStep]}
                     </p>
 
-                    {/* Hızlı Seçim Butonları (0.0, 0.25, 0.50, 0.75, 1.0) */}
+                    {/* Hızlı Seçim Butonları (Dinamik Ölçek) */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px', marginBottom: '25px' }}>
-                      {[
-                        { label: 'Asla', icon: '✕', val: 0.0 },
-                        { label: 'Pek Değil', icon: '—', val: 0.25 },
-                        { label: 'Nötr', icon: '•', val: 0.5 },
-                        { label: 'Bana Yakın', icon: '✓', val: 0.75 },
-                        { label: 'Kesinlikle', icon: '★', val: 1.0 },
-                      ].map((btn) => (
+                      {activeScale.map((btn) => (
                         <button
                           key={btn.val}
                           onClick={() => {
@@ -2024,7 +2021,7 @@ export default function Home() {
       {/* 13. GÖLGE BENLİK ANALİZİ */}
       {showShadowSelf && result && (
         <ShadowSelfModal
-          vector5d={compressVectorTo5D(vector)}
+          vector5d={compressVectorTo5D(vector, categoryMap)}
           primaryBelief={result.belief_name}
           primaryArchetype={result.archetype}
           soundEnabled={soundEnabled}
@@ -2035,7 +2032,7 @@ export default function Home() {
       {/* 14. KÖR NOKTA SKORU */}
       {showBlindSpot && result && (
         <BlindSpotModal
-          vector5d={compressVectorTo5D(vector)}
+          vector5d={compressVectorTo5D(vector, categoryMap)}
           archetype={result.archetype}
           soundEnabled={soundEnabled}
           onRefinedVector={(newVec) => {
@@ -2050,7 +2047,7 @@ export default function Home() {
       {showDreamArchive && result && (
         <DreamArchiveModal
           archetype={result.archetype}
-          vector5d={compressVectorTo5D(vector)}
+          vector5d={compressVectorTo5D(vector, categoryMap)}
           soundEnabled={soundEnabled}
           onClose={() => setShowDreamArchive(false)}
         />
@@ -2060,7 +2057,7 @@ export default function Home() {
       {showCosmicCourt && result && (
         <CosmicCourtModal
           archetype={result.archetype}
-          vector5d={compressVectorTo5D(vector)}
+          vector5d={compressVectorTo5D(vector, categoryMap)}
           soundEnabled={soundEnabled}
           onClose={() => setShowCosmicCourt(false)}
         />
@@ -2070,7 +2067,7 @@ export default function Home() {
       {showPulse && result && (
         <PulseDashboard
           userArchetype={result.archetype}
-          userVector={compressVectorTo5D(vector)}
+          userVector={compressVectorTo5D(vector, categoryMap)}
           onClose={() => setShowPulse(false)}
         />
       )}

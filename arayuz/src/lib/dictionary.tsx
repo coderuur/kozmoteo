@@ -38,11 +38,33 @@ export const renderWithTooltips = (text: string): React.ReactNode[] => {
   });
 };
 
-export const compressVectorTo5D = (vec: number[]): number[] => {
+export const compressVectorTo5D = (vec: number[], categoryMap?: number[]): number[] => {
   if (vec.length === 0) return [0, 0, 0, 0, 0];
+  if (categoryMap && categoryMap.length === vec.length) {
+    const sums = [0, 0, 0, 0, 0];
+    const counts = [0, 0, 0, 0, 0];
+    for (let i = 0; i < vec.length; i++) {
+      const cat = categoryMap[i];
+      if (cat >= 0 && cat < 5) {
+        sums[cat] += vec[i];
+        counts[cat] += 1;
+      }
+    }
+    return sums.map((sum, idx) => (counts[idx] > 0 ? sum / counts[idx] : 0.5));
+  }
   const chunkSize = vec.length / 5;
   return Array.from({ length: 5 }, (_, i) => {
     const chunk = vec.slice(i * chunkSize, (i + 1) * chunkSize);
     return chunk.reduce((a, b) => a + b, 0) / chunkSize;
   });
+};
+
+export const getCategoryOrderedVector = (vec: number[], categoryMap?: number[]): number[] => {
+  if (!categoryMap || categoryMap.length !== vec.length) return vec;
+  const buckets: number[][] = [[], [], [], [], []];
+  for (let i = 0; i < vec.length; i++) {
+    const cat = categoryMap[i];
+    if (cat >= 0 && cat < 5) buckets[cat].push(vec[i]);
+  }
+  return buckets.flat();
 };
