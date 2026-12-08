@@ -293,7 +293,7 @@ export const pickRandomScale = (): AnswerScaleOption[] => {
   return ANSWER_SCALE_VARIANTS[Math.floor(Math.random() * ANSWER_SCALE_VARIANTS.length)];
 };
 
-export const generateRandomizedTest = (questionsPerCategory: number, dilemmaCount: number) => {
+export const generateRandomizedTest = (totalQuestions: number, dilemmaCount: number) => {
   const categories = [
     QUESTION_POOL.tektanricilik,
     QUESTION_POOL.rituelizm,
@@ -302,9 +302,14 @@ export const generateRandomizedTest = (questionsPerCategory: number, dilemmaCoun
     QUESTION_POOL.doga,
   ];
 
+  const baseCount = Math.floor(totalQuestions / categories.length);
+  const remainder = totalQuestions % categories.length;
+  const extraCategories = new Set(shuffleArray([0, 1, 2, 3, 4]).slice(0, remainder));
+
   const taggedItems: { text: string; categoryIndex: number }[] = [];
   categories.forEach((pool, catIdx) => {
-    const picked = getRandomSample(pool, questionsPerCategory);
+    const count = baseCount + (extraCategories.has(catIdx) ? 1 : 0);
+    const picked = getRandomSample(pool, count);
     picked.forEach((text) => taggedItems.push({ text, categoryIndex: catIdx }));
   });
 

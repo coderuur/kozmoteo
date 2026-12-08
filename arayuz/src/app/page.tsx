@@ -302,12 +302,12 @@ export default function Home() {
     setCurrentStep(0);
     setHasSavedDraft(false);
 
-    let questionsPerCategory = 4;
+    let totalQuestionCount = 12;
     let dilemmaCount = 1;
-    if (type === 'medium') { questionsPerCategory = 12; dilemmaCount = 2; }
-    if (type === 'long') { questionsPerCategory = 20; dilemmaCount = 3; }
+    if (type === 'medium') { totalQuestionCount = 24; dilemmaCount = 2; }
+    if (type === 'long') { totalQuestionCount = 36; dilemmaCount = 3; }
 
-    const { questions: generatedQuestions, categoryMap: newCategoryMap, dilemmas } = generateRandomizedTest(questionsPerCategory, dilemmaCount);
+    const { questions: generatedQuestions, categoryMap: newCategoryMap, dilemmas } = generateRandomizedTest(totalQuestionCount, dilemmaCount);
 
     setActiveScale(pickRandomScale());
     setPersonalSignature(`KT-${Math.random().toString(36).substring(2, 6).toUpperCase()}`);
@@ -334,19 +334,18 @@ export default function Home() {
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       playTone(528, 'sine', 1.5, soundEnabled);
-      const orderedVector = getCategoryOrderedVector(vector, categoryMap);
       const vector5D = compressVectorTo5D(vector, categoryMap);
       const response = await fetch(`${getApiUrl()}/api/match/religion`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_vector: orderedVector, test_type: testType })
+        body: JSON.stringify({ user_vector: vector5D, test_type: testType })
       });
       if (!response.ok) throw new Error("Ağ hatası");
       const data = await response.json();
       setResult(data);
       setExplorerCount((prev) => prev + 1);
       playCosmicChime(soundEnabled);
-      localStorage.setItem('kozmo_past_vector', JSON.stringify(orderedVector));
+      localStorage.setItem('kozmo_past_vector', JSON.stringify(vector5D));
       localStorage.removeItem('kozmo_active_draft');
 
       // v2.0: Felsefi Evrim Haritasına kaydet
@@ -1797,14 +1796,14 @@ export default function Home() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ fontSize: 'clamp(16px, 4.3vw, 18px)', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
-                  Hızlı Keşif · 3 Dakika
+                  Hızlı Keşif · 2 Dakika
                 </span>
                 <span style={{ fontSize: '11px', backgroundColor: 'rgba(255, 230, 153, 0.15)', border: '1px solid rgba(255, 230, 153, 0.4)', color: '#FFE699', padding: '3px 12px', borderRadius: '999px', fontWeight: 600 }}>
                   Önerilen
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', color: '#94a3b8', lineHeight: '1.5' }}>
-                Kısa ve odaklanmış profil analizi · 20 Soru ve 1 Hayati İkilem
+                Kısa ve odaklanmış profil analizi · 12 Soru ve 1 Hayati İkilem
               </p>
             </button>
 
@@ -1828,14 +1827,14 @@ export default function Home() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ fontSize: 'clamp(16px, 4.3vw, 18px)', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
-                  Derinleşme · 60 Soru
+                  Derinleşme · 24 Soru
                 </span>
                 <span style={{ fontSize: '11px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#cbd5e1', padding: '3px 12px', borderRadius: '999px' }}>
                   Dengeli
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', color: '#94a3b8', lineHeight: '1.5' }}>
-                Çok boyutlu felsefi haritalama · 60 Soru ve 2 Hayati İkilem
+                Dengeli felsefi haritalama · 24 Soru ve 2 Hayati İkilem
               </p>
             </button>
 
@@ -1859,14 +1858,14 @@ export default function Home() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ fontSize: 'clamp(16px, 4.3vw, 18px)', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
-                  Kapsamlı Analiz · 100 Soru
+                  Kapsamlı Analiz · 36 Soru
                 </span>
                 <span style={{ fontSize: '11px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#cbd5e1', padding: '3px 12px', borderRadius: '999px' }}>
                   Tam Profil
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', color: '#94a3b8', lineHeight: '1.5' }}>
-                Bilinçaltının tüm nüanslarını kapsayan tam envanter · 100 Soru ve 3 Hayati İkilem
+                Bilinçaltının tüm nüanslarını kapsayan profil · 36 Soru ve 3 Hayati İkilem
               </p>
             </button>
 
@@ -1980,10 +1979,13 @@ export default function Home() {
 
                 {/* Sıcak & Samimi İlerleme Fısıltısı */}
                 <div style={{ fontSize: '12px', color: '#cbd5e1', marginBottom: '20px', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {currentStep < 5 && "İlk adımlar: Aklına gelen ilk içgüdüsel hisse güven."}
-                  {currentStep >= 5 && currentStep < 12 && "Derinleşiyoruz: Zihinsel desenlerin belirginleşmeye başlıyor."}
-                  {currentStep >= 12 && currentStep < 18 && "Derin sulardayız: Yanıtların dengeli bir felsefi portre çiziyor."}
-                  {currentStep >= 18 && "Son aşama: Arketipini ortaya çıkarmaya çok az kaldı."}
+                  {(() => {
+                    const ratio = currentStep / Math.max(1, currentQuestions.length);
+                    if (ratio < 0.25) return 'İlk adımlar: Aklına gelen ilk içgüdüsel hisse güven.';
+                    if (ratio < 0.55) return 'Derinleşiyoruz: Zihinsel desenlerin belirginleşmeye başlıyor.';
+                    if (ratio < 0.85) return 'Derin sulardayız: Yanıtların dengeli bir felsefi portre çiziyor.';
+                    return 'Son aşama: Arketipini ortaya çıkarmaya çok az kaldı.';
+                  })()}
                 </div>
 
                 {/* Normal Soru */}
