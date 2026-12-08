@@ -31,6 +31,17 @@ import { CosmicCourtModal } from '../components/CosmicCourtModal';
 import { PulseDashboard } from '../components/PulseDashboard';
 import { getBrutalTruth, decodeSoulDuel, SoulDuelData, getHumanizedPersona } from '../lib/viral';
 import { getPhilosophyDeepDive } from '../lib/philosophyData';
+import { MindSigil } from '../components/MindSigil';
+import { OppositeDuelModal } from '../components/OppositeDuelModal';
+import {
+  getHistoricalPersona,
+  getMusicCuration,
+  getTimeMood,
+  getLetterCapsules,
+  saveLetterCapsule,
+  TimeMood,
+  LetterCapsule
+} from '../lib/creativeFeatures';
 
 const PHILOSOPHY_FRAGMENTS = [
   { text: "Zihnin kalitesi, düşüncelerinin rengini belirler.", author: "Marcus Aurelius" },
@@ -86,6 +97,14 @@ export default function Home() {
   const [showDreamArchive, setShowDreamArchive] = useState(false);
   const [showCosmicCourt, setShowCosmicCourt] = useState(false);
   const [showPulse, setShowPulse] = useState(false);
+  const [showOppositeDuel, setShowOppositeDuel] = useState(false);
+
+  // Gece 03:00 Modu & Kendine Mektup Kapsülü
+  const [timeMood, setTimeMood] = useState<TimeMood | null>(null);
+  const [capsules, setCapsules] = useState<LetterCapsule[]>([]);
+  const [capsuleText, setCapsuleText] = useState('');
+  const [capsuleDays, setCapsuleDays] = useState<30 | 180>(30);
+  const [capsuleSavedToast, setCapsuleSavedToast] = useState(false);
 
   // Stepper / Kart Modu
   const [viewMode, setViewMode] = useState<'stepper' | 'list'>('stepper');
@@ -134,6 +153,8 @@ export default function Home() {
       const jitter = Math.floor(Math.random() * 19);
       setExplorerCount(1180 + daysSince * 6 + hourOffset + jitter);
       setFragmentIndex(Math.floor(Math.random() * PHILOSOPHY_FRAGMENTS.length));
+      setTimeMood(getTimeMood(new Date().getHours()));
+      setCapsules(getLetterCapsules());
     } catch {}
 
     // 0. Oturum Kontrolü (Token & Kullanıcı)
@@ -254,7 +275,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt || showPulse ||
-      showDiscoveryModal
+      showDiscoveryModal || showOppositeDuel
     );
     if (isAnyModalOpen) {
       document.body.style.overflow = 'hidden';
@@ -268,7 +289,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt, showPulse,
-    showDiscoveryModal
+    showDiscoveryModal, showOppositeDuel
   ]);
 
   // Test Seçimi ve Soru Üretimi (Tekrarsız Fisher-Yates)
@@ -764,8 +785,25 @@ export default function Home() {
       )}
 
       <div style={{ maxWidth: '720px', margin: '0 auto', position: 'relative' }}>
-        {/* Popülerlik / Canlı Sosyal Kanıt Rozeti */}
-        <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+        {/* Gece 03:00 Modu & Canlı Kaşif Sayacı */}
+        <div style={{ textAlign: 'center', marginBottom: '16px', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          {timeMood?.isNightWatch && (
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              backgroundColor: 'rgba(217, 119, 6, 0.14)',
+              border: '1px solid rgba(245, 158, 11, 0.45)',
+              color: '#fcd34d',
+              padding: '6px 14px',
+              borderRadius: '999px',
+              fontSize: '11px',
+              fontWeight: 600,
+              letterSpacing: '1px'
+            }}>
+              ● GECE NÖBETİ · 00:00–05:00
+            </span>
+          )}
           <span style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -803,7 +841,7 @@ export default function Home() {
           Aslında Neye İnanıyorsun?
         </h1>
         <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13.5px, 3.6vw, 15px)', letterSpacing: '0.3px', marginBottom: '24px', maxWidth: '580px', margin: '0 auto 24px auto', lineHeight: '1.65', padding: '0 4px' }}>
-          Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?
+          {timeMood ? timeMood.subtitle : 'Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?'}
         </p>
 
         {/* Etkileşimli Editoryal Günün Fragmanı (Yalnızca Giriş Ekranında) */}
@@ -919,6 +957,76 @@ export default function Home() {
                 </button>
               </div>
             </div>
+
+            {/* 1. ZİHİN MÜHRÜ (5D SVG) VE TARİHSEL PERSONA KARTI */}
+            {(() => {
+              const vec5d = compressVectorTo5D(vector, categoryMap);
+              const persona = getHistoricalPersona(vec5d, result.belief_name);
+              return (
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
+                  gap: '16px',
+                  marginBottom: '26px',
+                  textAlign: 'left'
+                }}>
+                  <div style={{
+                    backgroundColor: 'rgba(15, 14, 22, 0.94)',
+                    border: '1px solid rgba(212, 175, 55, 0.28)',
+                    borderRadius: '14px',
+                    padding: '20px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center'
+                  }}>
+                    <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600, marginBottom: '12px' }}>
+                      ✦ KİŞİYE ÖZEL ZİHİN MÜHRÜN
+                    </span>
+                    <MindSigil vector5d={vec5d} signature={personalSignature} />
+                    <p style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.5, margin: '10px 0 0 0' }}>
+                      Bu geometrik mühür 5 boyutlu cevap vektöründen üretildi; yalnızca sana özgüdür.
+                    </p>
+                  </div>
+
+                  <div style={{
+                    backgroundColor: 'rgba(15, 14, 22, 0.94)',
+                    border: '1px solid rgba(255, 230, 153, 0.2)',
+                    borderRadius: '14px',
+                    padding: '20px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between'
+                  }}>
+                    <div>
+                      <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
+                        ✦ HANGİ ÇAĞDA YAŞASAYDIN
+                      </span>
+                      <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '6px' }}>
+                        {persona.era} · {persona.location}
+                      </div>
+                      <h4 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '20px', margin: '8px 0 10px 0', fontWeight: 500 }}>
+                        {persona.title}
+                      </h4>
+                      <p style={{ color: '#cbd5e1', fontSize: '13px', lineHeight: 1.65, margin: '0 0 14px 0' }}>
+                        {persona.scene}
+                      </p>
+                    </div>
+                    <div style={{
+                      backgroundColor: 'rgba(212, 175, 55, 0.06)',
+                      border: '1px solid rgba(212, 175, 55, 0.2)',
+                      borderRadius: '8px',
+                      padding: '8px 12px',
+                      fontSize: '11.5px',
+                      color: '#FFE699'
+                    }}>
+                      Yanındaki Eşya: <span style={{ color: '#e2e8f0' }}>{persona.artifact}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* DERİN FELSEFİ PORTRE, SÖZLER, KİTAP VE FİLM ÖNERİLERİ */}
             {(() => {
@@ -1047,11 +1155,38 @@ export default function Home() {
                       </div>
                     )}
                   </div>
+
+                  {/* Arketipe Özel Besteci ve Müzik Kürasyonu */}
+                  {(() => {
+                    const tracks = getMusicCuration(compressVectorTo5D(vector, categoryMap), result.belief_name);
+                    return (
+                      <div style={{ marginTop: '20px', backgroundColor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 230, 153, 0.14)', borderRadius: '12px', padding: '18px' }}>
+                        <h4 style={{ color: '#FFE699', fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', margin: '0 0 14px 0', fontWeight: 600 }}>
+                          ✦ ARKETİPE ÖZEL MÜZİK KÜRASYONU
+                        </h4>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: '12px' }}>
+                          {tracks.map((track, tIdx) => (
+                            <div key={tIdx} style={{ backgroundColor: 'rgba(255, 255, 255, 0.025)', border: '1px solid rgba(255, 255, 255, 0.07)', borderRadius: '10px', padding: '12px' }}>
+                              <div style={{ color: '#f8fafc', fontSize: '13px', fontWeight: 600, marginBottom: '2px' }}>
+                                {track.title}
+                              </div>
+                              <div style={{ color: '#D4AF37', fontSize: '11.5px', marginBottom: '6px' }}>
+                                {track.composer}
+                              </div>
+                              <div style={{ color: '#94a3b8', fontSize: '11px', fontStyle: 'italic', lineHeight: 1.4 }}>
+                                {track.mood}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })()}
 
-            {/* Birincil Eylemler: Odaklanmış, İnsan Vari ve Net 3 Seçenek */}
+            {/* Birincil Eylemler: Odaklanmış, İnsan Vari ve Net Seçenekler */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '28px', flexWrap: 'wrap' }}>
               <button
                 type="button"
@@ -1071,6 +1206,23 @@ export default function Home() {
                 }}
               >
                 ✦ Hikaye Kartını İndir
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowOppositeDuel(true)}
+                style={{
+                  padding: '14px 22px',
+                  backgroundColor: 'rgba(212, 175, 55, 0.12)',
+                  border: '1px solid rgba(212, 175, 55, 0.45)',
+                  color: '#FFE699',
+                  cursor: 'pointer',
+                  borderRadius: '999px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                Zıt Filozofla 3 Tur Düello
               </button>
               <button
                 type="button"
@@ -1106,6 +1258,111 @@ export default function Home() {
               >
                 Pasaportuma Kaydet
               </button>
+            </div>
+
+            {/* Gelecekteki Kendine Mektup Kapsülü */}
+            <div style={{
+              backgroundColor: 'rgba(15, 14, 22, 0.94)',
+              border: '1px solid rgba(212, 175, 55, 0.2)',
+              borderRadius: '14px',
+              padding: '20px',
+              marginBottom: '26px',
+              textAlign: 'left'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
+                  ✦ KENDİNE MEKTUP KAPSÜLÜ
+                </span>
+                <span style={{ fontSize: '11px', color: '#64748b' }}>
+                  Yalnızca bu cihazda saklanır
+                </span>
+              </div>
+              <p style={{ color: '#cbd5e1', fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 12px 0' }}>
+                Şu anki {result.archetype} halinden gelecekteki kendine tek cümlelik bir not bırak.
+              </p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                <input
+                  type="text"
+                  maxLength={280}
+                  value={capsuleText}
+                  onChange={(e) => setCapsuleText(e.target.value)}
+                  placeholder="Örn: Bugün sorgulamaktan korkma, 6 ay sonra hâlâ aynı yerde misin?"
+                  style={{
+                    flex: '1 1 240px',
+                    padding: '10px 14px',
+                    backgroundColor: '#09080f',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '10px',
+                    color: '#f8fafc',
+                    fontSize: '13px'
+                  }}
+                />
+                <select
+                  value={capsuleDays}
+                  onChange={(e) => setCapsuleDays(Number(e.target.value) as 30 | 180)}
+                  style={{
+                    padding: '10px 12px',
+                    backgroundColor: '#09080f',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '10px',
+                    color: '#FFE699',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value={30}>30 Gün Sonra</option>
+                  <option value={180}>6 Ay Sonra</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={!capsuleText.trim()}
+                  onClick={() => {
+                    if (!capsuleText.trim()) return;
+                    const updated = saveLetterCapsule(capsuleText, capsuleDays, result.archetype);
+                    setCapsules(updated);
+                    setCapsuleText('');
+                    setCapsuleSavedToast(true);
+                    playCosmicChime(soundEnabled);
+                    setTimeout(() => setCapsuleSavedToast(false), 3000);
+                  }}
+                  style={{
+                    padding: '10px 18px',
+                    backgroundColor: capsuleText.trim() ? '#D4AF37' : '#1e1c26',
+                    border: 'none',
+                    borderRadius: '10px',
+                    color: capsuleText.trim() ? '#07060c' : '#64748b',
+                    fontWeight: 700,
+                    fontSize: '12px',
+                    cursor: capsuleText.trim() ? 'pointer' : 'not-allowed'
+                  }}
+                >
+                  Mühürle
+                </button>
+              </div>
+              {capsuleSavedToast && (
+                <div style={{ color: '#34d399', fontSize: '12px', marginBottom: '8px' }}>
+                  ✓ Zaman kapsülün mühürlendi. Belirlediğin tarihte kilidi açılacak.
+                </div>
+              )}
+              {capsules.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+                  {capsules.slice(0, 3).map((cap) => {
+                    const unlocked = Date.now() >= new Date(cap.unlockAt).getTime();
+                    const unlockDateStr = new Date(cap.unlockAt).toLocaleDateString('tr-TR');
+                    return (
+                      <div key={cap.id} style={{ backgroundColor: 'rgba(255, 255, 255, 0.025)', border: '1px solid rgba(255, 255, 255, 0.07)', borderRadius: '8px', padding: '10px 12px', fontSize: '12px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#D4AF37', fontSize: '11px', marginBottom: '4px' }}>
+                          <span>{cap.archetype}</span>
+                          <span>{unlocked ? 'Kilidi Açıldı' : `Açılış: ${unlockDateStr}`}</span>
+                        </div>
+                        <div style={{ color: unlocked ? '#f8fafc' : '#94a3b8', fontStyle: unlocked ? 'normal' : 'italic' }}>
+                          {unlocked ? cap.text : 'Mühürlü not — açılış tarihinde görünür olacak.'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* İçsel Laboratuvar: Zarif, İsteğe Bağlı Derinleşme */}
@@ -2253,6 +2510,16 @@ export default function Home() {
           userArchetype={result.archetype}
           userVector={compressVectorTo5D(vector, categoryMap)}
           onClose={() => setShowPulse(false)}
+        />
+      )}
+
+      {/* 18. ZIT FİLOZOFLA 3 TUR SOKRATİK DÜELLO */}
+      {showOppositeDuel && result && (
+        <OppositeDuelModal
+          vector5d={compressVectorTo5D(vector, categoryMap)}
+          beliefName={result.belief_name}
+          soundEnabled={soundEnabled}
+          onClose={() => setShowOppositeDuel(false)}
         />
       )}
     </div>
