@@ -4,17 +4,13 @@
   <a href="https://kozmoteo.vercel.app" target="_blank">
     <img src="https://img.shields.io/badge/Canlı%20Demo-Vercel-black?style=for-the-badge&logo=vercel" alt="Vercel Canlı Demo" />
   </a>
-  <a href="https://kozmoteo.netlify.app" target="_blank">
-    <img src="https://img.shields.io/badge/Canlı%20Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify Canlı Demo" />
-  </a>
   <a href="https://github.com/coderuur/kozmoteo" target="_blank">
     <img src="https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github" alt="GitHub Repo" />
   </a>
 </p>
 
 <p align="center">
-  🚀 <strong>Vercel Canlı Dağıtım:</strong> <a href="https://kozmoteo.vercel.app">https://kozmoteo.vercel.app</a><br />
-  ⚡ <strong>Netlify Canlı Dağıtım:</strong> <a href="https://kozmoteo.netlify.app">https://kozmoteo.netlify.app</a>
+  🚀 <strong>Vercel Canlı Dağıtım:</strong> <a href="https://kozmoteo.vercel.app">https://kozmoteo.vercel.app</a>
 </p>
 
 <p align="center">
@@ -163,7 +159,7 @@ ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 
 ## 🌐 Canlıya Alma (Production Deployment)
 
-1. **Frontend (Vercel / Netlify):**
+1. **Frontend (Vercel):**
    - GitHub deposunu Vercel'e bağlayın.
    - Root directory olarak `arayuz` seçin.
    - `NEXT_PUBLIC_API_URL` ortam değişkenine yayındaki backend adresinizi girin (örn. `https://api.kozmoteo.com`).
