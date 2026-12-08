@@ -1974,7 +1974,9 @@ export default function Home() {
                 {/* Soru Sayacı */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '14px', fontSize: '12px', color: '#FFE699', letterSpacing: '1px' }}>
                   <span>✦ {currentStep < currentQuestions.length ? `SORU ${currentStep + 1} / ${currentQuestions.length}` : 'HAYATİ İKİLEM'}</span>
-                  <span style={{ color: '#94a3b8' }}>{testType.toUpperCase()} KEŞİF</span>
+                  <span style={{ color: '#94a3b8' }}>
+                    {testType === 'short' ? 'HIZLI KEŞİF' : testType === 'medium' ? 'DERİNLEŞME' : 'KAPSAMLI ANALİZ'}
+                  </span>
                 </div>
 
                 {/* Sıcak & Samimi İlerleme Fısıltısı */}

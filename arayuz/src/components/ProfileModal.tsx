@@ -214,7 +214,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
                           {test.archetype} (%{test.similarity_percentage})
                         </strong>
                         <span style={{ fontSize: '12px', color: '#9ca3af' }}>
-                          {test.belief_name} • {test.test_type.toUpperCase()}
+                          {test.belief_name} • {test.test_type === 'short' ? 'Hızlı Keşif' : test.test_type === 'medium' ? 'Derinleşme' : 'Kapsamlı Analiz'}
                         </span>
                       </div>
                       <span style={{ fontSize: '11px', color: '#64748b' }}>

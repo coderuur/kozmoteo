@@ -316,7 +316,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
                     fontWeight: 500
                   }}
                 >
-                  {isExporting === conf.id ? 'Hazırlanıyor...' : 'Story Kartı İndir ↗'}
+                  {isExporting === conf.id ? 'Hazırlanıyor...' : 'Hikaye Kartı İndir ↗'}
                 </button>
               </div>
             </div>
