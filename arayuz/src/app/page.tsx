@@ -653,7 +653,7 @@ export default function Home() {
   }, [result, vector]);
 
   return (
-    <div className="kozmo-page" style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', fontFamily: '"Georgia", serif', position: 'relative' }}>
+    <div className="kozmo-page" style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', position: 'relative' }}>
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 
@@ -1527,7 +1527,7 @@ export default function Home() {
                     }}
                   >
                     <div style={{ color: '#93c5fd', fontSize: '13px', fontWeight: 600, marginBottom: '3px' }}>Kör Nokta Analizi</div>
-                    <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>5D boyutundaki en zayıf halkanın testi.</div>
+                    <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>Düşünce haritandaki en zayıf halkanı test et.</div>
                   </button>
                   <button
                     type="button"

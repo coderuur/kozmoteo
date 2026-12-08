@@ -54,7 +54,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ fontSize: '11px', color: '#60a5fa', letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '6px' }}>🔵 KÖR NOKTA SKORU</div>
           <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', fontFamily: 'Georgia, serif', margin: '0 0 8px 0' }}>Bilinçaltı Kör Noktası</h2>
-          <p style={{ color: '#94a3b8', fontSize: '13px', margin: 0 }}>5D vektöründeki en zayıf boyutu derinleştirici sorularla rafine et.</p>
+          <p style={{ color: '#94a3b8', fontSize: '13px', margin: 0 }}>Düşünce haritandaki en az netleşmiş yönünü birkaç soruyla derinleştir.</p>
         </div>
 
         {phase === 'intro' && (
@@ -69,7 +69,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
                 </div>
                 <span style={{ fontSize: '14px', color: '#60a5fa', fontWeight: 'bold' }}>%{weakPct}</span>
               </div>
-              <p style={{ color: '#94a3b8', fontSize: '12px', marginTop: '10px' }}>Bu boyutta bilinciniz henüz tam derinliğine inmemiş.</p>
+              <p style={{ color: '#94a3b8', fontSize: '12px', marginTop: '10px' }}>Bu alanda düşüncelerin henüz tam olarak netleşmemiş.</p>
             </div>
 
             {/* Insight */}
@@ -79,7 +79,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
 
             {/* 5D bar chart */}
             <div style={{ backgroundColor: '#13111f', borderRadius: '10px', border: '1px solid #2d2645', padding: '16px', marginBottom: '20px' }}>
-              <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>Mevcut 5D Profil</div>
+              <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>Mevcut 5 Boyutlu Profil</div>
               {['Tektanrıcılık','Ritüelizm','Ölüm Sonrası','Dogmatizm','Doğa/Panteizm'].map((dim, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                   <span style={{ width: '100px', fontSize: '12px', color: i === blindSpot.weakestIndex ? '#60a5fa' : '#9ca3af', flexShrink: 0 }}>
@@ -141,7 +141,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
                 disabled={Object.keys(answers).length < blindSpot.deepeningQuestions.length}
                 style={{ flex: 2, padding: '11px', background: Object.keys(answers).length >= blindSpot.deepeningQuestions.length ? 'linear-gradient(135deg, #3b82f6, #2563eb)' : '#1e1a2e', border: 'none', color: Object.keys(answers).length >= blindSpot.deepeningQuestions.length ? '#fff' : '#4b5563', borderRadius: '8px', cursor: Object.keys(answers).length >= blindSpot.deepeningQuestions.length ? 'pointer' : 'not-allowed', fontWeight: 'bold', fontSize: '13px' }}
               >
-                Vektörümü Rafine Et ({Object.keys(answers).length}/{blindSpot.deepeningQuestions.length})
+                Sonucumu Güncelle ({Object.keys(answers).length}/{blindSpot.deepeningQuestions.length})
               </button>
             </div>
           </>
@@ -151,8 +151,8 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
           <div>
             <div style={{ textAlign: 'center', marginBottom: '24px' }}>
               <div style={{ fontSize: '36px', marginBottom: '10px' }}>✦</div>
-              <h3 style={{ color: GOLD_LIGHT, fontSize: '20px', fontFamily: 'Georgia, serif', margin: '0 0 8px 0' }}>Bilinç Pusulası Rafine Edildi</h3>
-              <p style={{ color: '#94a3b8', fontSize: '13px' }}>Kör noktanın ışığa döndü.</p>
+              <h3 style={{ color: GOLD_LIGHT, fontSize: '20px', fontFamily: 'Georgia, serif', margin: '0 0 8px 0' }}>Bilinç Pusulan Güncellendi</h3>
+              <p style={{ color: '#94a3b8', fontSize: '13px' }}>Kör noktan artık çok daha net.</p>
             </div>
 
             <div style={{ backgroundColor: '#13111f', borderRadius: '10px', border: '1px solid #2d2645', padding: '20px', marginBottom: '20px' }}>
@@ -166,7 +166,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', fontSize: '24px', color: '#10b981' }}>→</div>
                 <div style={{ flex: 1, textAlign: 'center' }}>
-                  <div style={{ fontSize: '11px', color: '#60a5fa', marginBottom: '6px' }}>Rafine Edilmiş</div>
+                  <div style={{ fontSize: '11px', color: '#60a5fa', marginBottom: '6px' }}>Yeni Değer</div>
                   <div style={{ fontSize: '28px', color: GOLD_LIGHT, fontWeight: 'bold' }}>%{refinedPct}</div>
                 </div>
               </div>
@@ -174,7 +174,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
 
             <div style={{ backgroundColor: 'rgba(212,175,55,0.07)', border: `1px solid rgba(212,175,55,0.3)`, borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
               <p style={{ color: '#e2e8f0', fontSize: '14px', lineHeight: '1.7', margin: 0 }}>
-                <strong style={{ color: GOLD_LIGHT }}>Kozmik Netlik Artışı:</strong> {blindSpot.weakestDimension} boyutundaki bilinç seviyeni {weakPct === refinedPct ? 'teyit ettin' : refinedPct! > weakPct ? `%${weakPct}'den %${refinedPct}'e yükseltin` : `%${weakPct}'den %${refinedPct}'e rafine ettin`}. Bu boyuttaki arketip eşleşmen şimdi daha doğru.
+                <strong style={{ color: GOLD_LIGHT }}>Kozmik Netlik Artışı:</strong> {blindSpot.weakestDimension} boyutundaki bilinç seviyeni {weakPct === refinedPct ? 'teyit ettin' : refinedPct! > weakPct ? `%${weakPct}'den %${refinedPct}'e yükselttin` : `%${weakPct}'den %${refinedPct}'e güncelledin`}. Bu boyuttaki arketip eşleşmen şimdi daha doğru.
               </p>
             </div>
 

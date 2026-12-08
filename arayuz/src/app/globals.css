@@ -16,6 +16,7 @@ body {
   background-color: #07060b;
   color: #e5e7eb;
   font-family: var(--font-ui), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: lining-nums;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -25,6 +26,7 @@ h2,
 h3,
 .kozmo-serif {
   font-family: var(--font-editorial), Georgia, serif !important;
+  font-variant-numeric: lining-nums;
 }
 
 /* İnce editoryal kâğıt dokusu (0 CPU, yalnızca statik katman) */
