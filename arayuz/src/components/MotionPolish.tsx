@@ -10,6 +10,13 @@ import gsap from 'gsap';
 export const MotionPolish = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Sayfa yenilendiğinde her zaman ekranın en üstünden başla
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
