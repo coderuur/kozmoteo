@@ -254,11 +254,11 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div style={{ backgroundColor: 'rgba(244, 63, 94, 0.08)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '8px', padding: '6px 10px', textAlign: 'left' }}>
-                <span style={{ color: '#f43f5e', fontSize: '10px', fontWeight: 600, display: 'block', letterSpacing: '0.5px' }}>Dikkat Noktan:</span>
+                <span style={{ color: '#f43f5e', fontSize: '10px', fontWeight: 600, display: 'block', letterSpacing: '0.5px' }}>Seni Yoran Yanın:</span>
                 <span style={{ color: '#fda4af', fontSize: '9.5px', lineHeight: '1.35' }}>{persona.redFlag}</span>
               </div>
               <div style={{ backgroundColor: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '8px', padding: '6px 10px', textAlign: 'left' }}>
-                <span style={{ color: '#10b981', fontSize: '10px', fontWeight: 600, display: 'block', letterSpacing: '0.5px' }}>Güçlü Yönün:</span>
+                <span style={{ color: '#10b981', fontSize: '10px', fontWeight: 600, display: 'block', letterSpacing: '0.5px' }}>En Sevilen Yanın:</span>
                 <span style={{ color: '#a7f3d0', fontSize: '9.5px', lineHeight: '1.35' }}>{persona.greenFlag}</span>
               </div>
             </div>

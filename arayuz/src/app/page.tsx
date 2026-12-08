@@ -1021,21 +1021,21 @@ export default function Home() {
                 ))}
               </div>
 
-              {/* Dikkat Noktan & Güçlü Tarafın */}
+              {/* Seni Yoran & En Sevilen Yanın */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '16px' }}>
                 <div style={{ backgroundColor: 'rgba(244, 63, 94, 0.08)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '10px', padding: '14px 16px' }}>
-                  <div style={{ fontSize: '11px', color: '#f43f5e', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px', textTransform: 'uppercase' }}>Kırmızı Çizgin · Dikkat Noktan</div>
+                  <div style={{ fontSize: '11px', color: '#f43f5e', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px', textTransform: 'uppercase' }}>Seni Yoran Yanın</div>
                   <p style={{ color: '#fda4af', fontSize: '13px', margin: 0, lineHeight: '1.5' }}>{getHumanizedPersona(result.archetype).redFlag}</p>
                 </div>
                 <div style={{ backgroundColor: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '10px', padding: '14px 16px' }}>
-                  <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px', textTransform: 'uppercase' }}>Parlayan Yönün · Güçlü Tarafın</div>
+                  <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px', textTransform: 'uppercase' }}>En Sevilen Yanın</div>
                   <p style={{ color: '#a7f3d0', fontSize: '13px', margin: 0, lineHeight: '1.5' }}>{getHumanizedPersona(result.archetype).greenFlag}</p>
                 </div>
               </div>
 
               <div style={{ backgroundColor: '#111019', border: '1px solid rgba(255, 230, 153, 0.15)', borderRadius: '10px', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  <strong style={{ color: '#FFE699' }}>Hassas Noktan:</strong> {getHumanizedPersona(result.archetype).triggersYou}
+                  <strong style={{ color: '#FFE699' }}>Seni En Çok Ne Bozar:</strong> {getHumanizedPersona(result.archetype).triggersYou}
                 </div>
                 <button
                   type="button"

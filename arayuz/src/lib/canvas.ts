@@ -691,7 +691,7 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#f43f5e';
   ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('D İ K K A T   N O K T A N', 540, redBoxY + 50);
+  ctx.fillText('S E N İ   Y O R A N   Y A N I N', 540, redBoxY + 50);
 
   ctx.fillStyle = '#fda4af';
   ctx.font = '28px Georgia, serif';
@@ -709,13 +709,13 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#10b981';
   ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('G Ü Ç L Ü   Y Ö N Ü N', 540, greenBoxY + 50);
+  ctx.fillText('E N   S E V İ L E N   Y A N I N', 540, greenBoxY + 50);
 
   ctx.fillStyle = '#a7f3d0';
   ctx.font = '28px Georgia, serif';
   wrapCanvasText(ctx, persona.greenFlag, 540, greenBoxY + 110, 760, 42, 2);
 
-  // Hassas Noktan
+  // Seni En Çok Ne Bozar
   const triggerY = 1490;
   ctx.fillStyle = 'rgba(18, 15, 30, 0.85)';
   ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
@@ -727,7 +727,7 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('✦   H A S S A S   N O K T A N   ✦', 540, triggerY + 45);
+  ctx.fillText('✦   S E N İ   E N   Ç O K   N E   B O Z A R   ✦', 540, triggerY + 45);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '26px Georgia, serif';
