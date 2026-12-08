@@ -33,6 +33,7 @@ import { getBrutalTruth, decodeSoulDuel, SoulDuelData, getHumanizedPersona } fro
 import { getPhilosophyDeepDive } from '../lib/philosophyData';
 import { MindSigil } from '../components/MindSigil';
 import { OppositeDuelModal } from '../components/OppositeDuelModal';
+import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
 import {
   getHistoricalPersona,
   getMusicCuration,
@@ -54,6 +55,36 @@ const PHILOSOPHY_FRAGMENTS = [
   { text: "İlim ilim bilmektir, ilim kendin bilmektir.", author: "Yunus Emre" },
   { text: "Ağlamamak, gülmemek, küçümsememek; yalnızca anlamak.", author: "Baruch Spinoza" },
   { text: "Kendi içine dön ve bak; fazlalıkları yonttukça öz görünür.", author: "Plotinos" },
+  { text: "Dünyayı gez, ama kendi kalbinin sınırlarından içeri hiç girmemişsen yolun eksiktir.", author: "Seneca" },
+  { text: "Düşünmek zor iş, o yüzden çoğu insan yargılamayı seçer.", author: "Carl Jung" },
+  { text: "Beni öldürmeyen acı değil, cevapsız bıraktığım sorular güçsüzleştirir.", author: "Friedrich Nietzsche" },
+  { text: "Gerçeği arayanların dostu ol, gerçeği bulduğunu iddia edenlerden ise sakın.", author: "André Gide" },
+  { text: "İnsan başkalarının gözünde bir hikaye, kendi sessizliğinde ise bir sorudur.", author: "Jean-Paul Sartre" },
+  { text: "Otururken sadece otur, yürürken sadece yürü; zihni ikiye bölme.", author: "Zen Atasözü" },
+  { text: "Dünya benim dışımda değil, bana bakan pencerenin şekline göre kurulur.", author: "Arthur Schopenhauer" },
+  { text: "Güneşin önünden çekil de karanlık kendi gölgesini tanısın.", author: "Sinoplu Diyojen" },
+  { text: "Mutluluk, dışarıdaki fırtınayı durdurmak değil; içerideki rıhtımı sağlam kurmaktır.", author: "Epiküros" },
+  { text: "Söylenmeyen söz kalbin sahibi, söylenen söz ise kalbin misafiridir.", author: "Hacı Bektaş-ı Veli" },
+  { text: "Merak ve şüphe ölmediği sürece insan zihni hep genç kalır.", author: "Bertrand Russell" },
+  { text: "Bilge kişi, fırtınayı suçlamak yerine yelkenini rüzgara göre ayarlar.", author: "Konfüçyüs" },
+  { text: "Hakikat bir ayna değil, her insanın kendi yüzüyle karşılaştığı duru bir sudur.", author: "Hermann Hesse" },
+  { text: "Acı geçicidir, ama acının sende açtığı derinlik ömür boyu kalır.", author: "Fyodor Dostoyevski" },
+  { text: "Başka birinin izinden giden kendi yolunu hiç açamaz.", author: "Simone de Beauvoir" },
+  { text: "İnsan doğaya hükmettiği kadar değil, onu dinlediği kadar olgunlaşır.", author: "Henry David Thoreau" },
+  { text: "Zihin sakinleştiğinde, evrenin gürültüsü bile bir armoniye dönüşür.", author: "Siddhartha Gautama" },
+  { text: "Herkes aynı gökyüzüne bakar ama kimse aynı anlamı görmez.", author: "Herakleitos" },
+  { text: "Önemli olan başına ne geldiği değil, onunla zihninde ne inşa ettiğindir.", author: "Viktor Frankl" },
+  { text: "Karanlıktan şikayet etmek yerine küçük bir kandil yakmak yeterlidir.", author: "Zerdüşt Öğretisi" },
+  { text: "Hiçbir şey yoktan var olmaz ve hiçbir şey tamamen yokluğa gitmez.", author: "Lucretius" },
+  { text: "Soru sorma cesareti olmayan zihin, başkalarının cevaplarında kiracı kalır.", author: "René Descartes" },
+  { text: "Hayat ileri doğru yaşanır ama ancak geriye dönüp düşününce anlaşılır.", author: "Søren Kierkegaard" },
+  { text: "Ölümden korkmak, henüz elimizde olan bu eşsiz günü çaldırmaktır.", author: "Michel de Montaigne" },
+  { text: "Sadece iki gün hata yapmayız: doğduğumuz gün ve ölüp gittiğimiz gün.", author: "Sadi Şirazi" },
+  { text: "Ruhunun rengi, gizli kaldığında kim olduğunu belirler.", author: "Platon" },
+  { text: "Bir dağ gibi düşünmeyi öğrendiğinde, doğayla kurduğun bağ sonsuza dek değişir.", author: "Aldo Leopold" },
+  { text: "Bilgi, kanıtın ağırlığı kadar değer taşır; fazlası tahmin değil önyargıdır.", author: "David Hume" },
+  { text: "İnsan kendi değerini seçtiği eylemlerle imzalar, yalnızca niyetleriyle değil.", author: "Aristoteles" },
+  { text: "Yol yürüyenin niyetine göre açılır; niyetin berraksa karanlık bile geçit verir.", author: "Şems-i Tebrizi" },
 ];
 
 export default function Home() {
@@ -98,6 +129,14 @@ export default function Home() {
   const [showCosmicCourt, setShowCosmicCourt] = useState(false);
   const [showPulse, setShowPulse] = useState(false);
   const [showOppositeDuel, setShowOppositeDuel] = useState(false);
+  const [showZodiacModal, setShowZodiacModal] = useState(false);
+  const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
+
+  // Dikkat Tutucu Zarif Sinyaller (Test Ortası Sinyali & Kapatılabilir Canlı Fısıltı)
+  const [midTestSignal, setMidTestSignal] = useState<string | null>(null);
+  const [hasShownMidSignal, setHasShownMidSignal] = useState(false);
+  const [livePulseToast, setLivePulseToast] = useState<{ text: string; action: 'confessions' | 'zodiac' | 'dream' } | null>(null);
+  const [pulseDismissed, setPulseDismissed] = useState(false);
 
   // Gece 03:00 Modu & Kendine Mektup Kapsülü
   const [timeMood, setTimeMood] = useState<TimeMood | null>(null);
@@ -274,7 +313,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt || showPulse ||
-      showDiscoveryModal || showOppositeDuel
+      showDiscoveryModal || showOppositeDuel || showZodiacModal
     );
     if (isAnyModalOpen) {
       document.body.style.overflow = 'hidden';
@@ -288,8 +327,53 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt, showPulse,
-    showDiscoveryModal, showOppositeDuel
+    showDiscoveryModal, showOppositeDuel, showZodiacModal
   ]);
+
+  // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
+  useEffect(() => {
+    if (!testType || result || hasShownMidSignal || currentQuestions.length === 0) return;
+    const halfway = Math.floor(currentQuestions.length / 2);
+    if (currentStep === halfway) {
+      const vec5d = compressVectorTo5D(vector, categoryMap);
+      const dims = [
+        { val: vec5d[0], msg: 'Zihnindeki işaretler: Yüksek düzen ve kaynak arayışı sinyali belirginleşiyor.' },
+        { val: vec5d[1], msg: 'Zihnindeki işaretler: İçsel disiplin ve ritüel eğilimi dikkat çekiyor.' },
+        { val: vec5d[2], msg: 'Zihnindeki işaretler: Ölüm sonrası ve sonsuzluk algın oldukça derin.' },
+        { val: vec5d[3], msg: 'Zihnindeki işaretler: Köklü ilkeler ile özgür sorgulama arasında keskin bir denge var.' },
+        { val: vec5d[4], msg: 'Zihnindeki işaretler: Doğa ile bütünlük ve kozmik aidiyet hissin öne çıkıyor.' },
+      ].sort((a, b) => b.val - a.val);
+      setHasShownMidSignal(true);
+      setMidTestSignal(dims[0].msg);
+      const t = setTimeout(() => setMidTestSignal(null), 5500);
+      return () => clearTimeout(t);
+    }
+  }, [testType, result, currentStep, currentQuestions.length, hasShownMidSignal, vector, categoryMap]);
+
+  // Ana Ekranda Zarif, Kapatılabilir Canlı Nabız Bildirimi
+  useEffect(() => {
+    if (testType || result || pulseDismissed) {
+      setLivePulseToast(null);
+      return;
+    }
+    const items: { text: string; action: 'confessions' | 'zodiac' | 'dream' }[] = [
+      { text: 'Az önce bir yolcu Gece Fısıltıları duvarına yeni bir düşünce bıraktı.', action: 'confessions' },
+      { text: 'Burcunun hangi filozofla eşleştiğini 10 saniyede keşfet.', action: 'zodiac' },
+      { text: 'Dün gece gördüğün rüyanın sembolik anlamını şimdi çöz.', action: 'dream' }
+    ];
+    let idx = 0;
+    const firstTimer = setTimeout(() => {
+      setLivePulseToast(items[0]);
+    }, 16000);
+    const rotateTimer = setInterval(() => {
+      idx = (idx + 1) % items.length;
+      setLivePulseToast(items[idx]);
+    }, 34000);
+    return () => {
+      clearTimeout(firstTimer);
+      clearInterval(rotateTimer);
+    };
+  }, [testType, result, pulseDismissed]);
 
   // Test Seçimi ve Soru Üretimi (Tekrarsız Fisher-Yates)
   const handleTestSelection = (type: 'short' | 'medium' | 'long') => {
@@ -301,6 +385,8 @@ export default function Home() {
     setAiReading(null);
     setCurrentStep(0);
     setHasSavedDraft(false);
+    setHasShownMidSignal(false);
+    setMidTestSignal(null);
 
     let totalQuestionCount = 12;
     let dilemmaCount = 1;
@@ -883,6 +969,20 @@ export default function Home() {
             </p>
             <h3 style={{ margin: '10px 0', color: '#f8fafc', fontSize: 'clamp(1.55rem, 5.5vw, 2.2rem)', fontFamily: 'Georgia, serif', wordBreak: 'break-word' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
             <h2 style={{ margin: '0 0 10px 0', color: '#FFE699', fontSize: 'clamp(2.4rem, 9vw, 3.4rem)', textShadow: '0 0 25px rgba(212, 175, 55, 0.4)' }}>%{result.similarity_percentage}</h2>
+            {selectedZodiac && (
+              <div style={{
+                display: 'inline-block',
+                marginBottom: '14px',
+                padding: '6px 14px',
+                borderRadius: '999px',
+                backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                border: '1px solid rgba(212, 175, 55, 0.35)',
+                color: '#FFE699',
+                fontSize: '12px'
+              }}>
+                Burç & İnanç Harmanı · {selectedZodiac} mizacı ile {result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()} kesişimi
+              </div>
+            )}
             <p style={{ color: '#d1d5db', fontSize: '16px', fontStyle: 'italic', marginBottom: '25px', maxWidth: '580px', margin: '0 auto 25px auto' }}>"{result.description}"</p>
 
             {/* HALK DİLİYLE SEN • KOZMİK KİMLİK KARTI */}
@@ -1877,6 +1977,48 @@ export default function Home() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '10px' }}>
                 <button
                   type="button"
+                  onClick={() => setShowDreamArchive(true)}
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: 'rgba(212, 175, 55, 0.06)',
+                    border: '1px solid rgba(212, 175, 55, 0.28)',
+                    borderRadius: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: '#f8fafc'
+                  }}
+                >
+                  <div style={{ color: '#FFE699', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                    Rüya Analizi
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.45 }}>
+                    Gördüğün rüyayı yaz, felsefi ve sembolik anlamını hemen öğren.
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowZodiacModal(true)}
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: 'rgba(212, 175, 55, 0.06)',
+                    border: '1px solid rgba(212, 175, 55, 0.28)',
+                    borderRadius: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: '#f8fafc'
+                  }}
+                >
+                  <div style={{ color: '#FFE699', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                    Felsefi Burç Okuması
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.45 }}>
+                    Burcunun klasik fal dışı kadim mizacını ve filozof eşleşmesini gör.
+                  </div>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setShowConfessionWall(true)}
                   style={{
                     padding: '14px 16px',
@@ -2487,12 +2629,17 @@ export default function Home() {
         />
       )}
 
-      {/* 15. RÜYA ARŞİVİ */}
-      {showDreamArchive && result && (
+      {/* 15. RÜYA ARŞİVİ (Test Öncesi & Sonrası Doğrudan Açılır) */}
+      {showDreamArchive && (
         <DreamArchiveModal
-          archetype={result.archetype}
-          vector5d={compressVectorTo5D(vector, categoryMap)}
+          archetype={result?.archetype || 'KEŞİF YOLCUSU'}
+          vector5d={result ? compressVectorTo5D(vector, categoryMap) : [0.5, 0.5, 0.5, 0.5, 0.5]}
           soundEnabled={soundEnabled}
+          hasCompletedTest={Boolean(result)}
+          onStartBlendTest={() => {
+            setShowDreamArchive(false);
+            handleTestSelection('short');
+          }}
           onClose={() => setShowDreamArchive(false)}
         />
       )}
@@ -2508,10 +2655,10 @@ export default function Home() {
       )}
 
       {/* 17. TOPLUMSAL NABIZ */}
-      {showPulse && result && (
+      {showPulse && (
         <PulseDashboard
-          userArchetype={result.archetype}
-          userVector={compressVectorTo5D(vector, categoryMap)}
+          userArchetype={result?.archetype || 'ARAYIŞ YOLCUSU'}
+          userVector={result ? compressVectorTo5D(vector, categoryMap) : [0.5, 0.5, 0.5, 0.5, 0.5]}
           onClose={() => setShowPulse(false)}
         />
       )}
@@ -2524,6 +2671,112 @@ export default function Home() {
           soundEnabled={soundEnabled}
           onClose={() => setShowOppositeDuel(false)}
         />
+      )}
+
+      {/* 19. FELSEFİ BURÇ MİZAÇ OKUMASI (Test Öncesi Huni) */}
+      {showZodiacModal && (
+        <ZodiacPhilosophyModal
+          soundEnabled={soundEnabled}
+          onClose={() => setShowZodiacModal(false)}
+          onStartBlendTest={(signName) => {
+            setSelectedZodiac(signName);
+            setShowZodiacModal(false);
+            handleTestSelection('short');
+          }}
+        />
+      )}
+
+      {/* Test Ortası Anlık Zihin Sinyali */}
+      {midTestSignal && testType && !result && (
+        <div style={{
+          position: 'fixed',
+          bottom: '22px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          maxWidth: '92vw',
+          width: '460px',
+          backgroundColor: '#12111a',
+          border: '1px solid rgba(212, 175, 55, 0.55)',
+          borderRadius: '12px',
+          padding: '12px 16px',
+          zIndex: 9998,
+          boxShadow: '0 12px 35px rgba(0, 0, 0, 0.75)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px'
+        }}>
+          <span style={{ fontSize: '12.5px', color: '#FFE699', lineHeight: 1.45 }}>
+            ✦ {midTestSignal}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMidTestSignal(null)}
+            aria-label="Kapat"
+            style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '16px', cursor: 'pointer', lineHeight: 1 }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Ana Ekranda Zarif, Kapatılabilir Canlı Nabız Bildirimi */}
+      {livePulseToast && !testType && !result && (
+        <div style={{
+          position: 'fixed',
+          bottom: '18px',
+          right: '18px',
+          maxWidth: 'calc(100vw - 36px)',
+          width: '310px',
+          backgroundColor: '#111018',
+          border: '1px solid rgba(212, 175, 55, 0.35)',
+          borderRadius: '12px',
+          padding: '12px 14px',
+          zIndex: 9990,
+          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.7)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <span style={{ fontSize: '10.5px', color: '#34d399', letterSpacing: '1px', fontWeight: 600 }}>
+              ● ANLIK NABIZ
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setLivePulseToast(null);
+                setPulseDismissed(true);
+              }}
+              aria-label="Bildirimleri kapat"
+              style={{ background: 'transparent', border: 'none', color: '#64748b', fontSize: '14px', cursor: 'pointer', lineHeight: 1 }}
+            >
+              ✕
+            </button>
+          </div>
+          <p style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#e2e8f0', lineHeight: 1.45 }}>
+            {livePulseToast.text}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              const act = livePulseToast.action;
+              setLivePulseToast(null);
+              if (act === 'confessions') setShowConfessionWall(true);
+              else if (act === 'zodiac') setShowZodiacModal(true);
+              else setShowDreamArchive(true);
+            }}
+            style={{
+              background: 'rgba(212, 175, 55, 0.14)',
+              border: '1px solid rgba(212, 175, 55, 0.4)',
+              color: '#FFE699',
+              padding: '5px 12px',
+              borderRadius: '999px',
+              fontSize: '11px',
+              fontWeight: 600,
+              cursor: 'pointer'
+            }}
+          >
+            Hemen Göz At →
+          </button>
+        </div>
       )}
     </div>
   );

@@ -8,6 +8,8 @@ interface DreamArchiveModalProps {
   vector5d: number[];
   soundEnabled: boolean;
   onClose: () => void;
+  hasCompletedTest?: boolean;
+  onStartBlendTest?: () => void;
 }
 
 interface DreamEntry {
@@ -62,7 +64,7 @@ const getOfflineInterpretation = (archetype: string, dreamText: string) => {
 };
 
 export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
-  archetype, vector5d, soundEnabled, onClose
+  archetype, vector5d, soundEnabled, onClose, hasCompletedTest = true, onStartBlendTest
 }) => {
   const [dreamText, setDreamText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -206,7 +208,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                     >×</button>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '11px', color: '#a78bfa', fontWeight: 'bold' }}>{dream.archetype}</span>
+                      <span style={{ fontSize: '11px', color: '#FFE699', fontWeight: 'bold' }}>{dream.archetype}</span>
                       <span style={{ fontSize: '10px', color: '#6b7280' }}>{new Date(dream.timestamp).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
 
@@ -214,14 +216,46 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                       "{dream.text.slice(0, 150)}{dream.text.length > 150 ? '...' : ''}"
                     </p>
 
-                    <div style={{ backgroundColor: 'rgba(167,139,250,0.08)', borderRadius: '8px', padding: '12px', marginBottom: '8px' }}>
-                      <div style={{ fontSize: '10px', color: '#a78bfa', letterSpacing: '2px', marginBottom: '6px' }}>FELSEFİ YORUM</div>
+                    <div style={{ backgroundColor: 'rgba(212,175,55,0.08)', borderRadius: '8px', padding: '12px', marginBottom: '8px' }}>
+                      <div style={{ fontSize: '10px', color: '#D4AF37', letterSpacing: '2px', marginBottom: '6px' }}>FELSEFİ YORUM</div>
                       <p style={{ color: '#e2e8f0', fontSize: '13px', lineHeight: '1.6', margin: 0 }}>{dream.interpretation}</p>
                     </div>
 
                     <div style={{ fontSize: '11px', color: '#6b7280', fontStyle: 'italic' }}>↯ {dream.resonance}</div>
                   </div>
                 ))}
+
+                {!hasCompletedTest && onStartBlendTest && (
+                  <div style={{
+                    backgroundColor: 'rgba(212, 175, 55, 0.08)',
+                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    borderRadius: '12px',
+                    padding: '16px',
+                    textAlign: 'center',
+                    marginTop: '6px'
+                  }}>
+                    <p style={{ color: '#FFE699', fontSize: '13px', lineHeight: 1.55, margin: '0 0 12px 0' }}>
+                      Rüyanın sembollerini gördün. Şimdi bunu kendi inanç ve dünya görüşünle harmanlayıp sana özel sentezini görmek ister misin?
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onStartBlendTest}
+                      style={{
+                        width: '100%',
+                        padding: '12px 16px',
+                        background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                        border: 'none',
+                        borderRadius: '999px',
+                        color: '#07060c',
+                        fontWeight: 700,
+                        fontSize: '13px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      İnancımla Harmanla · 12 Soruluk Hızlı Keşif →
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </>
