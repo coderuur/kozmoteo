@@ -860,7 +860,7 @@ export const PHILOSOPHY_DETAILS: Record<string, PhilosophyDetail> = {
     extended_essay: [
       "William James ve John Dewey'in geliştirdiği Pragmatizm, felsefeyi fildişi kulelerden indirip sokağa, laboratuvara ve gerçek insan hayatının krizlerine taşır.",
       "Pragmatizme göre 'Hakikat nedir?' sorusunun tek bir soyut cevabı olamaz. Bir inancın, teorinin ya da ahlaki kuralın doğru olup olmadığını anlamak için onun hayattaki pratik sonuçlarına bakmak gerekir: Bu inanç senin hayatını daha anlamlı, daha üretken ve daha iyi kılıyor mu?",
-      "Boş spekülasyonlarla ömür tüketmek yerine, çözümler üreten ve aksiyona geçen sağlam iradelerin felsefesidir."
+      "Boş teorilerle ömür tüketmek yerine, çözümler üreten ve aksiyona geçen sağlam iradelerin felsefesidir."
     ],
     quotes: [
       {

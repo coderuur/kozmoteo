@@ -390,7 +390,7 @@ const OPPOSITE_DUELS: Record<string, OppositeDuelData> = {
         ]
       },
       {
-        prompt: 'Son sözüm: Kesin akıl mı yoksa sınırsız doğa sezgisini mi ömrünün pusulası yaparsın?',
+        prompt: 'Son sözüm: Kesin aklı mı yoksa sınırsız doğa sezgisini mi ömrünün pusulası yaparsın?',
         options: [
           {
             label: 'Doğanın ve kalbin yaşayan sezgisini asla mekanik hesaba değişmem.',

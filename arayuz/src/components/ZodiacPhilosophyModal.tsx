@@ -83,7 +83,7 @@ const ZODIAC_PROFILES: ZodiacSignProfile[] = [
     element: 'Su',
     philosopher: 'Arthur Schopenhauer',
     school: 'Derinlik Psikolojisi ve Yüzleşme',
-    insight: 'Yüzeysel maskelerin ardını kolayca gören, hayatın karanlık ve gizli yanlarıyla yüzleşmekten korkmayan yoğun bir sezgisi var.',
+    insight: 'Yüzeysel maskelerin ardını kolayca gören, hayatın karanlık ve gizli yanlarıyla yüzleşmekten korkmayan yoğun bir sezgin var.',
     shadow: 'Her şeyin altında gizli bir niyet aramak ruhunu gereksiz yere yorabilir.'
   },
   {

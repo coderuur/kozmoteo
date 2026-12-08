@@ -284,7 +284,7 @@ export const analyzeShadowParadox = (v: number[]): ShadowParadox => {
     subtitle: 'Zıt Kutupların Sessiz Simyası',
     tension: 'Yeryüzü Maddesi vs. Göksel Sezgi',
     analysis:
-      'Zihnin tek bir ideolojiye veya inanç kafesine sığmayı reddediyor. Bir yanın rasyonel ve kuşkucu, diğer yanın ise varoluşun ardındaki aşkın gizeme karşı derin bir hürmet besliyor. Kutuplar arasında salınmak seni kararsız değil, çok boyutlu ve bilge bir gözlemci kılıyor.',
+      'Zihnin tek bir ideolojiye veya inanç kafesine sığmayı reddediyor. Bir yanın rasyonel ve kuşkucu, diğer yanın ise varoluşun ardındaki derin gizeme karşı güçlü bir saygı besliyor. Kutuplar arasında gidip gelmek seni kararsız değil, çok boyutlu ve dikkatli bir gözlemci kılıyor.',
     advice:
       'Kendini tek bir kalıba sokmaya zorlama. Sen sabit bir nokta değil, sürekli genişleyen bir kozmik nehirsin.',
   };

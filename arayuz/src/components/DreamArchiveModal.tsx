@@ -28,27 +28,27 @@ const LOCAL_KEY = 'kozmo_dream_archive';
 const OFFLINE_INTERPRETATIONS: Record<string, { interpretation: string; resonance: string }> = {
   'GELENEK MUHAFIZI': {
     interpretation: 'Bu rüya, inançlarının sınırlarını ve kurallarla olan ilişkini simgeliyor. Zihnin bağlılık ile özgürlük arasında sıkışmış bir kapı arıyor.',
-    resonance: 'Rüyan, Tektanrıcılık ve Dogmatizm boyutlarıyla güçlü bir rezonans kuruyor.'
+    resonance: 'Rüyan, yaratıcı inancı ile kurallar ve gelenek boyutlarıyla güçlü bir bağ kuruyor.'
   },
   'HİÇLİK YOLCUSU': {
-    interpretation: 'Bu rüya, varoluşun anlamsızlığı ile yaşama tutkusu arasındaki köprüde salınıyor. Bilinçaltın bir çözüm değil, bir itiraf arıyor.',
-    resonance: 'Rüyan, Ölüm Sonrası ve Tektanrıcılık boyutlarıyla tuhaf bir sessizlikte titreşiyor.'
+    interpretation: 'Bu rüya, varoluşun anlamsızlığı ile yaşama tutkusu arasındaki köprüde salınıyor. Bilinçaltın bir çözüm değil, samimi bir yüzleşme arıyor.',
+    resonance: 'Rüyan, yaşam sonrası algın ve yaratıcı sorgulamanla derin bir sessizlikte buluşuyor.'
   },
   'AKIŞIN USTASI': {
-    interpretation: 'Bu rüya su metaforuyla dolu; hem yönü hem yolunu seçemiyor. Belki sorun yolda değil, akmayı bırakma korkusunda.',
-    resonance: 'Rüyan, Doğa/Panteizm ve Ritüelizm boyutlarıyla uyum içinde titreşiyor.'
+    interpretation: 'Bu rüya su imgeleriyle dolu; zihnin hem yönünü hem yolunu arıyor. Belki de sorun yolda değil, akışa bırakmaktan çekinmende.',
+    resonance: 'Rüyan, doğa bağın ve içsel ritüellerinle uyum içinde titreşiyor.'
   },
   'KOZMİK RUH': {
-    interpretation: 'Bu rüya evrensel bütünlük arzusunun göstergesi. Beden ile kozmos arasındaki sınırın eritilmek isteniyor.',
-    resonance: 'Rüyan, Doğa/Panteizm boyutuyla tam rezonans kuruyor.'
+    interpretation: 'Bu rüya evrensel bütünlük arzusunun bir yansıması. İçinde beden ile evren arasındaki sınırı eritip bütünleşme arzusu var.',
+    resonance: 'Rüyan, doğa bağın ve kozmik bütünlük hissinle tam uyum kuruyor.'
   },
   'SARSILMAZ İRADE': {
-    interpretation: 'Rüyanda bir kale var, duvarlı ve sağlam. Ama içeride kimse yok. Güçlülük maskesi bazen yalnızlığı gizler.',
-    resonance: 'Rüyan, Dogmatizm ve Ritüelizm boyutlarıyla gerilimli bir dans içinde.'
+    interpretation: 'Rüyanda bir kale var; duvarları yüksek ve sağlam ama içi boş. Bazen güçlü durma çabası içindeki yalnızlığı gizler.',
+    resonance: 'Rüyan, kurallara bağlılık ve içsel disiplin boyutlarıyla gerilimli bir denge içinde.'
   },
   'GİZEMLİ BİLGE': {
-    interpretation: 'Bu rüya şifrelenmiş sembollerin dünyası. Bilinçaltın sana sıradan dilde anlatamadıklarını sembolik bir dilde söylüyor.',
-    resonance: 'Rüyan, Tektanrıcılık ve Ölüm Sonrası boyutlarıyla mistik bir bağ içinde.'
+    interpretation: 'Bu rüya şifrelenmiş sembollerin dünyası. Bilinçaltın sana günlük dille anlatamadıklarını imgeler üzerinden söylüyor.',
+    resonance: 'Rüyan, yaratıcı inancı ve ölüm sonrası algınla derin bir bağ içinde.'
   },
 };
 

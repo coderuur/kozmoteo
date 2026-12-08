@@ -55,9 +55,9 @@ const evaluateOffline = (session: CourtSession): { verdict: string; winner: 'use
   const winner: 'user' | 'partner' | 'draw' = Math.abs(diff) < 5 ? 'draw' : diff > 0 ? 'user' : 'partner';
   const depth = Math.round(Math.min(100, (userScore + partnerScore) / 2));
   const verdicts = {
-    user: `${session.userArguments.length} argümanla güçlü bir felsefi duruş sergilediz. Karşı tarafın pozisyonu daha az derinlik gösterdi. Bu tartışmanın hakemi olarak: Zaferin felsefi derinlik ve tutarlılıkla sana aittir.`,
-    partner: `${session.partnerArchetype} arketipinin argümanları bu tartışmada daha tutarlı bir çizgi izledi. Senin pozisyonun duygusal güçte öne çıksa da, mantıksal tutarlılıkta geride kaldı.`,
-    draw: 'Bu tartışma filozofların yüzyıllardır çözemediği bir soruyu yeniden keşfetti. İki taraf da güçlü ve kırılgan yanlarıyla tartışmayı renklendirdi. Mahkeme berabere ilan ediyor.'
+    user: `${session.userArguments.length} argümanla güçlü bir felsefi duruş sergiledin. Karşı tarafın pozisyonu daha yüzeysel kaldı. Bu tartışmanın hakemi olarak: Felsefi derinlik ve tutarlılık açısından bu turun kazananı sensin.`,
+    partner: `${session.partnerArchetype} arketipinin argümanları bu tartışmada daha tutarlı bir çizgi izledi. Senin pozisyonun duygusal açıdan güçlü olsa da mantıksal tutarlılıkta bir adım geride kaldı.`,
+    draw: 'Bu tartışma filozofların yüzyıllardır çözemediği bir soruyu yeniden gündeme getirdi. İki taraf da güçlü ve kırılgan yanlarıyla tartışmayı renklendirdi. Mahkeme sonucu berabere ilan ediyor.'
   };
   return { verdict: verdicts[winner], winner, depth };
 };
