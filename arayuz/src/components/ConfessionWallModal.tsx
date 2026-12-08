@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ConfessionItem, INITIAL_CONFESSIONS } from '../lib/viral';
 import { downloadConfessionCard } from '../lib/canvas';
 import { playTone, playCosmicChime } from '../lib/audio';
@@ -31,6 +31,29 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
   const [newText, setNewText] = useState('');
   const [selectedArch, setSelectedArch] = useState(userArchetype || 'HİÇLİK YOLCUSU');
   const [isExporting, setIsExporting] = useState<string | null>(null);
+
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -103,36 +126,42 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
     : confessions.filter((c) => c.archetype.toUpperCase().includes(filter.toUpperCase()));
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      width: '100vw',
-      height: '100vh',
-      backgroundColor: 'rgba(5, 5, 8, 0.85)',
-      backdropFilter: 'blur(10px)',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      zIndex: 99999,
-      padding: '16px',
-      boxSizing: 'border-box'
-    }}>
-      <div style={{
-        width: '100%',
-        maxWidth: '620px',
-        maxHeight: 'min(90vh, 760px)',
-        backgroundColor: '#0d0d12',
-        border: '1px solid rgba(255, 230, 153, 0.2)',
-        borderRadius: '16px',
-        padding: '24px',
-        boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85), 0 0 1px rgba(255, 230, 153, 0.25)',
-        position: 'relative',
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(5, 5, 8, 0.9)',
         display: 'flex',
-        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: 99999,
+        padding: '16px',
         boxSizing: 'border-box',
-        overflow: 'hidden'
-      }}>
+        overflow: 'hidden',
+        overscrollBehavior: 'contain'
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: '100%',
+          maxWidth: '620px',
+          height: 'min(88dvh, 760px)',
+          maxHeight: '88dvh',
+          backgroundColor: '#0d0d12',
+          border: '1px solid rgba(255, 230, 153, 0.2)',
+          borderRadius: '16px',
+          padding: '20px',
+          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85), 0 0 1px rgba(255, 230, 153, 0.25)',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
+          overscrollBehavior: 'contain'
+        }}
+      >
         {/* Kapat Butonu */}
         <button
           onClick={onClose}
@@ -182,15 +211,22 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
           </p>
         </div>
 
-        {/* Filtre Rozetleri - flexShrink 0 ve düzgün gap */}
-        <div style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '8px',
-          marginBottom: '16px',
-          justifyContent: 'center',
-          flexShrink: 0
-        }}>
+        {/* Filtre Rozetleri - yatay kaydırılabilir tek satır */}
+        <div
+          className="hide-scroll"
+          style={{
+            display: 'flex',
+            flexWrap: 'nowrap',
+            gap: '8px',
+            marginBottom: '16px',
+            justifyContent: 'flex-start',
+            flexShrink: 0,
+            overflowX: 'auto',
+            paddingBottom: '4px',
+            overscrollBehaviorX: 'contain',
+            WebkitOverflowScrolling: 'touch'
+          }}
+        >
           {ARCHETYPES_LIST.map((f) => {
             const isSelected = filter === f;
             const label = f === 'ALL' ? '✦ Tüm Zihinler' : f;
@@ -218,6 +254,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
                   whiteSpace: 'nowrap',
+                  flexShrink: 0,
                   lineHeight: '1.2'
                 }}
               >
@@ -227,28 +264,46 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
           })}
         </div>
 
-        {/* İtiraflar Listesi - flex: 1, minHeight: 0, taşmayı önler */}
+        {/* İtiraflar Listesi - flex: 1 1 0%, minHeight: 0, bağımsız iç kaydırma */}
         <div style={{
-          flex: '1 1 auto',
+          flex: '1 1 0%',
           minHeight: 0,
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          WebkitOverflowScrolling: 'touch',
+          touchAction: 'pan-y',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
           marginBottom: '16px',
           paddingRight: '6px'
         }}>
-          {filteredConfessions.map((conf) => (
-            <div
-              key={conf.id}
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.025)',
-                border: '1px solid rgba(255, 255, 255, 0.07)',
-                borderRadius: '12px',
-                padding: '14px 16px',
-                transition: 'border-color 0.2s ease'
-              }}
-            >
+          {filteredConfessions.length === 0 ? (
+            <div style={{
+              textAlign: 'center',
+              color: '#94a3b8',
+              fontSize: '13px',
+              padding: '32px 16px',
+              backgroundColor: 'rgba(255, 255, 255, 0.02)',
+              border: '1px dashed rgba(255, 255, 255, 0.08)',
+              borderRadius: '12px',
+              flexShrink: 0
+            }}>
+              Bu arketip için henüz gece fısıltısı yok. İlk fısıltıyı sen bırakabilirsin.
+            </div>
+          ) : (
+            filteredConfessions.map((conf) => (
+              <div
+                key={conf.id}
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
+                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  borderRadius: '12px',
+                  padding: '14px 16px',
+                  flexShrink: 0,
+                  transition: 'border-color 0.2s ease'
+                }}
+              >
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -320,7 +375,8 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
                 </button>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
 
         {/* Yeni Fısıltı Gönder Formu - flexShrink 0 */}
