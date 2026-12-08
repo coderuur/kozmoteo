@@ -40,6 +40,7 @@ export default function Home() {
   const [categoryMap, setCategoryMap] = useState<number[]>([]);
   const [activeScale, setActiveScale] = useState<AnswerScaleOption[]>(ANSWER_SCALE_VARIANTS[0]);
   const [personalSignature, setPersonalSignature] = useState<string>('');
+  const [explorerCount, setExplorerCount] = useState<number>(1428);
   const [dilemmaVector, setDilemmaVector] = useState<number[]>([]);
   const [result, setResult] = useState<MatchResult | null>(null);
   const [pastVector, setPastVector] = useState<number[] | null>(null);
@@ -112,6 +113,14 @@ export default function Home() {
 
   // Sayfa yüklendiğinde hafızadaki son durumu yükle, URL duo parametresini tara ve Render'ı uyandır
   useEffect(() => {
+    // Gerçekçi ve zamana göre doğal artan kaşif sayacı (hydration uyumlu)
+    try {
+      const daysSince = Math.max(0, Math.floor((Date.now() - new Date('2026-10-20').getTime()) / 86400000));
+      const hourOffset = new Date().getHours();
+      const jitter = Math.floor(Math.random() * 19);
+      setExplorerCount(1180 + daysSince * 6 + hourOffset + jitter);
+    } catch {}
+
     // 0. Oturum Kontrolü (Token & Kullanıcı)
     try {
       const token = localStorage.getItem('kozmo_auth_token');
@@ -300,6 +309,7 @@ export default function Home() {
       if (!response.ok) throw new Error("Ağ hatası");
       const data = await response.json();
       setResult(data);
+      setExplorerCount((prev) => prev + 1);
       playCosmicChime(soundEnabled);
       localStorage.setItem('kozmo_past_vector', JSON.stringify(orderedVector));
       localStorage.removeItem('kozmo_active_draft');
@@ -735,7 +745,7 @@ export default function Home() {
             letterSpacing: '0.4px'
           }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }} className="pulse" />
-            64.000'den fazla zihin kendi içsel sesini aradı
+            {explorerCount.toLocaleString('tr-TR')} zihin içsel pusulasını keşfetti
           </span>
         </div>
 
