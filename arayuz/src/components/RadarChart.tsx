@@ -35,8 +35,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({
   const ptsPast = pastVector && pastVector.length > 0 ? getCoordinates(pastVector) : null;
 
   return (
-    <div style={{ marginTop: '20px', marginBottom: '20px' }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ margin: '0 auto', display: 'block' }}>
+    <div style={{ marginTop: '20px', marginBottom: '20px', width: '100%', overflow: 'hidden' }}>
+      <svg
+        viewBox={`-25 -5 ${size + 50} ${size + 15}`}
+        style={{ width: '100%', maxWidth: '340px', height: 'auto', margin: '0 auto', display: 'block' }}
+      >
         {[0.2, 0.4, 0.6, 0.8, 1].map((r, i) => (
           <circle key={i} cx={center} cy={center} r={radius * r} fill="none" stroke="#2a2a30" strokeWidth="1" />
         ))}

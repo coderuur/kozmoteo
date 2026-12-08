@@ -523,7 +523,7 @@ export default function Home() {
   }, [result, vector]);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', fontFamily: '"Georgia", serif', padding: '40px 20px', position: 'relative' }}>
+    <div className="kozmo-page" style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', fontFamily: '"Georgia", serif', position: 'relative' }}>
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 
@@ -537,37 +537,33 @@ export default function Home() {
       `}} />
 
       {/* Üst Bar - Sade, İnsan Yapımı & Editoryal Tasarım */}
-      <header style={{
+      <header className="kozmo-header" style={{
         maxWidth: '740px',
-        margin: '0 auto 28px auto',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '10px 18px',
+        margin: '0 auto 24px auto',
         backgroundColor: 'rgba(15, 13, 22, 0.96)',
         border: '1px solid rgba(255, 230, 153, 0.15)',
-        borderRadius: '999px',
         boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4)'
       }}>
         {/* Sol: Logo & Başlık */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           <span style={{
             fontSize: '14px',
             fontFamily: 'Georgia, serif',
-            letterSpacing: '2.5px',
+            letterSpacing: '2.2px',
             color: '#FFE699',
             fontWeight: 600,
-            textTransform: 'uppercase'
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap'
           }}>
             KOZMO-TEO
           </span>
-          <span style={{ fontSize: '11px', color: '#64748b', letterSpacing: '0.5px' }}>
+          <span className="kozmo-header-subtitle" style={{ fontSize: '11px', color: '#64748b', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
             · Felsefi Pusula
           </span>
         </div>
 
         {/* Sağ: Pasaport + Keşfet + Ses Açık/Kapalı */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="kozmo-header-actions">
           {currentUser ? (
             <button
               type="button"
@@ -649,7 +645,7 @@ export default function Home() {
 
       {/* KAYDEDILDI TOAST BILDIRIMI */}
       {saveToast && (
-        <div style={{ position: 'fixed', top: '25px', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#10b981', color: '#ffffff', padding: '12px 24px', borderRadius: '30px', fontWeight: 'bold', fontSize: '13px', zIndex: 1001, boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+        <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', maxWidth: '92vw', textAlign: 'center', backgroundColor: '#10b981', color: '#ffffff', padding: '12px 20px', borderRadius: '30px', fontWeight: 'bold', fontSize: '13px', zIndex: 1001, boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
           {saveToast}
         </div>
       )}
@@ -694,7 +690,7 @@ export default function Home() {
 
       {/* KOPYALANDI BİLDİRİMİ TOAST */}
       {copyToast && (
-        <div style={{ position: 'fixed', bottom: '30px', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#10b981', color: '#ffffff', padding: '12px 24px', borderRadius: '30px', fontWeight: 'bold', fontSize: '13px', zIndex: 999, boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+        <div style={{ position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)', maxWidth: '92vw', textAlign: 'center', backgroundColor: '#10b981', color: '#ffffff', padding: '12px 20px', borderRadius: '30px', fontWeight: 'bold', fontSize: '13px', zIndex: 999, boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
           {copyToast}
         </div>
       )}
@@ -743,21 +739,21 @@ export default function Home() {
           </span>
         </div>
 
-        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: '2.5rem', marginBottom: '10px', letterSpacing: '2px', textShadow: '0 0 25px rgba(212, 175, 55, 0.3)' }}>
+        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: 'clamp(1.7rem, 6vw, 2.5rem)', marginBottom: '10px', letterSpacing: '1.5px', lineHeight: 1.2, textShadow: '0 0 25px rgba(212, 175, 55, 0.3)' }}>
           Aslında Neye İnanıyorsun?
         </h1>
-        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: '15px', letterSpacing: '0.5px', marginBottom: '35px', maxWidth: '580px', margin: '0 auto 35px auto', lineHeight: '1.6' }}>
+        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13.5px, 3.6vw, 15px)', letterSpacing: '0.3px', marginBottom: '28px', maxWidth: '580px', margin: '0 auto 28px auto', lineHeight: '1.6', padding: '0 4px' }}>
           Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 30 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?
         </p>
 
         {/* SONUÇ EKRANI */}
         {result && (
-          <div style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: 'rgba(13, 11, 20, 0.96)', border: '1px solid #D4AF37', borderRadius: '12px', textAlign: 'center', boxShadow: '0 0 40px rgba(212, 175, 55, 0.2)' }}>
-            <p style={{ color: '#9ca3af', fontSize: '13px', letterSpacing: '3px', textTransform: 'uppercase' }}>
+          <div className="kozmo-result-card" style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: 'rgba(13, 11, 20, 0.96)', border: '1px solid #D4AF37', borderRadius: '12px', textAlign: 'center', boxShadow: '0 0 40px rgba(212, 175, 55, 0.2)' }}>
+            <p style={{ color: '#9ca3af', fontSize: '12px', letterSpacing: '2.5px', textTransform: 'uppercase' }}>
               Bilinçaltı İnanç Eşleşmesi {personalSignature ? `· İmza ${personalSignature}` : ''}
             </p>
-            <h3 style={{ margin: '10px 0', color: '#f8fafc', fontSize: '2.2rem', fontFamily: 'Georgia, serif' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
-            <h2 style={{ margin: '0 0 10px 0', color: '#FFE699', fontSize: '3.4rem', textShadow: '0 0 25px rgba(212, 175, 55, 0.4)' }}>%{result.similarity_percentage}</h2>
+            <h3 style={{ margin: '10px 0', color: '#f8fafc', fontSize: 'clamp(1.55rem, 5.5vw, 2.2rem)', fontFamily: 'Georgia, serif', wordBreak: 'break-word' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
+            <h2 style={{ margin: '0 0 10px 0', color: '#FFE699', fontSize: 'clamp(2.4rem, 9vw, 3.4rem)', textShadow: '0 0 25px rgba(212, 175, 55, 0.4)' }}>%{result.similarity_percentage}</h2>
             <p style={{ color: '#d1d5db', fontSize: '16px', fontStyle: 'italic', marginBottom: '25px', maxWidth: '580px', margin: '0 auto 25px auto' }}>"{result.description}"</p>
 
             {/* HALK DİLİYLE SEN • KOZMİK KİMLİK KARTI */}
@@ -797,7 +793,7 @@ export default function Home() {
               </div>
 
               {/* Red Flag & Green Flag */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '16px' }}>
                 <div style={{ backgroundColor: 'rgba(244, 63, 94, 0.08)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '10px', padding: '14px 16px' }}>
                   <div style={{ fontSize: '11px', color: '#f43f5e', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px', textTransform: 'uppercase' }}>Red Flag · Dikkat Noktan</div>
                   <p style={{ color: '#fda4af', fontSize: '13px', margin: 0, lineHeight: '1.5' }}>{getHumanizedPersona(result.archetype).redFlag}</p>
@@ -1433,9 +1429,10 @@ export default function Home() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center', marginTop: '30px' }}>
             {/* Hızlı Keşif */}
             <button
+              className="kozmo-test-card"
               onClick={() => handleTestSelection('short')}
               style={{
-                width: '92%',
+                width: '100%',
                 maxWidth: '540px',
                 padding: '22px 24px',
                 backgroundColor: 'rgba(255, 230, 153, 0.04)',
@@ -1449,8 +1446,8 @@ export default function Home() {
                 position: 'relative'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '18px', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: 'clamp(16px, 4.3vw, 18px)', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
                   Hızlı Keşif · 3 Dakika
                 </span>
                 <span style={{ fontSize: '11px', backgroundColor: 'rgba(255, 230, 153, 0.15)', border: '1px solid rgba(255, 230, 153, 0.4)', color: '#FFE699', padding: '3px 12px', borderRadius: '999px', fontWeight: 600 }}>
@@ -1464,9 +1461,10 @@ export default function Home() {
 
             {/* Derinleşme Modu */}
             <button
+              className="kozmo-test-card"
               onClick={() => handleTestSelection('medium')}
               style={{
-                width: '92%',
+                width: '100%',
                 maxWidth: '540px',
                 padding: '22px 24px',
                 backgroundColor: 'rgba(255, 255, 255, 0.02)',
@@ -1479,8 +1477,8 @@ export default function Home() {
                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '18px', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: 'clamp(16px, 4.3vw, 18px)', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
                   Derinleşme · 60 Soru
                 </span>
                 <span style={{ fontSize: '11px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#cbd5e1', padding: '3px 12px', borderRadius: '999px' }}>
@@ -1488,15 +1486,16 @@ export default function Home() {
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', color: '#94a3b8', lineHeight: '1.5' }}>
-                Çok boyutlu felsefi haritalama · 60 Soru ve 1 Hayati İkilem
+                Çok boyutlu felsefi haritalama · 60 Soru ve 2 Hayati İkilem
               </p>
             </button>
 
             {/* Kapsamlı Analiz */}
             <button
+              className="kozmo-test-card"
               onClick={() => handleTestSelection('long')}
               style={{
-                width: '92%',
+                width: '100%',
                 maxWidth: '540px',
                 padding: '22px 24px',
                 backgroundColor: 'rgba(255, 255, 255, 0.015)',
@@ -1509,8 +1508,8 @@ export default function Home() {
                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '18px', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: 'clamp(16px, 4.3vw, 18px)', fontWeight: 600, fontFamily: 'Georgia, serif', color: '#f8fafc' }}>
                   Kapsamlı Analiz · 100 Soru
                 </span>
                 <span style={{ fontSize: '11px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#cbd5e1', padding: '3px 12px', borderRadius: '999px' }}>
@@ -1518,7 +1517,7 @@ export default function Home() {
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', color: '#94a3b8', lineHeight: '1.5' }}>
-                Bilinçaltının tüm nüanslarını kapsayan tam envanter · 100 Soru ve 1 Hayati İkilem
+                Bilinçaltının tüm nüanslarını kapsayan tam envanter · 100 Soru ve 3 Hayati İkilem
               </p>
             </button>
           </div>
@@ -1529,9 +1528,9 @@ export default function Home() {
           <div>
             {/* 1. KART / STEPPER MODU (Mobil & Odaklanmış Görünüm) */}
             {viewMode === 'stepper' ? (
-              <div style={{ backgroundColor: 'rgba(17, 15, 28, 0.97)', padding: '35px 25px', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}>
+              <div className="kozmo-stepper-card" style={{ backgroundColor: 'rgba(17, 15, 28, 0.97)', padding: '35px 25px', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}>
                 {/* Soru Sayacı */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px', fontSize: '13px', color: '#FFE699', letterSpacing: '1px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '14px', fontSize: '12px', color: '#FFE699', letterSpacing: '1px' }}>
                   <span>✦ {currentStep < currentQuestions.length ? `SORU ${currentStep + 1} / ${currentQuestions.length}` : 'HAYATİ İKİLEM'}</span>
                   <span style={{ color: '#94a3b8' }}>{testType.toUpperCase()} KEŞİF</span>
                 </div>
@@ -1547,12 +1546,12 @@ export default function Home() {
                 {/* Normal Soru */}
                 {currentStep < currentQuestions.length ? (
                   <div>
-                    <p style={{ fontSize: '20px', lineHeight: '1.6', marginBottom: '30px', color: '#f8fafc', minHeight: '65px' }}>
+                    <p style={{ fontSize: 'clamp(16px, 4.5vw, 20px)', lineHeight: '1.6', marginBottom: '24px', color: '#f8fafc', minHeight: '60px' }}>
                       {currentQuestions[currentStep]}
                     </p>
 
                     {/* Hızlı Seçim Butonları (Dinamik Ölçek) */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px', marginBottom: '25px' }}>
+                    <div className="kozmo-scale-grid" style={{ marginBottom: '25px' }}>
                       {activeScale.map((btn) => (
                         <button
                           key={btn.val}

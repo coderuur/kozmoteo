@@ -4,6 +4,9 @@ import { MotionPolish } from '../components/MotionPolish'
 
 export const viewport: Viewport = {
   themeColor: '#07060c',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 }
 
 export const metadata: Metadata = {
