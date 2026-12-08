@@ -653,7 +653,7 @@ export default function Home() {
   }, [result, vector]);
 
   return (
-    <div className="kozmo-page" style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', position: 'relative' }}>
+    <div className="kozmo-page" style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', fontFamily: '"Georgia", serif', position: 'relative' }}>
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 

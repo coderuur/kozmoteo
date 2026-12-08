@@ -79,7 +79,7 @@ export const BlindSpotModal: React.FC<BlindSpotModalProps> = ({
 
             {/* 5D bar chart */}
             <div style={{ backgroundColor: '#13111f', borderRadius: '10px', border: '1px solid #2d2645', padding: '16px', marginBottom: '20px' }}>
-              <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>Mevcut 5 Boyutlu Profil</div>
+              <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px', fontFamily: 'var(--font-ui), sans-serif' }}>Mevcut 5 Boyutlu Profil</div>
               {['Tektanrıcılık','Ritüelizm','Ölüm Sonrası','Dogmatizm','Doğa/Panteizm'].map((dim, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                   <span style={{ width: '100px', fontSize: '12px', color: i === blindSpot.weakestIndex ? '#60a5fa' : '#9ca3af', flexShrink: 0 }}>
