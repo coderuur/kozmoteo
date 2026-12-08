@@ -88,6 +88,8 @@ h3,
 }
 
 .kozmo-header {
+  position: relative;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -117,7 +119,18 @@ h3,
   gap: 6px;
 }
 
-@media (max-width: 860px) {
+@media (min-width: 769px) {
+  .kozmo-page-landing {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px 16px 20px;
+  }
+}
+
+@media (max-width: 960px) {
   .kozmo-header-subtitle {
     display: none;
   }

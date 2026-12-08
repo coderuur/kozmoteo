@@ -653,7 +653,7 @@ export default function Home() {
   }, [result, vector]);
 
   return (
-    <div className="kozmo-page" style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', fontFamily: '"Georgia", serif', position: 'relative' }}>
+    <div className={!testType && !result ? 'kozmo-page kozmo-page-landing' : 'kozmo-page'} style={{ minHeight: '100vh', backgroundColor: '#07060b', color: '#e5e7eb', fontFamily: '"Georgia", serif', position: 'relative' }}>
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 
@@ -668,8 +668,12 @@ export default function Home() {
 
       {/* Üst Bar - Sade, İnsan Yapımı & Editoryal Tasarım */}
       <header className="kozmo-header" style={{
-        maxWidth: '920px',
-        margin: '0 auto 16px auto',
+        position: 'relative',
+        zIndex: 20,
+        width: '100%',
+        flexShrink: 0,
+        maxWidth: '960px',
+        margin: '0 auto 8px auto',
         backgroundColor: 'rgba(15, 13, 22, 0.96)',
         border: '1px solid rgba(255, 230, 153, 0.15)',
         boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4)'
@@ -913,9 +917,9 @@ export default function Home() {
         </div>
       )}
 
-      <div style={{ maxWidth: '760px', margin: '0 auto', position: 'relative' }}>
+      <div style={{ maxWidth: '760px', width: '100%', margin: !testType && !result ? 'auto' : '0 auto', position: 'relative', zIndex: 10 }}>
         {/* Gece 03:00 Modu & Canlı Kaşif Sayacı */}
-        <div style={{ textAlign: 'center', marginBottom: '10px', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '6px', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px' }}>
           {timeMood?.isNightWatch && (
             <span style={{
               display: 'inline-flex',
@@ -952,8 +956,8 @@ export default function Home() {
         </div>
 
         {/* Minimal Geometrik Astrolab Pusula Amblemi */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }} aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }} aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
             <g className="kozmo-astrolabe-ring">
               <circle cx="20" cy="20" r="17" stroke="rgba(212, 175, 55, 0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
               <line x1="20" y1="2" x2="20" y2="7" stroke="#D4AF37" strokeWidth="1" />
@@ -966,16 +970,16 @@ export default function Home() {
           </svg>
         </div>
 
-        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: 'clamp(1.75rem, 5.5vw, 2.45rem)', fontWeight: 500, marginBottom: '6px', letterSpacing: '1.2px', lineHeight: 1.15, textShadow: '0 0 25px rgba(212, 175, 55, 0.28)' }}>
+        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#FFE699', fontSize: 'clamp(1.65rem, 4.5vw, 2.3rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '1.2px', lineHeight: 1.15, textShadow: '0 0 25px rgba(212, 175, 55, 0.28)' }}>
           Aslında Neye İnanıyorsun?
         </h1>
-        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13.5px, 3.6vw, 15px)', letterSpacing: '0.3px', marginBottom: '14px', maxWidth: '580px', margin: '0 auto 14px auto', lineHeight: '1.5', padding: '0 4px' }}>
+        <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13px, 3.2vw, 14px)', letterSpacing: '0.3px', marginBottom: '10px', maxWidth: '580px', margin: '0 auto 10px auto', lineHeight: '1.45', padding: '0 4px' }}>
           {timeMood ? timeMood.subtitle : 'Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?'}
         </p>
 
         {/* Etkileşimli Editoryal Günün Fragmanı (Yalnızca Giriş Ekranında) */}
         {!testType && !result && (
-          <div className="kozmo-fragment-card" style={{ maxWidth: '620px', margin: '0 auto 16px auto', padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: '8px', textAlign: 'center' }}>
+          <div className="kozmo-fragment-card" style={{ maxWidth: '620px', margin: '0 auto 12px auto', padding: '8px 14px', display: 'flex', flexDirection: 'column', gap: '5px', textAlign: 'center' }}>
             <p className="kozmo-serif" style={{ margin: 0, fontSize: 'clamp(15px, 4vw, 17px)', fontStyle: 'italic', color: '#f1f5f9', lineHeight: 1.5 }}>
               "{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}"
             </p>
@@ -1919,7 +1923,7 @@ export default function Home() {
 
         {/* TEST SEÇİM EKRANI */}
         {!testType && !result ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', marginTop: '14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', marginTop: '6px' }}>
             <div className="kozmo-test-grid">
               {/* Hızlı Keşif */}
               <button
@@ -1927,7 +1931,7 @@ export default function Home() {
                 onClick={() => handleTestSelection('short')}
                 style={{
                   width: '100%',
-                  padding: '16px 16px',
+                  padding: '13px 14px',
                   backgroundColor: 'rgba(255, 230, 153, 0.04)',
                   border: '1px solid rgba(255, 230, 153, 0.35)',
                   color: '#FFE699',
@@ -1940,7 +1944,7 @@ export default function Home() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '8px'
+                  gap: '6px'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
@@ -1962,7 +1966,7 @@ export default function Home() {
                 onClick={() => handleTestSelection('medium')}
                 style={{
                   width: '100%',
-                  padding: '16px 16px',
+                  padding: '13px 14px',
                   backgroundColor: 'rgba(255, 255, 255, 0.02)',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
                   color: '#e2e8f0',
@@ -1974,7 +1978,7 @@ export default function Home() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '8px'
+                  gap: '6px'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
@@ -1996,7 +2000,7 @@ export default function Home() {
                 onClick={() => handleTestSelection('long')}
                 style={{
                   width: '100%',
-                  padding: '16px 16px',
+                  padding: '13px 14px',
                   backgroundColor: 'rgba(255, 255, 255, 0.015)',
                   border: '1px solid rgba(255, 255, 255, 0.07)',
                   color: '#cbd5e1',
@@ -2008,7 +2012,7 @@ export default function Home() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '8px'
+                  gap: '6px'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
@@ -2032,7 +2036,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setShowDreamArchive(true)}
                   style={{
-                    padding: '12px 16px',
+                    padding: '10px 14px',
                     backgroundColor: 'rgba(212, 175, 55, 0.06)',
                     border: '1px solid rgba(212, 175, 55, 0.28)',
                     borderRadius: '12px',
@@ -2053,7 +2057,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setShowZodiacModal(true)}
                   style={{
-                    padding: '12px 16px',
+                    padding: '10px 14px',
                     backgroundColor: 'rgba(212, 175, 55, 0.06)',
                     border: '1px solid rgba(212, 175, 55, 0.28)',
                     borderRadius: '12px',
