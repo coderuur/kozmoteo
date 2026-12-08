@@ -679,7 +679,7 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
   ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillText(tagsStr, 540, 930);
 
-  // Kutu 1: Red Flag
+  // Kutu 1: Dikkat Noktası
   const redBoxY = 1010;
   ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
   ctx.strokeStyle = 'rgba(244, 63, 94, 0.5)';
@@ -691,13 +691,13 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#f43f5e';
   ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('R E D   F L A G', 540, redBoxY + 50);
+  ctx.fillText('D İ K K A T   N O K T A N', 540, redBoxY + 50);
 
   ctx.fillStyle = '#fda4af';
   ctx.font = '28px Georgia, serif';
   wrapCanvasText(ctx, persona.redFlag, 540, redBoxY + 110, 760, 42, 2);
 
-  // Kutu 2: Green Flag
+  // Kutu 2: Güçlü Yönü
   const greenBoxY = 1240;
   ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
   ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
@@ -709,7 +709,7 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#10b981';
   ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('G R E E N   F L A G', 540, greenBoxY + 50);
+  ctx.fillText('G Ü Ç L Ü   Y Ö N Ü N', 540, greenBoxY + 50);
 
   ctx.fillStyle = '#a7f3d0';
   ctx.font = '28px Georgia, serif';
