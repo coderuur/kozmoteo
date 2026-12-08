@@ -419,6 +419,141 @@ MOCK_RELIGIONS = {
         "quotes": ["Düşünüyorum, öyleyse varım."],
         "daily_reflection": "Dışarıdaki kaosun aslında zihninin ona verdiği tepkiden ibaret olduğunu fark et.",
         "archetype": "YALNIZ BİLİNÇ"
+    },
+    "Zen Budizmi / Sessiz Farkındalık": {
+        "base_vector": [0.05, 0.75, 0.35, 0.15, 0.85],
+        "desc": "Kelimelerin ötesinde doğrudan deneyim, sessizlik ve şu anın berrak farkındalığı.",
+        "details": "Dogmalara ya da kitaplara değil, oturup nefesini dinlemeye ve gerçeği aracısız görmeye odaklanan disiplin.",
+        "figures": ["Bodhidharma", "Dōgen", "Alan Watts"],
+        "quotes": ["Otururken sadece otur, yürürken sadece yürü; ama asla yalpalama."],
+        "daily_reflection": "Bugün tek bir bardak çayı başka hiçbir şey düşünmeden, sadece sıcaklığını hissederek iç.",
+        "archetype": "SESSİZ TANIK"
+    },
+    "Konfüçyüsçülük / Toplumsal Erdem": {
+        "base_vector": [0.35, 0.85, 0.25, 0.75, 0.45],
+        "desc": "Bireysel olgunluk, aile ve toplum içindeki adil ritüeller, nezaket ve ahlaki sorumlulukla inşa edilir.",
+        "details": "Metafizik bilinmezlerden çok bu dünyadaki uyumu, saygıyı (Li) ve insan sevgisini (Ren) merkeze alan kadim etik.",
+        "figures": ["Konfüçyüs", "Mensiyüs"],
+        "quotes": ["Kendine yapılmasını istemediğini başkasına yapma."],
+        "daily_reflection": "Bugün bir ilişkinde haklı çıkmak yerine zarif ve adil olmayı seç.",
+        "archetype": "ERDEM MİMARI"
+    },
+    "Sihizm / Tek Gerçek ve Hizmet": {
+        "base_vector": [0.95, 0.7, 0.75, 0.55, 0.65],
+        "desc": "Tek ve biçimsiz hakikate bağlılık, insan eşitliği ve karşılıksız toplumsal hizmet (Seva).",
+        "details": "Kast ve ayrımcılığı reddeden, dürüst emekle yaşayıp paylaşmayı ibadet sayan kuşatıcı tektanrıcı gelenek.",
+        "figures": ["Guru Nanak", "Guru Gobind Singh"],
+        "quotes": ["Hakikat her şeyin üstündedir, ancak hakikate uygun yaşamak ondan da üstündür."],
+        "daily_reflection": "Bugün karşılık beklemeden birinin yükünü hafiflet.",
+        "archetype": "HİZMET ERLERİ"
+    },
+    "Cainizm / Mutlak Şiddetsizlik": {
+        "base_vector": [0.15, 0.9, 0.9, 0.65, 0.95],
+        "desc": "Tüm canlılara karşı mutlak şiddetsizlik (Ahimsa), öz disiplin ve çok yönlü hakikat anlayışı.",
+        "details": "Hiçbir cana zarar vermemeyi, nefsi arındırmayı ve hiçbir görüşün tek başına mutlak olmadığını (Anekantavada) savunur.",
+        "figures": ["Mahavira"],
+        "quotes": ["Yaşa ve yaşamasına izin ver; her canlı varlık senin gibi acıyı hisseder."],
+        "daily_reflection": "Bugün sözlerinle bile kimseyi incitmemeye özen göster.",
+        "archetype": "AHİMSA KORUYUCUSU"
+    },
+    "Tengricilik / Gök ve Yer Dengesi": {
+        "base_vector": [0.75, 0.65, 0.65, 0.2, 0.98],
+        "desc": "Ebedi Gök Tengri'nin yüceliği ile kutsal Yer-Su'nun dengesinde, özgür ve doğayla uyumlu varoluş.",
+        "details": "Katı kurumsal dogmalardan uzak; göğün sonsuzluğuna, ataların hatırasına ve doğanın ruhuna saygı duyan bozkır bilgeliği.",
+        "figures": ["Bilge Kağan", "Tonyukuk"],
+        "quotes": ["Üstte mavi gök çökmedikçe, altta yağız yer delinmedikçe..."],
+        "daily_reflection": "Gökyüzüne bak ve kendini beton duvarların değil, geniş bozkırın ve doğanın parçası hisset.",
+        "archetype": "GÖK BİLGE"
+    },
+    "Yeni Platonculuk / Bir'den Taşma": {
+        "base_vector": [0.8, 0.35, 0.85, 0.45, 0.55],
+        "desc": "Tüm varlık, tarif edilemez tek bir kaynaktan (Bir) ışık gibi taşar ve ruh arınarak ona geri döner.",
+        "details": "Plotinos'un felsefesi: Maddi dünya, daha yüce bir akıl ve ruh katmanının gölgesidir; gerçek güzellik içe dönüştedir.",
+        "figures": ["Plotinos", "Hypatia", "Proklos"],
+        "quotes": ["Kendi içine dön ve bak; henüz güzel değilsen bir heykeltıraş gibi fazlalıkları yont."],
+        "daily_reflection": "Bugün seni dağıtan bir fazlalığı hayatından çıkarıp öze yaklaş.",
+        "archetype": "BİR'İN ARAYICISI"
+    },
+    "Kabala / Gizli Hayat Ağacı": {
+        "base_vector": [0.95, 0.85, 0.85, 0.6, 0.45],
+        "desc": "Evrenin görünmeyen on katmanlı (Sefirot) yapısını ve ilahi ışığın harflerle kodlanışını okuma sanatı.",
+        "details": "Metinlerin yüzeysel anlamının ötesindeki kozmik sembolleri ve kırık dünyayı onarma (Tikkun Olam) görevini araştırır.",
+        "figures": ["İshak Luria", "Moşe de Leon"],
+        "quotes": ["Dünyayı onarmak, kendi içindeki dağılmış ışığı toplamakla başlar."],
+        "daily_reflection": "Bugün etrafındaki küçük bir kırığı veya eksikliği sessizce onar.",
+        "archetype": "SEMBOL OKUYUCU"
+    },
+    "Pironcu Şüphecilik / Yargıdan Kaçınma": {
+        "base_vector": [0.25, 0.05, 0.15, 0.05, 0.45],
+        "desc": "Kesin yargıları askıya alarak (Epokhe) zihinsel huzura (Ataraksia) ulaşma felsefesi.",
+        "details": "Her iddianın karşısına eşit güçte bir karşı iddia konabileceğini bilir; fanatizmden uzak, sakin bir açık fikirlilik taşır.",
+        "figures": ["Pirron", "Sextus Empiricus", "Michel de Montaigne"],
+        "quotes": ["Ne biliyorum ki? (Que sais-je?)"],
+        "daily_reflection": "Bugün kesin emin olduğun bir konuda karşı tarafın gözünden bakıp yargını askıya al.",
+        "archetype": "SAKİN ŞÜPHECİ"
+    },
+    "Rasyonalizm / Saf Akıl Mimarisi": {
+        "base_vector": [0.55, 0.05, 0.3, 0.25, 0.35],
+        "desc": "Hakikate duyguların bulanıklığıyla değil, açık-seçik akıl ilkeleri ve mantıksal tutarlılıkla ulaşılır.",
+        "details": "Evrenin rasyonel bir geometrisi olduğuna inanır; tutarsız gelenekleri aklın süzgecinden geçirerek yeniden kurar.",
+        "figures": ["René Descartes", "Baruch Spinoza", "Gottfried Leibniz"],
+        "quotes": ["Açık ve seçik olarak kavrayamadığım hiçbir şeyi doğru kabul etmeyeceğim."],
+        "daily_reflection": "Bugün duyguyla vereceğin bir kararı kağıda döküp mantıksal adımlarına ayır.",
+        "archetype": "AKIL MİMARI"
+    },
+    "Empirizm / Deneyim ve Gözlem": {
+        "base_vector": [0.2, 0.05, 0.1, 0.05, 0.55],
+        "desc": "Bilginin tek güvenilir kaynağı doğuştan gelen dogmalar değil; gözlem, deney ve yaşanmış tecrübedir.",
+        "details": "Zihni boş bir levha (Tabula Rasa) olarak görür; soyut iddiaları somut kanıtla sınamadan kabul etmez.",
+        "figures": ["John Locke", "David Hume", "Francis Bacon"],
+        "quotes": ["Bilge kişi, inancını elindeki kanıtın ağırlığına göre oranlar."],
+        "daily_reflection": "Bugün varsayımların yerine doğrudan gözlemlediğin somut gerçeklere dayan.",
+        "archetype": "GÖZLEMCİ BİLGE"
+    },
+    "Romantik İdealizm / Ruhun Estetiği": {
+        "base_vector": [0.55, 0.4, 0.6, 0.15, 0.92],
+        "desc": "Hakikat yalnızca soğuk hesapta değil; sanatta, doğanın yüceliğinde ve insan kalbinin derin sezgisinde saklıdır.",
+        "details": "Mekanikleşen dünyaya karşı hayal gücünü, estetik deneyimi ve doğanın şiirsel bütünlüğünü savunur.",
+        "figures": ["Friedrich Schelling", "Johann Wolfgang von Goethe", "Henry David Thoreau"],
+        "quotes": ["Güzellik hakikattir, hakikat ise güzellik; dünyada bilmen gereken budur."],
+        "daily_reflection": "Bugün verimliliği bir kenara bırakıp sadece seni duygulandıran bir müzik veya manzaraya dal.",
+        "archetype": "ESTETİK SEZGİ"
+    },
+    "Kozmik İyimserlik / Evrimsel Bilinç": {
+        "base_vector": [0.35, 0.2, 0.55, 0.1, 0.88],
+        "desc": "İnsan, evrenin kendi kendini tanıyan bilincidir; merak, bilim ve hayret duygusu en yüce maneviyattır.",
+        "details": "Yıldızların küllerinden doğduğumuz bilinciyle, evreni anlamayı hem bilimsel hem şiirsel bir yolculuk olarak görür.",
+        "figures": ["Carl Sagan", "Teilhard de Chardin"],
+        "quotes": ["Bizler, evrenin kendi kendini tanımasının bir yoluyuz."],
+        "daily_reflection": "Gece gökyüzüne bakıp bedenindeki atomların milyarlarca yıl önce yıldızlarda dövüldüğünü hatırla.",
+        "archetype": "KOZMİK KAŞİF"
+    },
+    "Faydacı Etik / Ortak İyilik": {
+        "base_vector": [0.15, 0.15, 0.1, 0.35, 0.4],
+        "desc": "Bir eylemin ahlaki değeri, soyut kurallara değil; en fazla sayıda canlı için ürettiği gerçek refah ve acı azaltımına bağlıdır.",
+        "details": "Empatiyi ve rasyonel sonuç analizini birleştirerek dünyayı somut olarak daha yaşanılır kılmayı amaçlar.",
+        "figures": ["John Stuart Mill", "Jeremy Bentham", "Peter Singer"],
+        "quotes": ["Başkasının özgürlüğüne zarar vermediğin sürece kendi yolunu çizmek en temel haktır."],
+        "daily_reflection": "Bugün alacağın bir kararın sadece sana değil, çevrendekilere nasıl bir etki bırakacağını tart.",
+        "archetype": "ORTAK İYİCİ"
+    },
+    "Derin Ekoloji / Biyosentrik Varlık": {
+        "base_vector": [0.2, 0.4, 0.35, 0.1, 1.0],
+        "desc": "İnsan doğanın efendisi değil, tüm canlılarla eşit haklara sahip bir üyesidir; her ekosistemin kendi başına değeri vardır.",
+        "details": "İnsan merkezci kibri reddeder; ormanların, nehirlerin ve tüm türlerin var olma hakkını ahlakın temeline koyar.",
+        "figures": ["Arne Næss", "Aldo Leopold"],
+        "quotes": ["Bir dağ gibi düşünmeyi öğrendiğinde, doğayla kurduğun bağ sonsuza dek değişir."],
+        "daily_reflection": "Bugün tükettiğin tek bir şeyin doğadaki izini fark edip daha sade bir tercih yap.",
+        "archetype": "YERYÜZÜ BEKÇİSİ"
+    },
+    "Klasik Materyalizm / Madde ve Hareket": {
+        "base_vector": [0.02, 0.02, 0.02, 0.15, 0.5],
+        "desc": "Evren yalnızca madde, enerji ve doğa yasalarının dansından ibarettir; mucizeye değil gerçekliğin berraklığına ihtiyaç vardır.",
+        "details": "Demokritos ve Lucretius'tan modern fiziğe: Doğaüstü korkulardan arınıp maddi dünyanın yasalarını anlayarak özgürleşmek.",
+        "figures": ["Demokritos", "Lucretius", "Baron d'Holbach"],
+        "quotes": ["Gerçeklikte yalnızca atomlar ve boşluk vardır; geri kalanı yorumdur."],
+        "daily_reflection": "Batıl korkuları bir kenara bırakıp karşılaştığın olayın gerçek fiziksel nedenine odaklan.",
+        "archetype": "BERRAK MATERYALİST"
     }
 }
 
@@ -480,10 +615,16 @@ def extend_vector(base_vector: list[float], target_length: int) -> list[float]:
     return extended
 
 def calculate_true_similarity(v1: list[float], v2: list[float]) -> float:
-    if not v1 or not v2: return 0.0
-    diffs = [abs(a - b) for a, b in zip(v1, v2)]
-    mae = sum(diffs) / len(diffs)
-    return float(1.0 - mae)
+    if not v1 or not v2:
+        return 0.0
+    n = min(len(v1), len(v2))
+    if n == 0:
+        return 0.0
+    diffs = [abs(v1[i] - v2[i]) for i in range(n)]
+    mae = sum(diffs) / n
+    rmse = (sum(d * d for d in diffs) / n) ** 0.5
+    # Hibrit RMSE + MAE: baskın boyut farklarını daha keskin ayırır (45 akım arasında yüksek ayrıştırma)
+    return float(max(0.0, 1.0 - (0.6 * rmse + 0.4 * mae)))
 
 import hashlib
 import secrets

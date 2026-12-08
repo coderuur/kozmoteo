@@ -950,6 +950,303 @@ export const PHILOSOPHY_DETAILS: Record<string, PhilosophyDetail> = {
         note: "Rüyalar içinde rüyalar kurarken gerçekliğin tek kanıtı olarak bir topacın dönüşüne sığınmak."
       }
     ]
+  },
+
+  "Zen Budizmi / Sessiz Farkındalık": {
+    id: "zen-budizmi",
+    name: "Zen Budizmi / Sessiz Farkındalık",
+    archetype: "SESSİZ TANIK",
+    motto: "Zihin gürültüsünü bıraktığında gerçeklik bütün çıplaklığıyla belirir.",
+    extended_essay: [
+      "Zen, kutsal metinlerin satırlarında değil, nefesin sessizliğinde ve gündelik hayatın tam ortasında yaşanan bir uyanıştır. Dōgen'e göre aydınlanma uzak bir hedef değil, bulaşık yıkarken ya da çay içerken tamamen o anda kalabilme sanatıdır.",
+      "Koan adı verilen paradoksal sorularla mantığın katı duvarlarını aşındırır; çünkü hayatın özü kavramlarla değil doğrudan sezgiyle kavranır."
+    ],
+    quotes: [
+      { quote: "Otururken sadece otur, yürürken sadece yürü; ama asla yalpalama.", author: "Yunmen", context: "Zen farkındalık pratiği." },
+      { quote: "Aydınlanmadan önce odun kır, su taşı; aydınlandıktan sonra yine odun kır, su taşı.", author: "Zen Atasözü", context: "Sıradan olanın kutsallığı." }
+    ],
+    books: [
+      { title: "Zen Zihni Başlangıç Zihnidir", author: "Shunryu Suzuki", note: "Zen pratiğinin en berrak ve yalın modern klasiği." },
+      { title: "Zen Yolu", author: "Alan Watts", note: "Batılı bir zihin için Doğu farkındalığının felsefi köprüsü." }
+    ],
+    movies: [
+      { title: "Perfect Days", year: 2023, director: "Wim Wenders", note: "Tokyo'da sade bir gündelik rutinin içinde derin bir Zen huzuru bulan bir adamın portresi." },
+      { title: "Spring, Summer, Fall, Winter... and Spring", year: 2003, director: "Kim Ki-duk", note: "Göl ortasındaki bir tapınakta mevsimler boyunca akan insan ruhu." }
+    ]
+  },
+
+  "Konfüçyüsçülük / Toplumsal Erdem": {
+    id: "konfucyusculuk",
+    name: "Konfüçyüsçülük / Toplumsal Erdem",
+    archetype: "ERDEM MİMARI",
+    motto: "İnsan kendi karakterini onarmadan dünyayı onaramaz.",
+    extended_essay: [
+      "Konfüçyüs, öte dünyanın bilinmezlerinden çok bu dünyadaki insani ilişkilerin adaletine, nezaketine ve dürüstlüğüne odaklanır. Ona göre erdemli bir toplum (Junzi), korku yasalarıyla değil, ahlaki örneklik ve karşılıklı saygı (Li) ile kurulur.",
+      "İnsan sevgisi (Ren) ve sadakat, bireyi bencillikten kurtarıp toplumsal harmoninin canlı bir taşıyıcısına dönüştürür."
+    ],
+    quotes: [
+      { quote: "Kendine yapılmasını istemediğini başkasına yapma.", author: "Konfüçyüs", context: "Konuşmalar (Analects), Altın Kural." },
+      { quote: "Bir hatayı işleyip düzeltmemek, işte asıl hata budur.", author: "Konfüçyüs", context: "Özeleştiri ve ahlaki gelişim." }
+    ],
+    books: [
+      { title: "Konuşmalar", author: "Konfüçyüs", note: "Erdem, yönetim ve insan ilişkileri üzerine temel Doğu klasiği." },
+      { title: "Erdem Peşinde", author: "Alasdair MacIntyre", note: "Karakter etiğinin modern dünyada neden vazgeçilmez olduğunu anlatan başyapıt." }
+    ],
+    movies: [
+      { title: "Ikiru (Yaşamak)", year: 1952, director: "Akira Kurosawa", note: "Ömrünün sonunda topluma gerçek bir iyilik bırakmaya adanan sıradan bir memurun hikayesi." }
+    ]
+  },
+
+  "Sihizm / Tek Gerçek ve Hizmet": {
+    id: "sihizm",
+    name: "Sihizm / Tek Gerçek ve Hizmet",
+    archetype: "HİZMET ERLERİ",
+    motto: "Tek bir hakikat, eşit insanlık ve karşılıksız paylaşım.",
+    extended_essay: [
+      "Guru Nanak'ın öğretisiyle doğan Sihizm, tüm insanları aynı tek yaratıcı kaynağın eşit evlatları olarak görür. Kast ayrımcılığını, şekilci kibri ve boş ritüelleri reddeder.",
+      "Dürüst emek (Kirat Karo), paylaşım (Vand Chhako) ve karşılıksız hizmet (Seva), maneviyatı dünyadan kaçmak değil dünyayı iyileştirmek olarak tanımlar."
+    ],
+    quotes: [
+      { quote: "Hakikat her şeyin üstündedir, ancak hakikate uygun yaşamak ondan da üstündür.", author: "Guru Nanak", context: "Guru Granth Sahib." }
+    ],
+    books: [
+      { title: "Guru Nanak'ın Öğretileri", author: "Khushwant Singh", note: "Eşitlik, birlik ve hizmet felsefesine berrak bir giriş." }
+    ],
+    movies: [
+      { title: "Gandhi", year: 1982, director: "Richard Attenborough", note: "İnançlar üstü kardeşlik ve ahlaki direnişin sinematik anlatımı." }
+    ]
+  },
+
+  "Cainizm / Mutlak Şiddetsizlik": {
+    id: "cainizm",
+    name: "Cainizm / Mutlak Şiddetsizlik",
+    archetype: "AHİMSA KORUYUCUSU",
+    motto: "Hiçbir canlıya zarar vermeden gerçeğin çok yönlülüğünü görmek.",
+    extended_essay: [
+      "Cainizm, evrendeki en küçük canlının bile yaşama hakkını kutsal sayan Ahimsa (şiddetsizlik) ilkesini felsefesinin merkezine koyar. Sadece eylemde değil, sözde ve düşüncede de incitmemeyi hedefler.",
+      "Anekantavada öğretisi ise hakikatin çok yüzlü olduğunu hatırlatır; hiçbir insanın bakış açısı tek başına bütün gerçeği tüketemez."
+    ],
+    quotes: [
+      { quote: "Yaşa ve yaşamasına izin ver; her canlı varlık senin gibi acıyı hisseder.", author: "Mahavira", context: "Ahimsa ilkesi." }
+    ],
+    books: [
+      { title: "Şiddetsizlik", author: "Mark Kurlansky", note: "Tarih boyunca şiddetsiz direnişin ve merhametin felsefi kökenleri." }
+    ],
+    movies: [
+      { title: "Baraka", year: 1992, director: "Ron Fricke", note: "Yeryüzündeki tüm yaşam biçimlerinin sessiz ve büyüleyici bağı." }
+    ]
+  },
+
+  "Tengricilik / Gök ve Yer Dengesi": {
+    id: "tengricilik",
+    name: "Tengricilik / Gök ve Yer Dengesi",
+    archetype: "GÖK BİLGE",
+    motto: "Üstte mavi göğün yüceliği, altta yağız yerin dengesi.",
+    extended_essay: [
+      "Orta Asya bozkırlarının kadim dünya görüşü Tengricilik, Ebedi Mavi Gök'ün (Kök Tengri) kuşatıcı birliği ile doğanın ruhu Yer-Su'nun dengesine dayanır. Katı tapınak duvarları yerine açık gökyüzü altında yaşanan özgür bir maneviyattır.",
+      "İnsanın doğaya hükmetmek yerine onun ritmine uyum sağlamasını, sözüne sadık kalmasını ve atalarının hafızasına saygı duymasını öğütler."
+    ],
+    quotes: [
+      { quote: "Üstte mavi gök çökmedikçe, altta yağız yer delinmedikçe kim bozabilir töreni?", author: "Bilge Kağan", context: "Orhun Yazıtları." }
+    ],
+    books: [
+      { title: "Türklerin ve Moğolların Eski Dini", author: "Jean-Paul Roux", note: "Tengricilik ve bozkır kozmolojisi üzerine temel akademik eser." }
+    ],
+    movies: [
+      { title: "Dersu Uzala", year: 1975, director: "Akira Kurosawa", note: "Doğanın dilini okuyan bir bozkır/tayga avcısının derin bilgeliği." }
+    ]
+  },
+
+  "Yeni Platonculuk / Bir'den Taşma": {
+    id: "yeni-platonculuk",
+    name: "Yeni Platonculuk / Bir'den Taşma",
+    archetype: "BİR'İN ARAYICISI",
+    motto: "Tüm çokluk tek bir ışıktan taşar ve ruh arınarak kaynağına döner.",
+    extended_essay: [
+      "Plotinos'un kurduğu Yeni Platonculuk, evreni tarif edilemez mutlak bir kaynaktan (Bir / To Hen) güneş ışığı gibi taşan katmanlar olarak kavrar. Madde karanlık değil, ışığın en uzak yankısıdır.",
+      "İnsanın görevi, bir heykeltıraş gibi ruhundaki fazlalıkları yontup içindeki saf güzelliği ve birliği yeniden keşfetmektir."
+    ],
+    quotes: [
+      { quote: "Kendi içine dön ve bak; henüz güzel değilsen bir heykeltıraş gibi fazlalıkları yont.", author: "Plotinos", context: "Enneadlar, I.6." }
+    ],
+    books: [
+      { title: "Enneadlar'dan Seçmeler", author: "Plotinos", note: "Bir'lik, güzellik ve ruhun yükselişi üzerine kadim metinler." }
+    ],
+    movies: [
+      { title: "Agora", year: 2009, director: "Alejandro Amenábar", note: "İskenderiye'nin Yeni Platoncu filozofu Hypatia'nın hakikat tutkusu." }
+    ]
+  },
+
+  "Kabala / Gizli Hayat Ağacı": {
+    id: "kabala",
+    name: "Kabala / Gizli Hayat Ağacı",
+    archetype: "SEMBOL OKUYUCU",
+    motto: "Görünen her metnin ve olayın ardında on katmanlı gizli bir ışık haritası vardır.",
+    extended_essay: [
+      "Kabala, yaratılışı on ilahi tecelli katmanından (Sefirot) oluşan bir Hayat Ağacı olarak okuyan derin bir ezoterik gelenektir. Evrenin kırık kaplarını iyilik ve farkındalıkla onarmak (Tikkun Olam) insanın kozmik görevidir."
+    ],
+    quotes: [
+      { quote: "Dünyayı onarmak, kendi içindeki dağılmış ışığı toplamakla başlar.", author: "İshak Luria", context: "Tikkun Olam öğretisi." }
+    ],
+    books: [
+      { title: "Kabala ve Sembolizmi", author: "Gershom Scholem", note: "Yahudi mistisizminin sembolik yapısını anlatan başucu kitabı." }
+    ],
+    movies: [
+      { title: "Pi", year: 1998, director: "Darren Aronofsky", note: "Evrenin gizli matematiksel ve mistik kodunu arayan bir zihnin gerilimi." }
+    ]
+  },
+
+  "Pironcu Şüphecilik / Yargıdan Kaçınma": {
+    id: "pironculuk",
+    name: "Pironcu Şüphecilik / Yargıdan Kaçınma",
+    archetype: "SAKİN ŞÜPHECİ",
+    motto: "Kesin hükümleri askıya aldığında zihnin fırtınaları diner.",
+    extended_essay: [
+      "Antik Yunan'da Pirron ile başlayıp Montaigne'in Denemeler'inde yeniden canlanan bu okul, her dogmatik iddianın karşısına eşit güçte bir karşı argüman konabileceğini gösterir. Amaç umutsuzluk değil, yargıyı askıya alarak (Epokhe) derin bir iç huzura (Ataraksia) kavuşmaktır."
+    ],
+    quotes: [
+      { quote: "Ne biliyorum ki? (Que sais-je?)", author: "Michel de Montaigne", context: "Şüphenin alçakgönüllü bilgeliği." }
+    ],
+    books: [
+      { title: "Denemeler", author: "Michel de Montaigne", note: "İnsanı ve şüpheyi en samimi dille anlatan ölümsüz klasik." }
+    ],
+    movies: [
+      { title: "Rashomon", year: 1950, director: "Akira Kurosawa", note: "Aynı gerçeğin dört farklı gözden nasıl tamamen başkalaştığının başyapıtı." }
+    ]
+  },
+
+  "Rasyonalizm / Saf Akıl Mimarisi": {
+    id: "rasyonalizm",
+    name: "Rasyonalizm / Saf Akıl Mimarisi",
+    archetype: "AKIL MİMARI",
+    motto: "Açık ve seçik akıl, karmaşanın içindeki en güvenilir pusuladır.",
+    extended_essay: [
+      "Descartes, Spinoza ve Leibniz'in izinden giden rasyonalizm, duyuların bizi yanıltabileceğini ancak tutarlı aklın ve mantığın evrensel doğrulara ulaşabileceğini savunur. Gelenekleri körü körüne izlemek yerine her fikri aklın geometrisinde sınar."
+    ],
+    quotes: [
+      { quote: "Açık ve seçik olarak kavrayamadığım hiçbir şeyi doğru kabul etmeyeceğim.", author: "René Descartes", context: "Yöntem Üzerine Konuşma." }
+    ],
+    books: [
+      { title: "Yöntem Üzerine Konuşma", author: "René Descartes", note: "Modern aklın ve sistematik şüphenin manifestosu." }
+    ],
+    movies: [
+      { title: "The Imitation Game", year: 2014, director: "Morten Tyldum", note: "Saf mantık ve matematiğin tarihin akışını değiştirdiği bir zihin portresi." }
+    ]
+  },
+
+  "Empirizm / Deneyim ve Gözlem": {
+    id: "empirizm",
+    name: "Empirizm / Deneyim ve Gözlem",
+    archetype: "GÖZLEMCİ BİLGE",
+    motto: "Kanıtın ağırlığı kadar inan, gözlemlediğin kadar konuş.",
+    extended_essay: [
+      "John Locke ve David Hume'un temsil ettiği empirizm, insan zihninin doğuştan boş bir levha (Tabula Rasa) olduğunu ve tüm gerçek bilginin deneyim, gözlem ve sınama yoluyla kurulduğunu savunur."
+    ],
+    quotes: [
+      { quote: "Bilge kişi, inancını elindeki kanıtın ağırlığına göre oranlar.", author: "David Hume", context: "İnsanın Anlama Yetisi Üzerine." }
+    ],
+    books: [
+      { title: "İnsanın Anlama Yetisi Üzerine Bir Soruşturma", author: "David Hume", note: "Nedensellik, deneyim ve kanıt üzerine keskin bir felsefe klasiği." }
+    ],
+    movies: [
+      { title: "12 Angry Men", year: 1957, director: "Sidney Lumet", note: "Önyargılara karşı somut kanıt ve gözlemin zaferi." }
+    ]
+  },
+
+  "Romantik İdealizm / Ruhun Estetiği": {
+    id: "romantik-idealizm",
+    name: "Romantik İdealizm / Ruhun Estetiği",
+    archetype: "ESTETİK SEZGİ",
+    motto: "Hakikat bazen soğuk bir formülde değil, bir senfoninin ya da ormanın sessizliğinde açılır.",
+    extended_essay: [
+      "Goethe, Schelling ve Thoreau'nun çizgisinde duran Romantik İdealizm, dünyayı ruhsuz bir makineye indirgeyen mekanik bakışa karşı sanatın, sezginin ve doğanın yüceliğini savunur."
+    ],
+    quotes: [
+      { quote: "Ormana gittim, çünkü bilinçli yaşamak ve hayatın iliğini özümsemek istiyordum.", author: "Henry David Thoreau", context: "Walden." }
+    ],
+    books: [
+      { title: "Walden: Ormanda Yaşam", author: "Henry David Thoreau", note: "Doğayla baş başa sade ve bilinçli bir yaşamın manifestosu." }
+    ],
+    movies: [
+      { title: "Dead Poets Society", year: 1989, director: "Peter Weir", note: "Katı kurallara karşı şiirin, tutkunun ve bireysel sesin uyanışı." }
+    ]
+  },
+
+  "Kozmik İyimserlik / Evrimsel Bilinç": {
+    id: "kozmik-iyimserlik",
+    name: "Kozmik İyimserlik / Evrimsel Bilinç",
+    archetype: "KOZMİK KAŞİF",
+    motto: "Bizler, evrenin kendi kendini tanımasının ve hayret etmesinin bir yoluyuz.",
+    extended_essay: [
+      "Carl Sagan'ın bilimsel şiirselliğiyle beslenen bu bakış açısı, insanın küçüklüğünden karamsarlık değil hayranlık çıkarır. Yıldız tozundan oluşan bilincimiz, kozmosun kendine baktığı bir aynadır."
+    ],
+    quotes: [
+      { quote: "Bizler, evrenin kendi kendini tanımasının bir yoluyuz.", author: "Carl Sagan", context: "Kozmos." }
+    ],
+    books: [
+      { title: "Kozmos", author: "Carl Sagan", note: "Bilim, tarih ve felsefeyi evrensel bir hayret duygusunda buluşturan başyapıt." }
+    ],
+    movies: [
+      { title: "Contact", year: 1997, director: "Robert Zemeckis", note: "Bilimsel merak ile evrensel anlam arayışının unutulmaz buluşması." },
+      { title: "Interstellar", year: 2014, director: "Christopher Nolan", note: "Zaman, kütleçekim ve insan bağlarının kozmik ölçekte sınanması." }
+    ]
+  },
+
+  "Faydacı Etik / Ortak İyilik": {
+    id: "faydaci-etik",
+    name: "Faydacı Etik / Ortak İyilik",
+    archetype: "ORTAK İYİCİ",
+    motto: "Gerçek ahlak, dünyada somut olarak azalttığın acı ve büyüttüğün iyilikle ölçülür.",
+    extended_essay: [
+      "John Stuart Mill ve çağdaş etikçilerin savunduğu faydacılık, soyut kurallar yerine eylemlerin gerçek sonuçlarına bakar. Amaç, bireysel özgürlüğü korurken en geniş çemberde gerçek refahı artırmaktır."
+    ],
+    quotes: [
+      { quote: "Başkasının özgürlüğüne zarar vermediğin sürece kendi yolunu çizmek en temel haktır.", author: "John Stuart Mill", context: "Özgürlük Üzerine." }
+    ],
+    books: [
+      { title: "Özgürlük Üzerine", author: "John Stuart Mill", note: "Bireysel özgürlük ve toplumsal fayda dengesinin temel eseri." }
+    ],
+    movies: [
+      { title: "Arrival", year: 2016, director: "Denis Villeneuve", note: "Empati, iletişim ve insanlığın ortak geleceği üzerine derin bir bilimkurgu." }
+    ]
+  },
+
+  "Derin Ekoloji / Biyosentrik Varlık": {
+    id: "derin-ekoloji",
+    name: "Derin Ekoloji / Biyosentrik Varlık",
+    archetype: "YERYÜZÜ BEKÇİSİ",
+    motto: "İnsan yeryüzünün sahibi değil, nefes alıp veren bir parçasıdır.",
+    extended_essay: [
+      "Norveçli filozof Arne Næss'in kurduğu Derin Ekoloji, doğayı yalnızca insanın kullanacağı bir kaynak olarak gören bakışı reddeder. Her nehrin, ormanın ve türün kendi başına içsel bir değeri vardır."
+    ],
+    quotes: [
+      { quote: "Bir dağ gibi düşünmeyi öğrendiğinde, doğayla kurduğun bağ sonsuza dek değişir.", author: "Aldo Leopold", context: "Bir Kum Yöresi Almanağı." }
+    ],
+    books: [
+      { title: "Ağaçların Gizli Yaşamı", author: "Peter Wohlleben", note: "Ormanların birbirleriyle nasıl iletişim kurduğunu anlatan büyüleyici eser." }
+    ],
+    movies: [
+      { title: "Princess Mononoke", year: 1997, director: "Hayao Miyazaki", note: "İnsan uygarlığı ile kadim orman ruhları arasındaki ahlaki çatışmanın başyapıtı." }
+    ]
+  },
+
+  "Klasik Materyalizm / Madde ve Hareket": {
+    id: "klasik-materyalizm",
+    name: "Klasik Materyalizm / Madde ve Hareket",
+    archetype: "BERRAK MATERYALİST",
+    motto: "Doğaüstü korkulardan sıyrıldığın an, gerçek dünyanın berrak güzelliğini görürsün.",
+    extended_essay: [
+      "Demokritos ve Lucretius'un antik atomculuğundan modern fiziğe uzanan bu çizgi, evrenin kendi doğal yasalarıyla işlediğini savunur. Korkutucu hurafeleri bırakıp maddi gerçekliği berrak bir zihinle kavramak insana özgürlük verir."
+    ],
+    quotes: [
+      { quote: "Gerçeklikte yalnızca atomlar ve boşluk vardır; geri kalanı yorumdur.", author: "Demokritos", context: "Antik atomculuk." }
+    ],
+    books: [
+      { title: "Evrenin Yapısı (De Rerum Natura)", author: "Lucretius", note: "Doğa yasalarını şiirsel bir berraklıkla anlatan iki bin yıllık klasik." }
+    ],
+    movies: [
+      { title: "Oppenheimer", year: 2023, director: "Christopher Nolan", note: "Atomun kalbine inen insan aklının hem görkemi hem ahlaki ağırlığı." }
+    ]
   }
 };
 

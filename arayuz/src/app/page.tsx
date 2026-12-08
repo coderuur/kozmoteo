@@ -753,7 +753,7 @@ export default function Home() {
           Aslında Neye İnanıyorsun?
         </h1>
         <p data-motion="reveal" style={{ textAlign: 'center', color: '#cbd5e1', fontSize: 'clamp(13.5px, 3.6vw, 15px)', letterSpacing: '0.3px', marginBottom: '28px', maxWidth: '580px', margin: '0 auto 28px auto', lineHeight: '1.6', padding: '0 4px' }}>
-          Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 30 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?
+          Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?
         </p>
 
         {/* SONUÇ EKRANI */}

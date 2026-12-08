@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <strong>Kozmo-Teo</strong>, bireylerin bilinçaltındaki teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, 30 farklı felsefi ve düşünsel akımla matematiksel benzerliklerini hesaplayan ve benzer ya da zıt frekanstaki insanları ses doğrulamalı <strong>Anonim Teolojik Ağ</strong> üzerinde buluşturan tam kapsamlı bir web platformudur.
+  <strong>Kozmo-Teo</strong>, bireylerin bilinçaltındaki teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, 45 farklı felsefi ve düşünsel akımla matematiksel benzerliklerini hesaplayan ve benzer ya da zıt frekanstaki insanları ses doğrulamalı <strong>Anonim Teolojik Ağ</strong> üzerinde buluşturan tam kapsamlı bir web platformudur.
 </p>
 
 ---
