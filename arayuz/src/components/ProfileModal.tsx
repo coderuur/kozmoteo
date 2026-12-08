@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getApiUrl } from '../lib/api';
+import { getEvolutionLog } from '../lib/evolution';
 import { RadarChart } from './RadarChart';
 import { playTone } from '../lib/audio';
 
@@ -12,28 +13,105 @@ interface ProfileModalProps {
   soundEnabled: boolean;
 }
 
+const buildLocalFallback = () => {
+  try {
+    const rawUser = localStorage.getItem('kozmo_user');
+    if (!rawUser) return null;
+    const localUser = JSON.parse(rawUser);
+    if (!localUser || !localUser.username) return null;
+
+    const log = getEvolutionLog();
+    const sorted = [...log].sort((a, b) => b.timestamp - a.timestamp);
+    const history = sorted.map((entry, idx) => {
+      const d = new Date(entry.timestamp);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return {
+        id: `local-${entry.timestamp}-${idx}`,
+        test_type: entry.test_type || 'short',
+        archetype: entry.archetype,
+        similarity_percentage: entry.similarity_percentage,
+        belief_name: entry.belief_name,
+        vector_5d: entry.vector_5d,
+        created_at: `${dd}.${mm}.${yyyy} ${hh}:${min}`
+      };
+    });
+
+    const createdStr =
+      localUser.created_at ||
+      (() => {
+        const now = new Date();
+        return `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+      })();
+
+    return {
+      status: 'ok',
+      user: {
+        id: localUser.id || 0,
+        username: localUser.username,
+        email: localUser.email || null,
+        archetype: localUser.archetype || history[0]?.archetype || 'Arayış Yolcusu',
+        auth_provider: localUser.auth_provider || 'anonymous',
+        created_at: createdStr
+      },
+      history,
+      total_tests: history.length
+    };
+  } catch {
+    return null;
+  }
+};
+
 export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, token, soundEnabled }) => {
   const [profileData, setProfileData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOfflineFallback, setIsOfflineFallback] = useState(false);
   const [copyToast, setCopyToast] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const fetchProfile = async () => {
       try {
-        const res = await fetch(`${getApiUrl()}/api/user/profile`, {
+        let res = await fetch(`${getApiUrl()}/api/user/profile`, {
           headers: { Authorization: `Bearer ${token}` }
         });
+        if (res.status === 422) {
+          res = await fetch(`${getApiUrl()}/api/user/profile?token=${encodeURIComponent(token)}`);
+        }
         if (res.ok) {
           const data = await res.json();
-          setProfileData(data);
+          if (active) {
+            setProfileData(data);
+            setIsOfflineFallback(false);
+          }
+          return;
         }
       } catch (err) {
         console.error('Profil yüklenemedi:', err);
-      } finally {
-        setIsLoading(false);
+      }
+
+      const fallback = buildLocalFallback();
+      if (active) {
+        if (fallback) {
+          setProfileData(fallback);
+          setIsOfflineFallback(true);
+        } else {
+          setProfileData(null);
+          setIsOfflineFallback(false);
+        }
       }
     };
-    fetchProfile();
+
+    fetchProfile().finally(() => {
+      if (active) setIsLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   const handleCopyPublicLink = () => {
@@ -132,6 +210,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
                   {profileData.user.auth_provider === 'google' ? '⚡ Google Hesabı' : '🎭 %100 Anonim Mahlas'}
                 </span>
               </div>
+              {isOfflineFallback && (
+                <div style={{ marginTop: '10px', fontSize: '11px', color: '#94a3b8' }}>
+                  Yerel oturum verisiyle gösteriliyor
+                </div>
+              )}
             </div>
 
             {/* KİŞİSEL LİNK & İSTATİSTİKLER */}
@@ -248,8 +331,26 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
             </div>
           </div>
         ) : (
-          <div style={{ textAlign: 'center', color: '#ef4444' }}>
-            Profil bilgileri yüklenemedi. Lütfen tekrar giriş yapın.
+          <div style={{ textAlign: 'center', color: '#ef4444', padding: '12px 0' }}>
+            <p style={{ margin: '0 0 14px 0', fontSize: '14px' }}>
+              Profil bilgileri yüklenemedi. Lütfen tekrar giriş yapın.
+            </p>
+            <button
+              type="button"
+              onClick={onLogout}
+              style={{
+                padding: '10px 20px',
+                background: 'rgba(212, 175, 55, 0.14)',
+                border: '1px solid #D4AF37',
+                borderRadius: '10px',
+                color: '#FFE699',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              Tekrar Giriş Yap
+            </button>
           </div>
         )}
       </div>
