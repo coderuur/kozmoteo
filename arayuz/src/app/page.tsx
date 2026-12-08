@@ -587,15 +587,15 @@ export default function Home() {
           </span>
         </div>
 
-        {/* Sağ: Pasaport + Keşfet + Ses Açık/Kapalı */}
+        {/* Sağ: Giriş/Profil + Fısıltılar + Keşfet + Ses Açık/Kapalı */}
         <div className="kozmo-header-actions">
           {currentUser ? (
             <button
               type="button"
               onClick={() => setShowProfile(true)}
               style={{
-                background: 'rgba(255, 230, 153, 0.1)',
-                border: '1px solid rgba(255, 230, 153, 0.35)',
+                background: 'rgba(255, 230, 153, 0.14)',
+                border: '1px solid rgba(255, 230, 153, 0.45)',
                 color: '#FFE699',
                 padding: '6px 14px',
                 borderRadius: '999px',
@@ -605,25 +605,45 @@ export default function Home() {
                 cursor: 'pointer'
               }}
             >
-              @{currentUser.username}
+              Profilim · @{currentUser.username}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setShowAuth(true)}
               style={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#cbd5e1',
+                background: 'rgba(255, 230, 153, 0.1)',
+                border: '1px solid rgba(255, 230, 153, 0.35)',
+                color: '#FFE699',
                 padding: '6px 14px',
                 borderRadius: '999px',
                 fontSize: '11px',
+                fontWeight: 600,
                 cursor: 'pointer'
               }}
             >
-              Pasaport
+              Giriş Yap
             </button>
           )}
+
+          {/* Twitter Benzeri Düşünce Akışı (Gece Fısıltıları) */}
+          <button
+            type="button"
+            onClick={() => setShowConfessionWall(true)}
+            style={{
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              color: '#f8fafc',
+              padding: '6px 13px',
+              borderRadius: '999px',
+              fontSize: '11px',
+              fontWeight: 500,
+              cursor: 'pointer',
+              letterSpacing: '0.3px'
+            }}
+          >
+            Fısıltılar
+          </button>
 
           {/* Keşfet Menü Butonu */}
           <button
@@ -632,8 +652,8 @@ export default function Home() {
             style={{
               background: 'rgba(255, 255, 255, 0.04)',
               border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#f8fafc',
-              padding: '6px 14px',
+              color: '#cbd5e1',
+              padding: '6px 13px',
               borderRadius: '999px',
               fontSize: '11px',
               fontWeight: 500,
@@ -1593,6 +1613,98 @@ export default function Home() {
                 Bilinçaltının tüm nüanslarını kapsayan tam envanter · 100 Soru ve 3 Hayati İkilem
               </p>
             </button>
+
+            {/* Topluluk, Anonim Düşünce Akışı & Profil Hızlı Erişim */}
+            <div style={{ width: '100%', maxWidth: '540px', marginTop: '14px' }}>
+              <div style={{ fontSize: '11px', color: '#94a3b8', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '10px', textAlign: 'center' }}>
+                Topluluk & Kişisel Alan
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowConfessionWall(true)}
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: 'rgba(255, 230, 153, 0.04)',
+                    border: '1px solid rgba(255, 230, 153, 0.22)',
+                    borderRadius: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: '#f8fafc'
+                  }}
+                >
+                  <div style={{ color: '#FFE699', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                    Gece Fısıltıları · Düşünce Akışı
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.45 }}>
+                    İnsanların anonim düşüncelerini oku, yankıla ve kendi fikrini paylaş.
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => (currentUser ? setShowProfile(true) : setShowAuth(true))}
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.025)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: '#f8fafc'
+                  }}
+                >
+                  <div style={{ color: '#e2e8f0', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                    {currentUser ? `Profilim · @${currentUser.username}` : 'Giriş Yap / Profilim'}
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.45 }}>
+                    {currentUser ? 'Test geçmişini, arketipini ve kişisel linkini gör.' : 'Kozmik pasaport oluştur, geçmiş testlerini sakla.'}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowOracle(true)}
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: '#f8fafc'
+                  }}
+                >
+                  <div style={{ color: '#cbd5e1', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                    Günün İkilemi
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.45 }}>
+                    Bugünün ahlaki sorusuna oy ver, diğerlerinin seçimlerini gör.
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowPulse(true)}
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: '#f8fafc'
+                  }}
+                >
+                  <div style={{ color: '#34d399', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                    Toplumsal Nabız
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.45 }}>
+                    Canlı felsefi dağılımı ve arketip oranlarını incele.
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
         ) : null}
 
