@@ -674,26 +674,8 @@ export default function Home() {
         border: '1px solid rgba(255, 230, 153, 0.15)',
         boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4)'
       }}>
-        {/* Sol: Logo & Başlık */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-          <span style={{
-            fontSize: '14px',
-            fontFamily: 'Georgia, serif',
-            letterSpacing: '2.2px',
-            color: '#FFE699',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            whiteSpace: 'nowrap'
-          }}>
-            KOZMO-TEO
-          </span>
-          <span className="kozmo-header-subtitle" style={{ fontSize: '11px', color: '#64748b', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
-            · Felsefi Pusula
-          </span>
-        </div>
-
-        {/* Sağ: Giriş/Profil + Fısıltılar + Keşfet + Ses Açık/Kapalı */}
-        <div className="kozmo-header-actions">
+        {/* Sol: Giriş/Profil + Logo & Başlık */}
+        <div className="kozmo-header-left" style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
           {currentUser ? (
             <button
               type="button"
@@ -707,7 +689,8 @@ export default function Home() {
                 fontSize: '11px',
                 fontWeight: 600,
                 letterSpacing: '0.3px',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
               }}
             >
               Profilim · @{currentUser.username}
@@ -724,12 +707,32 @@ export default function Home() {
                 borderRadius: '999px',
                 fontSize: '11px',
                 fontWeight: 600,
-                cursor: 'pointer'
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
               }}
             >
               Giriş Yap
             </button>
           )}
+
+          <span style={{
+            fontSize: '14px',
+            fontFamily: 'Georgia, serif',
+            letterSpacing: '2.2px',
+            color: '#FFE699',
+            fontWeight: 600,
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap'
+          }}>
+            KOZMO-TEO
+          </span>
+          <span className="kozmo-header-subtitle" style={{ fontSize: '11px', color: '#64748b', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
+            · Felsefi Pusula
+          </span>
+        </div>
+
+        {/* Sağ: Fısıltılar + Keşfet + Ses Açık/Kapalı */}
+        <div className="kozmo-header-actions">
 
           {/* Twitter Benzeri Düşünce Akışı (Gece Fısıltıları) */}
           <button

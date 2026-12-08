@@ -130,7 +130,8 @@ h3,
     gap: 6px !important;
   }
 
-  .kozmo-header-actions button {
+  .kozmo-header-actions button,
+  .kozmo-header-left button {
     padding: 6px 10px !important;
     font-size: 11px !important;
     min-height: 34px;
