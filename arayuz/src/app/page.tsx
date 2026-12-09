@@ -34,6 +34,7 @@ import { getPhilosophyDeepDive } from '../lib/philosophyData';
 import { MindSigil } from '../components/MindSigil';
 import { OppositeDuelModal } from '../components/OppositeDuelModal';
 import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
+import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
   getHistoricalPersona,
   getMusicCuration,
@@ -912,19 +913,23 @@ export default function Home() {
           </svg>
         </div>
 
-        <h1 data-motion="reveal" style={{ textAlign: 'center', color: '#ead29c', fontSize: 'clamp(1.75rem, 4.6vw, 2.4rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '0.8px', lineHeight: 1.15 }}>
-          Aslında Neye İnanıyorsun?
-        </h1>
+        <BlurText
+          as="h1"
+          text="Aslında Neye İnanıyorsun?"
+          style={{ textAlign: 'center', color: '#ead29c', fontSize: 'clamp(1.75rem, 4.6vw, 2.4rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '0.8px', lineHeight: 1.15 }}
+        />
         <p data-motion="reveal" style={{ textAlign: 'center', color: '#9e99a8', fontSize: 'clamp(13px, 3.2vw, 14px)', letterSpacing: '0.2px', maxWidth: '560px', margin: '0 auto 12px auto', lineHeight: '1.5', padding: '0 4px' }}>
           {timeMood ? timeMood.subtitle : 'Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?'}
         </p>
 
         {/* Etkileşimli Editoryal Günün Fragmanı (Yalnızca Giriş Ekranında) */}
         {!testType && !result && (
-          <div className="kozmo-fragment-card" style={{ maxWidth: '620px', margin: '0 auto 14px auto', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center' }}>
-            <p className="kozmo-serif" style={{ margin: 0, fontSize: 'clamp(15px, 4vw, 17.5px)', fontStyle: 'italic', color: '#f2efe9', lineHeight: 1.45 }}>
-              "{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}"
-            </p>
+          <div data-motion="reveal" className="kozmo-fragment-card" style={{ maxWidth: '620px', margin: '0 auto 14px auto', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center' }}>
+            <FadeSlideContent transitionKey={fragmentIndex}>
+              <p className="kozmo-serif" style={{ margin: 0, fontSize: 'clamp(15px, 4vw, 17.5px)', fontStyle: 'italic', color: '#f2efe9', lineHeight: 1.45 }}>
+                &ldquo;{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}&rdquo;
+              </p>
+            </FadeSlideContent>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1px', fontWeight: 600 }}>
                 — {PHILOSOPHY_FRAGMENTS[fragmentIndex].author}
@@ -977,7 +982,7 @@ export default function Home() {
             <p style={{ color: '#d1d5db', fontSize: '16px', fontStyle: 'italic', marginBottom: '25px', maxWidth: '580px', margin: '0 auto 25px auto' }}>"{result.description}"</p>
 
             {/* HALK DİLİYLE SEN • KOZMİK KİMLİK KARTI */}
-            <div style={{
+            <div data-motion="scroll-reveal" style={{
               backgroundColor: '#12101a',
               border: '1px solid rgba(214, 180, 108, 0.34)',
               borderRadius: '10px',
@@ -1120,7 +1125,7 @@ export default function Home() {
             {(() => {
               const deepDive = getPhilosophyDeepDive(result.belief_name, result.archetype);
               return (
-                <div style={{
+                <div data-motion="scroll-reveal" style={{
                   backgroundColor: 'rgba(15, 14, 22, 0.9)',
                   border: '1px solid rgba(255, 230, 153, 0.18)',
                   borderRadius: '16px',
@@ -1865,9 +1870,10 @@ export default function Home() {
         {/* TEST SEÇİM EKRANI */}
         {!testType && !result ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', marginTop: '6px' }}>
-            <div className="kozmo-test-grid">
+            <div data-motion="reveal" className="kozmo-test-grid">
               {/* Hızlı Keşif (Birincil Odak) */}
-              <button
+              <SpotlightButton
+                type="button"
                 className="kozmo-test-card kozmo-test-card-featured"
                 onClick={() => handleTestSelection('short')}
                 style={{
@@ -1895,10 +1901,11 @@ export default function Home() {
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
                   Kısa ve odaklanmış profil · 12 Soru ve 1 Hayati İkilem
                 </p>
-              </button>
+              </SpotlightButton>
 
               {/* Derinleşme Modu */}
-              <button
+              <SpotlightButton
+                type="button"
                 className="kozmo-test-card"
                 onClick={() => handleTestSelection('medium')}
                 style={{
@@ -1925,10 +1932,11 @@ export default function Home() {
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
                   Dengeli felsefi harita · 24 Soru ve 2 Hayati İkilem
                 </p>
-              </button>
+              </SpotlightButton>
 
               {/* Kapsamlı Analiz */}
-              <button
+              <SpotlightButton
+                type="button"
                 className="kozmo-test-card"
                 onClick={() => handleTestSelection('long')}
                 style={{
@@ -1955,12 +1963,12 @@ export default function Home() {
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
                   Tüm nüanslarıyla tam analiz · 36 Soru ve 3 Hayati İkilem
                 </p>
-              </button>
+              </SpotlightButton>
             </div>
 
             {/* Test Öncesi Keşif Şeridi: Rüya Analizi & Felsefi Burç Okuması */}
-            <div className="kozmo-pretest-strip">
-              <button
+            <div data-motion="reveal" className="kozmo-pretest-strip">
+              <SpotlightButton
                 type="button"
                 className="kozmo-pretest-item"
                 onClick={() => setShowDreamArchive(true)}
@@ -1971,9 +1979,9 @@ export default function Home() {
                 <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
                   Gördüğün rüyayı yaz, felsefi ve sembolik anlamını hemen öğren.
                 </div>
-              </button>
+              </SpotlightButton>
 
-              <button
+              <SpotlightButton
                 type="button"
                 className="kozmo-pretest-item"
                 onClick={() => setShowZodiacModal(true)}
@@ -1984,7 +1992,7 @@ export default function Home() {
                 <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
                   Burcunun klasik fal dışı kadim mizacını ve filozof eşleşmesini gör.
                 </div>
-              </button>
+              </SpotlightButton>
             </div>
           </div>
         ) : null}
@@ -2016,7 +2024,7 @@ export default function Home() {
 
                 {/* Normal Soru */}
                 {currentStep < currentQuestions.length ? (
-                  <div>
+                  <FadeSlideContent transitionKey={currentStep}>
                     <p style={{ fontSize: 'clamp(16px, 4.5vw, 20px)', lineHeight: '1.6', marginBottom: '24px', color: '#f8fafc', minHeight: '60px' }}>
                       {currentQuestions[currentStep]}
                     </p>
@@ -2063,10 +2071,10 @@ export default function Home() {
                       <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px' }}>{vector[currentStep]}</span>
                       <span>Tamamen Katılıyorum</span>
                     </div>
-                  </div>
+                  </FadeSlideContent>
                 ) : (
                   /* İkilem Senaryosu */
-                  <div>
+                  <FadeSlideContent transitionKey={`dilemma-${currentStep}`}>
                     {currentDilemmas.map((d, dIdx) => (
                       <div key={dIdx}>
                         <p style={{ fontSize: '18px', lineHeight: '1.6', marginBottom: '25px', color: '#f8fafc' }}>
@@ -2102,7 +2110,7 @@ export default function Home() {
                         ))}
                       </div>
                     ))}
-                  </div>
+                  </FadeSlideContent>
                 )}
 
                 {/* Gezinme Butonları (Önceki / Sonraki / Tamamla) */}
@@ -2129,7 +2137,8 @@ export default function Home() {
                   </button>
 
                   {currentStep < totalQuestions - 1 ? (
-                    <button
+                    <MagneticButton
+                      type="button"
                       onClick={() => {
                         setCurrentStep(currentStep + 1);
                         playTone(520, 'sine', 0.2, soundEnabled);
@@ -2146,9 +2155,10 @@ export default function Home() {
                       }}
                     >
                       Sonraki Soru
-                    </button>
+                    </MagneticButton>
                   ) : (
-                    <button
+                    <MagneticButton
+                      type="button"
                       onClick={calculateMatch}
                       style={{
                         padding: '12px 30px',
@@ -2162,7 +2172,7 @@ export default function Home() {
                       }}
                     >
                       Analizimi Başlat
-                    </button>
+                    </MagneticButton>
                   )}
                 </div>
               </div>

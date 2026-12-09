@@ -257,6 +257,30 @@ h3,
   }
 }
 
+/* React Bits inspired Spotlight hover surface (pure CSS custom properties, 0 React re-renders) */
+.kozmo-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.kozmo-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(214, 180, 108, 0.11),
+    transparent 70%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.kozmo-spotlight:hover::before {
+  opacity: 1;
+}
+
 /* Tactile micro-interactions & reduced-motion guard */
 button,
 a {
