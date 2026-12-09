@@ -248,7 +248,7 @@ export const downloadStoryCard = async (result: MatchResult): Promise<void> => {
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app  ·  kozmoteo.netlify.app', 540, 1765);
+  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
@@ -351,7 +351,7 @@ export const downloadSocraticStoryCard = async (result: MatchResult, brutal: Bru
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app  ·  kozmoteo.netlify.app', 540, 1765);
+  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
@@ -533,7 +533,7 @@ export const downloadDuoStoryCard = async (
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app  ·  kozmoteo.netlify.app', 540, 1765);
+  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
@@ -604,7 +604,7 @@ export const downloadConfessionCard = async (confession: ConfessionItem): Promis
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app  ·  kozmoteo.netlify.app', 540, 1765);
+  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
@@ -740,7 +740,7 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app  ·  kozmoteo.netlify.app', 540, 1765);
+  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,

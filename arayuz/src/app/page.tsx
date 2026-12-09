@@ -2231,12 +2231,8 @@ export default function Home() {
             ✦ KOZMO-TEO · Bilinçaltı Felsefi Harita Platformu
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
-            <a href="https://kozmoteo.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#FFE699', textDecoration: 'none' }}>
+            <a href="https://kozmoteo.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
               kozmoteo.vercel.app
-            </a>
-            <span>·</span>
-            <a href="https://kozmoteo.netlify.app" target="_blank" rel="noopener noreferrer" style={{ color: '#FFE699', textDecoration: 'none' }}>
-              kozmoteo.netlify.app
             </a>
           </div>
           <button
