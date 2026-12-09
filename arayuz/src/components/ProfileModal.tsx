@@ -184,7 +184,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
               <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
                 ✦ KOZMİK PASAPORT ✦
               </span>
-              <h2 style={{ color: '#f8fafc', fontSize: '24px', margin: '8px 0 4px 0', fontFamily: 'Georgia, serif' }}>
+              <h2 style={{ color: '#f8fafc', fontSize: '24px', margin: '8px 0 4px 0' }}>
                 @{profileData.user.username}
               </h2>
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: '8px' }}>

@@ -204,7 +204,6 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
       borderRadius: '8px',
       padding: '20px',
       marginTop: '25px',
-      boxShadow: '0 0 35px rgba(212, 175, 55, 0.15)'
     }}>
       {/* Başlık ve Eşleşme Bilgisi */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #2a2a30', paddingBottom: '12px', marginBottom: '15px' }}>

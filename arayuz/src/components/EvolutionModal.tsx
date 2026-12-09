@@ -132,7 +132,7 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
 
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '6px' }}>✦ FELSEFİ EVRİM HARİTASI ✦</div>
-          <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', fontFamily: 'Georgia, serif', margin: 0 }}>Ruhsal Dönüşüm Çizelgesi</h2>
+          <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', margin: 0 }}>Ruhsal Dönüşüm Çizelgesi</h2>
           <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '8px' }}>Her test, bilinçaltının bir anlık fotoğrafıdır.</p>
         </div>
 
@@ -189,7 +189,7 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
                     <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                       <span style={{ width: '100px', fontSize: '12px', color: '#9ca3af', flexShrink: 0 }}>{label}</span>
                       <div style={{ flex: 1, height: '6px', backgroundColor: '#1e1a2e', borderRadius: '3px', overflow: 'hidden' }}>
-                        <div style={{ width: `${latestVec[i] * 100}%`, height: '100%', background: `linear-gradient(90deg, ${GOLD}, ${GOLD_LIGHT})`, borderRadius: '3px' }} />
+                        <div style={{ width: `${latestVec[i] * 100}%`, height: '100%', backgroundColor: '#d6b46c', borderRadius: '3px' }} />
                       </div>
                       <span style={{ fontSize: '11px', color: isUp ? '#10b981' : isDown ? '#f43f5e' : '#6b7280', width: '36px', textAlign: 'right', flexShrink: 0 }}>
                         {isUp ? `↑ +${diff.toFixed(2)}` : isDown ? `↓ ${diff.toFixed(2)}` : '→'}

@@ -203,7 +203,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({ onClose,
           <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
             ✦ CANLI ZİHİNLER GÖKYÜZÜ ✦
           </span>
-          <h3 style={{ color: '#FFE699', fontSize: '20px', margin: '6px 0 0 0', fontFamily: 'Georgia, serif' }}>
+          <h3 style={{ color: '#FFE699', fontSize: '20px', margin: '6px 0 0 0' }}>
             Anonim Düşünceler Takımyıldızı
           </h3>
           <p style={{ color: '#94a3b8', fontSize: '12px', margin: '4px 0 0 0' }}>
@@ -238,7 +238,6 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({ onClose,
             borderRadius: '10px',
             padding: '16px',
             marginBottom: '18px',
-            boxShadow: `0 0 20px ${selectedStar.color}22`
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
               <span style={{ color: selectedStar.color, fontWeight: 'bold', fontSize: '13px' }}>

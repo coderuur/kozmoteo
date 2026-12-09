@@ -93,7 +93,6 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
       marginTop: '30px',
       textAlign: 'left',
       position: 'relative',
-      boxShadow: '0 0 35px rgba(212, 175, 55, 0.12)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px', borderBottom: '1px solid #2d2645', paddingBottom: '14px' }}>
         <span style={{ fontSize: '28px' }}>{opponent.avatarIcon}</span>
@@ -101,7 +100,7 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
           <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 'bold' }}>
             ✦ SOKRATES'İN MAHKEMESİ • FİLOZOFLA YÜZLEŞME
           </span>
-          <h4 style={{ margin: '2px 0 0 0', color: '#f8fafc', fontSize: '17px', fontFamily: 'Georgia, serif' }}>
+          <h4 style={{ margin: '2px 0 0 0', color: '#f8fafc', fontSize: '17px' }}>
             {opponent.name} <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 'normal' }}>({opponent.title})</span>
           </h4>
         </div>
@@ -149,7 +148,7 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
               disabled={!response.trim() || isEvaluating}
               style={{
                 padding: '0 20px',
-                background: response.trim() ? 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)' : '#221f33',
+                background: response.trim() ? '#d6b46c' : '#221f33',
                 color: response.trim() ? '#07060c' : '#6b7280',
                 border: 'none',
                 borderRadius: '6px',

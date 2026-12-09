@@ -156,7 +156,7 @@ export const CosmicCourtModal: React.FC<CosmicCourtModalProps> = ({
 
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '6px' }}>⚖️ KOZMİK MAHKEME</div>
-          <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', fontFamily: 'Georgia, serif', margin: '0 0 8px 0' }}>Felsefi Düello Mahkemesi</h2>
+          <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', margin: '0 0 8px 0' }}>Felsefi Düello Mahkemesi</h2>
           <p style={{ color: '#94a3b8', fontSize: '13px', margin: 0 }}>Argümanını sun, Yapay Zeka hakemlik yapsın.</p>
         </div>
 
@@ -247,7 +247,7 @@ export const CosmicCourtModal: React.FC<CosmicCourtModalProps> = ({
               <button
                 onClick={proceedToVerdict}
                 disabled={isLoading}
-                style={{ width: '100%', padding: '14px', background: isLoading ? '#1e1a2e' : 'linear-gradient(135deg, #D4AF37 0%, #b8860b 100%)', border: 'none', color: isLoading ? '#4b5563' : '#07060c', borderRadius: '10px', fontWeight: 'bold', fontSize: '14px', cursor: isLoading ? 'not-allowed' : 'pointer', boxShadow: isLoading ? 'none' : `0 0 25px rgba(212,175,55,0.3)` }}
+                style={{ width: '100%', padding: '14px', backgroundColor: isLoading ? '#181523' : '#d6b46c', border: 'none', color: isLoading ? '#6e6a78' : '#09080d', borderRadius: '8px', fontWeight: 700, fontSize: '14px', cursor: isLoading ? 'not-allowed' : 'pointer' }}
               >
                 {isLoading ? '⚖️ Mahkeme değerlendiriyor...' : `⚖️ Mahkeme Kararını İstiyorum (${session.userArguments.length} argüman)`}
               </button>

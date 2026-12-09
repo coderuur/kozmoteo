@@ -129,7 +129,7 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
           <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
             ✦ GÜNÜN KOZMİK KEHANETİ ✦
           </span>
-          <h3 style={{ color: '#FFE699', fontSize: '20px', margin: '8px 0 0 0', fontFamily: 'Georgia, serif' }}>
+          <h3 style={{ color: '#FFE699', fontSize: '20px', margin: '8px 0 0 0' }}>
             Ortak Zihin İkilemi
           </h3>
         </div>
@@ -139,7 +139,6 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
           fontSize: '17px',
           color: '#f8fafc',
           lineHeight: '1.6',
-          fontFamily: 'Georgia, serif',
           fontStyle: 'italic',
           textAlign: 'center',
           backgroundColor: '#0a0912',
@@ -188,14 +187,13 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
             style={{
               width: '100%',
               padding: '14px',
-              background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+              backgroundColor: '#d6b46c',
               color: '#07060c',
               border: 'none',
               borderRadius: '8px',
               fontWeight: 'bold',
               cursor: 'pointer',
               fontSize: '14px',
-              boxShadow: '0 0 20px rgba(212, 175, 55, 0.3)',
               marginBottom: '20px'
             }}
           >

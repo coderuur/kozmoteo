@@ -53,7 +53,6 @@ export const FooterPolicyModal: React.FC<FooterPolicyModalProps> = ({ onClose })
         <h3 style={{
           textAlign: 'center',
           color: '#FFE699',
-          fontFamily: 'Georgia, serif',
           fontSize: '20px',
           margin: '0 0 20px 0',
           letterSpacing: '1px'

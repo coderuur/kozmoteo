@@ -144,7 +144,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
               <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
                 ✦ ARKADAŞLARINA MEYDAN OKU ✦
               </span>
-              <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '6px 0 4px 0', fontFamily: 'Georgia, serif' }}>
+              <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '6px 0 4px 0' }}>
                 Beni Ne Kadar Tanıyorsun?
               </h3>
               <p style={{ color: '#94a3b8', fontSize: '12px', margin: 0 }}>
@@ -162,7 +162,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
             </div>
 
             {/* Soru */}
-            <h4 style={{ color: '#f8fafc', fontSize: '17px', lineHeight: '1.5', fontFamily: 'Georgia, serif', marginBottom: '18px' }}>
+            <h4 style={{ color: '#f8fafc', fontSize: '17px', lineHeight: '1.5', marginBottom: '18px' }}>
               {currentQ.question}
             </h4>
 
@@ -210,7 +210,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
             <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
               ✦ DÜELLO LİNKİN HAZIR ✦
             </span>
-            <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '8px 0', fontFamily: 'Georgia, serif' }}>
+            <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '8px 0' }}>
               Bakalım Seni Kim Gerçekten Tanıyor?
             </h3>
             <p style={{ color: '#94a3b8', fontSize: '13px', margin: '0 0 24px 0', lineHeight: '1.5' }}>
@@ -235,7 +235,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
               style={{
                 width: '100%',
                 padding: '16px',
-                background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                backgroundColor: '#d6b46c',
                 color: '#07060c',
                 border: 'none',
                 borderRadius: '24px',
@@ -260,7 +260,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
               <span style={{ fontSize: '11px', color: '#67e8f9', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
                 ✦ FELSEFİ MEYDAN OKUMA ✦
               </span>
-              <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '6px 0 4px 0', fontFamily: 'Georgia, serif' }}>
+              <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '6px 0 4px 0' }}>
                 {duelData.ownerName}'i Ne Kadar Tanıyorsun?
               </h3>
               <p style={{ color: '#94a3b8', fontSize: '12px', margin: 0 }}>
@@ -278,7 +278,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
             </div>
 
             {/* Soru */}
-            <h4 style={{ color: '#f8fafc', fontSize: '17px', lineHeight: '1.5', fontFamily: 'Georgia, serif', marginBottom: '18px' }}>
+            <h4 style={{ color: '#f8fafc', fontSize: '17px', lineHeight: '1.5', marginBottom: '18px' }}>
               {currentQ.question.replace('ben', duelData.ownerName).replace('benim', `${duelData.ownerName}'in`)}
             </h4>
 
@@ -333,11 +333,10 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
               fontWeight: 'bold',
               color: '#FFE699',
               margin: '6px 0',
-              textShadow: '0 0 30px rgba(212, 175, 55, 0.5)'
             }}>
               %{duelResult.score}
             </div>
-            <h4 style={{ color: '#ffffff', fontSize: '18px', margin: '0 0 12px 0', fontFamily: 'Georgia, serif' }}>
+            <h4 style={{ color: '#ffffff', fontSize: '18px', margin: '0 0 12px 0' }}>
               {duelResult.title}
             </h4>
             <p style={{ color: '#cbd5e1', fontSize: '13px', fontStyle: 'italic', lineHeight: '1.6', margin: '0 0 24px 0', backgroundColor: '#0a0912', padding: '16px', borderRadius: '12px', border: '1px solid #2d2645' }}>
@@ -352,7 +351,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
               style={{
                 width: '100%',
                 padding: '16px',
-                background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                backgroundColor: '#d6b46c',
                 color: '#07060c',
                 border: 'none',
                 borderRadius: '24px',

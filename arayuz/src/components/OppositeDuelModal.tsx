@@ -192,7 +192,7 @@ export const OppositeDuelModal: React.FC<OppositeDuelModalProps> = ({
                   style={{
                     width: '100%',
                     padding: '12px',
-                    background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                    backgroundColor: '#d6b46c',
                     border: 'none',
                     borderRadius: '999px',
                     color: '#07060c',
@@ -201,7 +201,7 @@ export const OppositeDuelModal: React.FC<OppositeDuelModalProps> = ({
                     cursor: 'pointer'
                   }}
                 >
-                  {roundIdx + 1 < duelData.rounds.length ? 'Sonraki Tur →' : 'Düello Rozetini Gör'}
+                  {roundIdx + 1 < duelData.rounds.length ? 'Sonraki Tur' : 'Düello Rozetini Gör'}
                 </button>
               </div>
             )}

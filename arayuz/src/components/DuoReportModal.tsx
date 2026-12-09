@@ -101,7 +101,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
           <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
             ✦ KOZMO-TEO İLİŞKİ & DÜELLO ✦
           </span>
-          <h3 style={{ color: '#FFE699', fontSize: '24px', margin: '6px 0 2px 0', fontFamily: 'Georgia, serif' }}>
+          <h3 style={{ color: '#FFE699', fontSize: '24px', margin: '6px 0 2px 0' }}>
             {report.title}
           </h3>
           <p style={{ color: '#94a3b8', fontSize: '12px', margin: 0 }}>
@@ -119,7 +119,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
             textAlign: 'center'
           }}>
             <span style={{ fontSize: '10px', color: '#9ca3af', letterSpacing: '1px' }}>SEN</span>
-            <h4 style={{ color: '#FFE699', margin: '4px 0', fontSize: '14px', fontFamily: 'Georgia, serif' }}>
+            <h4 style={{ color: '#FFE699', margin: '4px 0', fontSize: '14px' }}>
               {userResult.archetype}
             </h4>
             <span style={{ color: '#ffffff', fontWeight: 'bold', fontSize: '20px' }}>
@@ -135,7 +135,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
             textAlign: 'center'
           }}>
             <span style={{ fontSize: '10px', color: '#9ca3af', letterSpacing: '1px' }}>{partnerName.toUpperCase()}</span>
-            <h4 style={{ color: '#67e8f9', margin: '4px 0', fontSize: '14px', fontFamily: 'Georgia, serif' }}>
+            <h4 style={{ color: '#67e8f9', margin: '4px 0', fontSize: '14px' }}>
               {partnerArchetype}
             </h4>
             <span style={{ color: '#ffffff', fontWeight: 'bold', fontSize: '20px' }}>
@@ -161,7 +161,6 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
             fontWeight: 'bold',
             color: '#FFE699',
             margin: '4px 0',
-            textShadow: '0 0 25px rgba(212, 175, 55, 0.4)'
           }}>
             %{report.compatibilityScore}
           </div>
@@ -236,7 +235,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
             style={{
               width: '100%',
               padding: '14px',
-              background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+              backgroundColor: '#d6b46c',
               color: '#07060c',
               border: 'none',
               borderRadius: '24px',

@@ -168,7 +168,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                 onChange={e => setDreamText(e.target.value)}
                 placeholder="Rüyamda... (semboller, duygular, mekanlar, figürler — ne kadar detaylı olursa o kadar derin bir analiz)"
                 rows={5}
-                style={{ width: '100%', padding: '14px', backgroundColor: '#13111f', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '8px', fontSize: '14px', lineHeight: '1.6', resize: 'vertical', outline: 'none', boxSizing: 'border-box', fontFamily: 'Georgia, serif' }}
+                style={{ width: '100%', padding: '14px', backgroundColor: '#13111f', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '8px', fontSize: '14px', lineHeight: '1.6', resize: 'vertical', outline: 'none', boxSizing: 'border-box' }}
               />
               <div style={{ textAlign: 'right', fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>{dreamText.length} karakter</div>
             </div>
@@ -176,7 +176,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
             <button
               onClick={handleInterpret}
               disabled={isLoading || dreamText.trim().length < 10}
-              style={{ width: '100%', padding: '14px', background: isLoading || dreamText.trim().length < 10 ? '#1c1a24' : 'linear-gradient(135deg, #D4AF37 0%, #997618 100%)', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#4b5563' : '#09090d', borderRadius: '10px', fontWeight: 'bold', fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.3s' }}
+              style={{ width: '100%', padding: '14px', backgroundColor: isLoading || dreamText.trim().length < 10 ? '#181523' : '#d6b46c', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#6e6a78' : '#09080d', borderRadius: '8px', fontWeight: 700, fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
             >
               {isLoading ? 'Rüya yorumlanıyor...' : 'Felsefi Yorum Al'}
             </button>
@@ -195,7 +195,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
               <div style={{ textAlign: 'center', padding: '40px 20px', backgroundColor: '#111116', borderRadius: '10px', border: '1px dashed rgba(212,175,55,0.25)' }}>
                 <p style={{ color: '#9ca3af', fontSize: '14px', marginBottom: '12px' }}>Henüz hiç rüya kaydın yok. İlk rüyanı anlat.</p>
                 <button onClick={() => setActiveTab('write')} style={{ marginTop: '4px', padding: '8px 20px', background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.45)', color: '#FFE699', borderRadius: '20px', cursor: 'pointer', fontSize: '12px' }}>
-                  Rüya Yaz →
+                  Rüya Yaz
                 </button>
               </div>
             ) : (
@@ -243,7 +243,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                       style={{
                         width: '100%',
                         padding: '12px 16px',
-                        background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                        backgroundColor: '#d6b46c',
                         border: 'none',
                         borderRadius: '999px',
                         color: '#07060c',
@@ -252,7 +252,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                         cursor: 'pointer'
                       }}
                     >
-                      İnancımla Harmanla · 12 Soruluk Hızlı Keşif →
+                      İnancımla Harmanla · 12 Soruluk Hızlı Keşif
                     </button>
                   </div>
                 )}

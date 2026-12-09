@@ -171,7 +171,7 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
             onClick={onVerified}
             style={{ padding: '12px 24px', backgroundColor: '#28a745', color: '#ffffff', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}
           >
-            Devam Et (Yönelim Belirle) →
+            Devam Et (Yönelim Belirle)
           </button>
         </div>
       )}

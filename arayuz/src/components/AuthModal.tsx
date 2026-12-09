@@ -102,7 +102,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
         <h3 style={{
           textAlign: 'center',
           color: '#FFE699',
-          fontFamily: 'Georgia, serif',
           fontSize: '22px',
           margin: '0 0 6px 0',
           letterSpacing: '1px'
@@ -271,14 +270,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
               style={{
                 width: '100%',
                 padding: '13px',
-                background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                backgroundColor: '#d6b46c',
                 color: '#07060c',
                 border: 'none',
                 borderRadius: '8px',
                 fontWeight: 'bold',
                 cursor: 'pointer',
                 fontSize: '14px',
-                boxShadow: '0 0 20px rgba(212, 175, 55, 0.3)',
                 marginBottom: '15px'
               }}
             >

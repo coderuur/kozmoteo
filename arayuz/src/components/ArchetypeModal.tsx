@@ -177,7 +177,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
         {activeSlide === 0 && (
           <>
             <div>
-              <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontFamily: 'Georgia, serif', fontWeight: 'bold' }}>
+              <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
                 ✦ KOZMO-TEO ✦
               </h4>
               <p style={{ color: '#9ca3af', letterSpacing: '2px', fontSize: '8px', margin: 0, textTransform: 'uppercase' }}>
@@ -186,10 +186,10 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
             </div>
 
             <div>
-              <h1 style={{ color: '#FFE699', fontSize: '20px', letterSpacing: '2px', margin: '0 0 4px 0', fontFamily: 'Georgia, serif', textTransform: 'uppercase' }}>
+              <h1 style={{ color: '#FFE699', fontSize: '20px', letterSpacing: '2px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>
                 {result.archetype}
               </h1>
-              <h2 style={{ fontSize: '56px', fontWeight: 'bold', color: '#ffffff', margin: '0 0 8px 0', textShadow: '0 0 30px rgba(212, 175, 55, 0.4)' }}>
+              <h2 style={{ fontSize: '56px', fontWeight: 'bold', color: '#ffffff', margin: '0 0 8px 0' }}>
                 %{result.similarity_percentage}
               </h2>
 
@@ -233,7 +233,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
               <span style={{ color: '#FFE699', fontSize: '10px', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '12px', padding: '2px 10px', display: 'inline-block', marginBottom: '6px' }}>
                 ✦ {result.archetype} • %{result.similarity_percentage} ✦
               </span>
-              <h3 style={{ color: '#FFE699', fontSize: '16px', margin: '0 0 6px 0', fontFamily: 'Georgia, serif' }}>
+              <h3 style={{ color: '#FFE699', fontSize: '16px', margin: '0 0 6px 0' }}>
                 {persona.title}
               </h3>
               <p style={{ color: '#e2e8f0', fontSize: '11px', fontStyle: 'italic', lineHeight: '1.4', margin: '0 auto 8px auto', maxWidth: '270px' }}>
@@ -272,7 +272,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
         {activeSlide === 2 && (
           <>
             <div>
-              <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontFamily: 'Georgia, serif', fontWeight: 'bold' }}>
+              <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
                 ✦ SOKRATES'İN AYNASI ✦
               </h4>
               <p style={{ color: '#f43f5e', letterSpacing: '2px', fontSize: '8px', margin: 0, textTransform: 'uppercase', fontWeight: 'bold' }}>
@@ -284,7 +284,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
               <span style={{ color: '#fda4af', fontSize: '10px', border: '1px solid rgba(244, 63, 94, 0.4)', borderRadius: '12px', padding: '2px 10px', display: 'inline-block', marginBottom: '10px' }}>
                 ✦ {result.archetype} ✦
               </span>
-              <p style={{ color: '#ffffff', fontSize: '14px', fontStyle: 'italic', lineHeight: '1.5', fontFamily: 'Georgia, serif', margin: '0 auto 12px auto', maxWidth: '280px', textShadow: '0 0 20px rgba(244, 63, 94, 0.3)' }}>
+              <p style={{ color: '#ffffff', fontSize: '14px', fontStyle: 'italic', lineHeight: '1.5', margin: '0 auto 12px auto', maxWidth: '280px' }}>
                 "{brutal.quote}"
               </p>
 
@@ -324,7 +324,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
             </div>
 
             <div>
-              <h3 style={{ color: '#FFE699', fontSize: '17px', margin: '0 0 8px 0', fontFamily: 'Georgia, serif' }}>
+              <h3 style={{ color: '#FFE699', fontSize: '17px', margin: '0 0 8px 0' }}>
                 Kozmik Felsefi Akrabaların
               </h3>
               <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '14px' }}>
@@ -361,7 +361,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
           <p style={{ fontSize: '9px', color: '#94a3b8', margin: '0 0 2px 0' }}>
             Senin inanç pusulan ne söylüyor?
           </p>
-          <p style={{ fontSize: '9px', color: '#FFE699', fontFamily: 'Georgia, serif', fontWeight: 'bold', letterSpacing: '1px', margin: 0 }}>
+          <p style={{ fontSize: '9px', color: '#FFE699', fontWeight: 'bold', letterSpacing: '1px', margin: 0 }}>
             kozmoteo.vercel.app  ·  kozmoteo.netlify.app
           </p>
         </div>
@@ -374,14 +374,13 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
           disabled={isExporting}
           style={{
             padding: '12px 24px',
-            background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 50%, #AA820A 100%)',
+            backgroundColor: '#d6b46c',
             color: '#07060c',
             border: 'none',
             borderRadius: '24px',
             fontWeight: 'bold',
             cursor: 'pointer',
             fontSize: '13px',
-            boxShadow: '0 0 25px rgba(212, 175, 55, 0.4)',
             display: 'flex',
             alignItems: 'center',
             gap: '6px'

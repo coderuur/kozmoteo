@@ -55,7 +55,7 @@ export const BeliefDetailModal: React.FC<BeliefDetailModalProps> = ({ result, on
             <span style={{ fontSize: '11px', color: '#d4af37', letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600 }}>
               ✦ FELSEFİ & TEOLOJİK İNCELEME
             </span>
-            <h2 style={{ color: '#FFE699', margin: '4px 0 0 0', fontSize: '20px', fontFamily: 'Georgia, serif' }}>
+            <h2 style={{ color: '#FFE699', margin: '4px 0 0 0', fontSize: '20px' }}>
               {result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}
             </h2>
           </div>

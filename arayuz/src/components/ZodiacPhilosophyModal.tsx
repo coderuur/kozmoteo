@@ -278,7 +278,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                 style={{
                   width: '100%',
                   padding: '12px 16px',
-                  background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                  backgroundColor: '#d6b46c',
                   border: 'none',
                   borderRadius: '999px',
                   color: '#07060c',
@@ -287,7 +287,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                   cursor: 'pointer'
                 }}
               >
-                Burcunun Mizacını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif →
+                Burcunun Mizacını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
               </button>
             </div>
           </div>

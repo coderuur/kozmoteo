@@ -200,7 +200,6 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
             color: '#f8fafc',
             fontSize: '22px',
             margin: '0 0 6px 0',
-            fontFamily: 'Georgia, serif',
             fontWeight: 400,
             letterSpacing: '0.5px'
           }}>
@@ -327,7 +326,6 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
                 color: '#e2e8f0',
                 fontSize: '13.5px',
                 fontStyle: 'italic',
-                fontFamily: 'Georgia, serif',
                 margin: '0 0 12px 0',
                 lineHeight: '1.55'
               }}>

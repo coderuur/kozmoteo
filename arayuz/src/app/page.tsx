@@ -869,8 +869,8 @@ export default function Home() {
             </div>
           </div>
           {/* İlerleme Çubuğu */}
-          <div style={{ width: '100%', height: '5px', backgroundColor: '#211d33', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{ width: `${Math.round(((currentStep + 1) / (totalQuestions || 1)) * 100)}%`, height: '100%', background: 'linear-gradient(90deg, #D4AF37 0%, #FFE699 100%)', transition: 'width 0.3s ease-out' }}></div>
+          <div style={{ width: '100%', height: '4px', backgroundColor: '#181523', borderRadius: '2px', overflow: 'hidden' }}>
+            <div style={{ width: `${Math.round(((currentStep + 1) / (totalQuestions || 1)) * 100)}%`, height: '100%', backgroundColor: '#d6b46c', transition: 'width 0.3s ease-out' }}></div>
           </div>
         </div>
       )}
@@ -978,24 +978,23 @@ export default function Home() {
 
             {/* HALK DİLİYLE SEN • KOZMİK KİMLİK KARTI */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(13, 11, 20, 0.95) 100%)',
-              border: '1.5px solid #D4AF37',
-              borderRadius: '14px',
+              backgroundColor: '#12101a',
+              border: '1px solid rgba(214, 180, 108, 0.34)',
+              borderRadius: '10px',
               padding: '24px 20px',
               marginBottom: '30px',
               textAlign: 'left',
-              boxShadow: '0 0 35px rgba(212, 175, 55, 0.2)'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                <span style={{ fontSize: '11px', color: '#FFE699', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 'bold' }}>
-                  ✦ HALK DİLİYLE SEN • KİMLİK KARTI ✦
+                <span style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 600 }}>
+                  HALK DİLİYLE SEN · KİMLİK KARTI
                 </span>
-                <span style={{ fontSize: '12px', color: '#FFE699', backgroundColor: 'rgba(212, 175, 55, 0.12)', padding: '4px 12px', borderRadius: '999px', border: '1px solid rgba(212, 175, 55, 0.35)' }}>
+                <span style={{ fontSize: '12px', color: '#ead29c', backgroundColor: 'rgba(214, 180, 108, 0.12)', padding: '4px 12px', borderRadius: '6px', border: '1px solid rgba(214, 180, 108, 0.34)' }}>
                   Ruh İkizin: {getHumanizedPersona(result.archetype).popCultureTwin}
                 </span>
               </div>
 
-              <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '0 0 10px 0', fontFamily: 'Georgia, serif' }}>
+              <h3 className="kozmo-serif" style={{ color: '#ead29c', fontSize: '24px', margin: '0 0 10px 0' }}>
                 {getHumanizedPersona(result.archetype).title}
               </h3>
 
@@ -1135,7 +1134,7 @@ export default function Home() {
                     <span style={{ fontSize: '11px', color: '#d4af37', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 600 }}>
                       ✦ DÜNYA GÖRÜŞÜNÜN FELSEFİ ÖZÜ
                     </span>
-                    <h3 style={{ color: '#FFE699', fontSize: '22px', margin: '6px 0 8px 0', fontFamily: 'Georgia, serif' }}>
+                    <h3 className="kozmo-serif" style={{ color: '#ead29c', fontSize: '24px', margin: '6px 0 8px 0' }}>
                       {deepDive.name.replace(/\s*\([^)]*\)/g, '').trim()}
                     </h3>
                     <p style={{ color: '#e2e8f0', fontSize: '14.5px', fontStyle: 'italic', margin: 0, lineHeight: 1.5 }}>
@@ -1172,7 +1171,7 @@ export default function Home() {
                               padding: '14px 16px'
                             }}
                           >
-                            <p style={{ color: '#f8fafc', fontSize: '14px', fontStyle: 'italic', fontFamily: 'Georgia, serif', margin: '0 0 6px 0', lineHeight: 1.5 }}>
+                            <p className="kozmo-serif" style={{ color: '#f2efe9', fontSize: '16px', fontStyle: 'italic', margin: '0 0 6px 0', lineHeight: 1.5 }}>
                               &ldquo;{q.quote}&rdquo;
                             </p>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
@@ -1477,7 +1476,7 @@ export default function Home() {
                   <span style={{ fontSize: '11px', color: '#d4af37', letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600 }}>
                     ✦ İÇSEL LABORATUVAR
                   </span>
-                  <h4 style={{ margin: '4px 0 0 0', color: '#f8fafc', fontSize: '15px', fontFamily: 'Georgia, serif', fontWeight: 400 }}>
+                  <h4 className="kozmo-serif" style={{ margin: '4px 0 0 0', color: '#f2efe9', fontSize: '17px', fontWeight: 500 }}>
                     Derin Felsefi Analizler ve Özel Araçlar
                   </h4>
                 </div>
@@ -1865,20 +1864,18 @@ export default function Home() {
 
         {/* TEST SEÇİM EKRANI */}
         {!testType && !result ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', marginTop: '6px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', marginTop: '6px' }}>
             <div className="kozmo-test-grid">
               {/* Hızlı Keşif (Birincil Odak) */}
               <button
-                className="kozmo-test-card"
+                className="kozmo-test-card kozmo-test-card-featured"
                 onClick={() => handleTestSelection('short')}
                 style={{
                   width: '100%',
-                  padding: '14px 16px',
-                  backgroundColor: 'rgba(214, 180, 108, 0.06)',
-                  border: '1px solid rgba(214, 180, 108, 0.45)',
+                  padding: '15px 16px',
+                  backgroundColor: 'transparent',
                   color: '#ead29c',
                   cursor: 'pointer',
-                  borderRadius: '10px',
                   textAlign: 'left',
                   position: 'relative',
                   display: 'flex',
@@ -1888,10 +1885,10 @@ export default function Home() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
-                  <span className="kozmo-serif" style={{ fontSize: 'clamp(16px, 3.8vw, 18px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
+                  <span className="kozmo-serif" style={{ fontSize: 'clamp(17px, 3.8vw, 19px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
                     Hızlı Keşif · 2 Dakika
                   </span>
-                  <span style={{ fontSize: '10.5px', backgroundColor: 'rgba(214, 180, 108, 0.14)', border: '1px solid rgba(214, 180, 108, 0.38)', color: '#ead29c', padding: '2px 8px', borderRadius: '6px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <span style={{ fontSize: '10px', backgroundColor: 'rgba(214, 180, 108, 0.14)', border: '1px solid rgba(214, 180, 108, 0.38)', color: '#ead29c', padding: '2px 7px', borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
                     Önerilen
                   </span>
                 </div>
@@ -1906,12 +1903,10 @@ export default function Home() {
                 onClick={() => handleTestSelection('medium')}
                 style={{
                   width: '100%',
-                  padding: '14px 16px',
-                  backgroundColor: '#12101a',
-                  border: '1px solid rgba(242, 239, 233, 0.10)',
+                  padding: '15px 16px',
+                  backgroundColor: 'transparent',
                   color: '#f2efe9',
                   cursor: 'pointer',
-                  borderRadius: '10px',
                   textAlign: 'left',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1920,10 +1915,10 @@ export default function Home() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
-                  <span className="kozmo-serif" style={{ fontSize: 'clamp(16px, 3.8vw, 18px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
+                  <span className="kozmo-serif" style={{ fontSize: 'clamp(17px, 3.8vw, 19px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
                     Derinleşme · 24 Soru
                   </span>
-                  <span style={{ fontSize: '10.5px', backgroundColor: 'rgba(242, 239, 233, 0.04)', border: '1px solid rgba(242, 239, 233, 0.12)', color: '#9e99a8', padding: '2px 8px', borderRadius: '6px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <span style={{ fontSize: '10px', color: '#9e99a8', padding: '2px 0', whiteSpace: 'nowrap', flexShrink: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
                     Dengeli
                   </span>
                 </div>
@@ -1938,12 +1933,10 @@ export default function Home() {
                 onClick={() => handleTestSelection('long')}
                 style={{
                   width: '100%',
-                  padding: '14px 16px',
-                  backgroundColor: '#12101a',
-                  border: '1px solid rgba(242, 239, 233, 0.10)',
+                  padding: '15px 16px',
+                  backgroundColor: 'transparent',
                   color: '#f2efe9',
                   cursor: 'pointer',
-                  borderRadius: '10px',
                   textAlign: 'left',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1952,10 +1945,10 @@ export default function Home() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
-                  <span className="kozmo-serif" style={{ fontSize: 'clamp(16px, 3.8vw, 18px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
+                  <span className="kozmo-serif" style={{ fontSize: 'clamp(17px, 3.8vw, 19px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
                     Kapsamlı Analiz · 36 Soru
                   </span>
-                  <span style={{ fontSize: '10.5px', backgroundColor: 'rgba(242, 239, 233, 0.04)', border: '1px solid rgba(242, 239, 233, 0.12)', color: '#9e99a8', padding: '2px 8px', borderRadius: '6px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <span style={{ fontSize: '10px', color: '#9e99a8', padding: '2px 0', whiteSpace: 'nowrap', flexShrink: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
                     Tam Profil
                   </span>
                 </div>
@@ -1965,51 +1958,33 @@ export default function Home() {
               </button>
             </div>
 
-            {/* Test Öncesi Keşif Kartları: Rüya Analizi & Felsefi Burç Okuması */}
-            <div style={{ width: '100%', marginTop: '4px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '12px' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowDreamArchive(true)}
-                  style={{
-                    padding: '11px 16px',
-                    backgroundColor: '#12101a',
-                    border: '1px solid rgba(214, 180, 108, 0.25)',
-                    borderRadius: '10px',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    color: '#f2efe9'
-                  }}
-                >
-                  <div style={{ color: '#ead29c', fontSize: '13px', fontWeight: 600, marginBottom: '3px' }}>
-                    Rüya Analizi
-                  </div>
-                  <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
-                    Gördüğün rüyayı yaz, felsefi ve sembolik anlamını hemen öğren.
-                  </div>
-                </button>
+            {/* Test Öncesi Keşif Şeridi: Rüya Analizi & Felsefi Burç Okuması */}
+            <div className="kozmo-pretest-strip">
+              <button
+                type="button"
+                className="kozmo-pretest-item"
+                onClick={() => setShowDreamArchive(true)}
+              >
+                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
+                  Rüya Analizi
+                </div>
+                <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
+                  Gördüğün rüyayı yaz, felsefi ve sembolik anlamını hemen öğren.
+                </div>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => setShowZodiacModal(true)}
-                  style={{
-                    padding: '11px 16px',
-                    backgroundColor: '#12101a',
-                    border: '1px solid rgba(214, 180, 108, 0.25)',
-                    borderRadius: '10px',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    color: '#f2efe9'
-                  }}
-                >
-                  <div style={{ color: '#ead29c', fontSize: '13px', fontWeight: 600, marginBottom: '3px' }}>
-                    Felsefi Burç Okuması
-                  </div>
-                  <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
-                    Burcunun klasik fal dışı kadim mizacını ve filozof eşleşmesini gör.
-                  </div>
-                </button>
-              </div>
+              <button
+                type="button"
+                className="kozmo-pretest-item"
+                onClick={() => setShowZodiacModal(true)}
+              >
+                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
+                  Felsefi Burç Okuması
+                </div>
+                <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
+                  Burcunun klasik fal dışı kadim mizacını ve filozof eşleşmesini gör.
+                </div>
+              </button>
             </div>
           </div>
         ) : null}
@@ -2142,15 +2117,15 @@ export default function Home() {
                     disabled={currentStep === 0}
                     style={{
                       padding: '12px 20px',
-                      backgroundColor: currentStep === 0 ? '#110f1c' : '#1a162b',
-                      border: '1px solid #3d3558',
-                      color: currentStep === 0 ? '#4b5563' : '#e2e8f0',
-                      borderRadius: '6px',
+                      backgroundColor: currentStep === 0 ? '#12101a' : '#181523',
+                      border: '1px solid rgba(242, 239, 233, 0.12)',
+                      color: currentStep === 0 ? '#6e6a78' : '#f2efe9',
+                      borderRadius: '8px',
                       cursor: currentStep === 0 ? 'not-allowed' : 'pointer',
                       fontSize: '13px'
                     }}
                   >
-                    ← Önceki Soru
+                    Önceki Soru
                   </button>
 
                   {currentStep < totalQuestions - 1 ? (
@@ -2161,34 +2136,32 @@ export default function Home() {
                       }}
                       style={{
                         padding: '12px 26px',
-                        background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                        backgroundColor: '#d6b46c',
                         border: 'none',
-                        color: '#07060c',
-                        borderRadius: '6px',
+                        color: '#09080d',
+                        borderRadius: '8px',
                         cursor: 'pointer',
-                        fontWeight: 'bold',
+                        fontWeight: 700,
                         fontSize: '13px',
-                        boxShadow: '0 0 15px rgba(212, 175, 55, 0.3)'
                       }}
                     >
-                      Sonraki Soru →
+                      Sonraki Soru
                     </button>
                   ) : (
                     <button
                       onClick={calculateMatch}
                       style={{
                         padding: '12px 30px',
-                        background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)',
+                        backgroundColor: '#d6b46c',
                         border: 'none',
-                        color: '#07060c',
-                        borderRadius: '6px',
+                        color: '#09080d',
+                        borderRadius: '8px',
                         cursor: 'pointer',
-                        fontWeight: 'bold',
+                        fontWeight: 700,
                         fontSize: '14px',
-                        boxShadow: '0 0 25px rgba(212, 175, 55, 0.4)'
                       }}
                     >
-                      ✦ Analizimi Başlat ✦
+                      Analizimi Başlat
                     </button>
                   )}
                 </div>
@@ -2234,7 +2207,7 @@ export default function Home() {
                   </div>
                 ))}
 
-                <button onClick={calculateMatch} style={{ width: '100%', padding: '18px', background: 'linear-gradient(135deg, #FFE699 0%, #D4AF37 100%)', color: '#07060c', border: 'none', borderRadius: '6px', fontSize: '17px', cursor: 'pointer', fontWeight: 'bold' }}>
+                <button onClick={calculateMatch} style={{ width: '100%', padding: '16px', backgroundColor: '#d6b46c', color: '#09080d', border: 'none', borderRadius: '8px', fontSize: '16px', cursor: 'pointer', fontWeight: 700 }}>
                   RUHSAL UYUMUMU HESAPLA
                 </button>
               </div>
@@ -2311,7 +2284,7 @@ export default function Home() {
               <span style={{ fontSize: '11px', color: '#d4af37', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 600 }}>
                 ✦ KOZMİK KEŞİF
               </span>
-              <h3 style={{ color: '#f8fafc', fontSize: '20px', margin: '4px 0 0 0', fontFamily: 'Georgia, serif', fontWeight: 400 }}>
+              <h3 className="kozmo-serif" style={{ color: '#f2efe9', fontSize: '22px', margin: '4px 0 0 0', fontWeight: 500 }}>
                 Felsefi Keşif Odaları
               </h3>
             </div>
