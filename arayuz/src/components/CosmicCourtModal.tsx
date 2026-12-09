@@ -26,10 +26,10 @@ interface CourtSession {
   philosophicalDepth?: number;
 }
 
-const GOLD = '#D4AF37';
-const GOLD_LIGHT = '#FFE699';
-const RED = '#f43f5e';
-const BLUE = '#3b82f6';
+const GOLD = '#d6b46c';
+const GOLD_LIGHT = '#ead29c';
+const RED = '#c97a63';
+const BLUE = '#6fa894';
 
 const DEBATE_TOPICS = [
   { topic: 'Tanrı var mı?', category: 'Teoloji' },
@@ -149,8 +149,8 @@ export const CosmicCourtModal: React.FC<CosmicCourtModalProps> = ({
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.90)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-      <div style={{ background: 'linear-gradient(170deg, #0a0712 0%, #0f0a1a 100%)', border: `1.5px solid ${GOLD}`, borderRadius: '14px', maxWidth: '660px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: `0 0 80px rgba(212,175,55,0.2)` }}>
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5,4,8,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+      <div style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '660px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}>
 
         <button onClick={onClose} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#6b7280', fontSize: '20px', cursor: 'pointer' }}>×</button>
 
@@ -199,15 +199,15 @@ export const CosmicCourtModal: React.FC<CosmicCourtModalProps> = ({
             </div>
 
             {/* Karşı taraf */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', backgroundColor: '#1a1030', borderRadius: '8px', padding: '10px 14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', backgroundColor: '#181523', borderRadius: '8px', padding: '10px 14px', border: '1px solid rgba(242, 239, 233, 0.08)' }}>
               <div>
-                <div style={{ fontSize: '10px', color: '#6b7280', marginBottom: '2px' }}>Senin Arketipin</div>
+                <div style={{ fontSize: '10px', color: '#9e99a8', marginBottom: '2px' }}>Senin Arketipin</div>
                 <div style={{ fontSize: '13px', color: GOLD_LIGHT, fontWeight: 'bold' }}>{archetype}</div>
               </div>
-              <div style={{ fontSize: '20px', color: '#4a3e68' }}>⚡</div>
+              <div style={{ fontSize: '14px', color: '#9e99a8' }}>vs</div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '10px', color: '#6b7280', marginBottom: '2px' }}>Karşı Arketip</div>
-                <div style={{ fontSize: '13px', color: '#c084fc', fontWeight: 'bold' }}>{session.partnerArchetype}</div>
+                <div style={{ fontSize: '10px', color: '#9e99a8', marginBottom: '2px' }}>Karşı Arketip</div>
+                <div style={{ fontSize: '13px', color: RED, fontWeight: 'bold' }}>{session.partnerArchetype}</div>
               </div>
             </div>
 
@@ -294,9 +294,9 @@ export const CosmicCourtModal: React.FC<CosmicCourtModalProps> = ({
                 ))}
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: '#c084fc', letterSpacing: '1px', marginBottom: '8px' }}>{session.partnerArchetype}</div>
+                <div style={{ fontSize: '11px', color: RED, letterSpacing: '1px', marginBottom: '8px' }}>{session.partnerArchetype}</div>
                 {session.partnerArguments.map((a, i) => (
-                  <div key={i} style={{ backgroundColor: '#1a1030', border: '1px solid #3d2d6a', borderRadius: '6px', padding: '8px', marginBottom: '6px', fontSize: '11px', color: '#d1d5db', lineHeight: '1.4' }}>
+                  <div key={i} style={{ backgroundColor: '#181523', border: '1px solid rgba(201, 122, 99, 0.25)', borderRadius: '6px', padding: '8px', marginBottom: '6px', fontSize: '11px', color: '#f2efe9', lineHeight: '1.4' }}>
                     {a.text.slice(0, 100)}{a.text.length > 100 ? '...' : ''}
                   </div>
                 ))}

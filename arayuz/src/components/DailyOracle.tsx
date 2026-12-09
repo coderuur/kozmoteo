@@ -102,11 +102,11 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
       <div style={{
         width: '100%',
         maxWidth: '520px',
-        backgroundColor: '#110f1c',
-        border: '1.5px solid #D4AF37',
+        backgroundColor: '#12101a',
+        border: '1px solid rgba(214, 180, 108, 0.34)',
         borderRadius: '16px',
-        padding: '35px 25px',
-        boxShadow: '0 0 60px rgba(212, 175, 55, 0.25)',
+        padding: '32px 24px',
+        boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)',
         position: 'relative'
       }}>
         <button
@@ -210,11 +210,11 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
             {/* İkili Dağılım Çubuğu */}
             <div style={{ margin: '14px 0 8px 0' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' }}>
-                <span style={{ color: '#FFE699' }}>%{stats.left} {oracle.leftConcept}</span>
-                <span style={{ color: '#9d72ff' }}>%{stats.right} {oracle.rightConcept}</span>
+                <span style={{ color: '#ead29c' }}>%{stats.left} {oracle.leftConcept}</span>
+                <span style={{ color: '#c97a63' }}>%{stats.right} {oracle.rightConcept}</span>
               </div>
-              <div style={{ width: '100%', height: '10px', backgroundColor: '#9d72ff', borderRadius: '5px', overflow: 'hidden', display: 'flex' }}>
-                <div style={{ width: `${stats.left}%`, height: '100%', backgroundColor: '#D4AF37', transition: 'width 0.6s' }}></div>
+              <div style={{ width: '100%', height: '10px', backgroundColor: '#c97a63', borderRadius: '5px', overflow: 'hidden', display: 'flex' }}>
+                <div style={{ width: `${stats.left}%`, height: '100%', backgroundColor: '#d6b46c', transition: 'width 0.6s' }}></div>
               </div>
             </div>
           </div>

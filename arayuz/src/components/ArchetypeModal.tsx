@@ -93,9 +93,9 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
           style={{
             padding: '6px 14px',
             borderRadius: '20px',
-            border: activeSlide === 1 ? '1px solid #c084fc' : '1px solid #2d2645',
-            backgroundColor: activeSlide === 1 ? 'rgba(192, 132, 252, 0.2)' : '#110f1c',
-            color: activeSlide === 1 ? '#e9d5ff' : '#9ca3af',
+            border: activeSlide === 1 ? '1px solid #c97a63' : '1px solid rgba(242, 239, 233, 0.12)',
+            backgroundColor: activeSlide === 1 ? 'rgba(201, 122, 99, 0.16)' : '#12101a',
+            color: activeSlide === 1 ? '#f2efe9' : '#9e99a8',
             fontSize: '11px',
             fontWeight: 'bold',
             cursor: 'pointer'
@@ -141,15 +141,11 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
       <div style={{
         width: '340px',
         height: '604px',
-        background: activeSlide === 2
-          ? 'linear-gradient(180deg, #09050b 0%, #1a0814 40%, #12050f 80%, #060205 100%)'
-          : activeSlide === 1
-          ? 'linear-gradient(180deg, #080512 0%, #180d28 40%, #10081c 80%, #06030c 100%)'
-          : 'linear-gradient(180deg, #07060c 0%, #130f26 40%, #0e0a1c 80%, #06050a 100%)',
-        border: activeSlide === 2 ? '2px solid #f43f5e' : activeSlide === 1 ? '2px solid #c084fc' : '2px solid #D4AF37',
+        backgroundColor: '#12101a',
+        border: activeSlide === 2 ? '1.5px solid #c97a63' : activeSlide === 1 ? '1.5px solid #ead29c' : '1.5px solid #d6b46c',
         borderRadius: '20px',
         position: 'relative',
-        boxShadow: activeSlide === 2 ? '0 0 60px rgba(244, 63, 94, 0.28)' : activeSlide === 1 ? '0 0 60px rgba(192, 132, 252, 0.28)' : '0 0 60px rgba(212, 175, 55, 0.28)',
+        boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)',
         marginBottom: '16px',
         display: 'flex',
         flexDirection: 'column',
@@ -225,11 +221,11 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
         {activeSlide === 1 && (
           <>
             <div>
-              <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontFamily: 'Georgia, serif', fontWeight: 'bold' }}>
-                ✦ KOZMO-TEO ✦
+              <h4 style={{ color: '#ead29c', letterSpacing: '3px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
+                KOZMO-TEO
               </h4>
-              <p style={{ color: '#c084fc', letterSpacing: '2px', fontSize: '8px', margin: 0, textTransform: 'uppercase', fontWeight: 'bold' }}>
-                Halk Diliyle Sen • Kimlik Kartı
+              <p style={{ color: '#c97a63', letterSpacing: '1.5px', fontSize: '8px', margin: 0, textTransform: 'uppercase', fontWeight: 'bold' }}>
+                Halk Diliyle Sen · Kimlik Kartı
               </p>
             </div>
 
@@ -302,11 +298,11 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
               </div>
             </div>
 
-            <div style={{ backgroundColor: 'rgba(138, 43, 226, 0.1)', border: '1px solid rgba(138, 43, 226, 0.3)', borderRadius: '8px', padding: '8px 10px' }}>
-              <span style={{ color: '#c084fc', fontSize: '9px', fontWeight: 'bold', display: 'block' }}>
-                🌌 Tarihteki Ruh İkizin:
+            <div style={{ backgroundColor: 'rgba(201, 122, 99, 0.08)', border: '1px solid rgba(201, 122, 99, 0.3)', borderRadius: '8px', padding: '8px 10px' }}>
+              <span style={{ color: '#c97a63', fontSize: '9px', fontWeight: 'bold', display: 'block' }}>
+                Tarihteki Ruh İkizin:
               </span>
-              <span style={{ color: '#FFE699', fontSize: '11px', fontFamily: 'Georgia, serif', fontWeight: 'bold' }}>
+              <span style={{ color: '#ead29c', fontSize: '11px', fontWeight: 'bold' }}>
                 {brutal.historicalMirror}
               </span>
             </div>
@@ -319,10 +315,10 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
         {activeSlide === 3 && (
           <>
             <div>
-              <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontFamily: 'Georgia, serif', fontWeight: 'bold' }}>
-                ✦ KOZMO-TEO ✦
+              <h4 style={{ color: '#ead29c', letterSpacing: '3px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
+                KOZMO-TEO
               </h4>
-              <p style={{ color: '#c084fc', letterSpacing: '2px', fontSize: '8px', margin: 0, textTransform: 'uppercase' }}>
+              <p style={{ color: '#d6b46c', letterSpacing: '1.5px', fontSize: '8px', margin: 0, textTransform: 'uppercase' }}>
                 Tarihsel Rezonans
               </p>
             </div>

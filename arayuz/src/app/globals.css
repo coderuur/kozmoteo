@@ -1,6 +1,18 @@
 :root {
   --font-editorial: 'Cormorant Garamond', Georgia, serif;
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-canvas: #09080d;
+  --bg-surface: #12101a;
+  --bg-subtle: #181523;
+  --border-hairline: rgba(242, 239, 233, 0.10);
+  --border-brass: rgba(214, 180, 108, 0.34);
+  --ink-primary: #f2efe9;
+  --ink-secondary: #9e99a8;
+  --accent-brass: #d6b46c;
+  --accent-brass-bright: #ead29c;
+  --accent-ochre: #c97a63;
+  --accent-sage: #6fa894;
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.62);
 }
 
 * {
@@ -13,8 +25,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #07060b;
-  color: #e5e7eb;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-ui), -apple-system, BlinkMacSystemFont, sans-serif;
   font-variant-numeric: lining-nums;
   overflow-x: hidden;
@@ -52,33 +64,18 @@ h3,
 .kozmo-test-card {
   position: relative;
   overflow: hidden;
-}
-
-.kozmo-test-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14%;
-  bottom: 14%;
-  width: 2px;
-  background: linear-gradient(180deg, transparent, #d4af37, transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .kozmo-test-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 230, 153, 0.55) !important;
-}
-
-.kozmo-test-card:hover::before {
-  opacity: 1;
+  border-color: var(--border-brass) !important;
+  background-color: var(--bg-subtle) !important;
 }
 
 .kozmo-fragment-card {
-  border-top: 1px solid rgba(212, 175, 55, 0.22);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
-  background: linear-gradient(90deg, rgba(212, 175, 55, 0.03) 0%, rgba(212, 175, 55, 0.07) 50%, rgba(212, 175, 55, 0.03) 100%);
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: rgba(18, 16, 26, 0.55);
 }
 
 /* Mobil duyarlı (Responsive) kurallar */
@@ -95,7 +92,10 @@ h3,
   align-items: center;
   gap: 10px;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 12px;
+  background-color: rgba(18, 16, 26, 0.92);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .kozmo-header-actions {

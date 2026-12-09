@@ -6,9 +6,9 @@ interface EvolutionModalProps {
   onClose: () => void;
 }
 
-const GOLD = '#D4AF37';
-const GOLD_LIGHT = '#FFE699';
-const PURPLE = '#c08457';
+const GOLD = '#d6b46c';
+const GOLD_LIGHT = '#ead29c';
+const ACCENT_OCHRE = '#c97a63';
 
 export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
   const [log, setLog] = useState<EvolutionEntry[]>([]);
@@ -124,8 +124,8 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
   const firstVec = log.length > 0 ? log[0].vector_5d : null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-      <div style={{ backgroundColor: '#0d0a17', border: `1.5px solid ${GOLD}`, borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: `0 0 60px rgba(212,175,55,0.2)` }}>
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5,4,8,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+      <div style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}>
         
         {/* Kapat */}
         <button onClick={onClose} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#6b7280', fontSize: '20px', cursor: 'pointer' }}>×</button>
@@ -149,28 +149,28 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
             {/* Evre badge */}
             {analysis && (
               <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-                <span style={{ backgroundColor: 'rgba(139,92,246,0.2)', border: `1px solid ${PURPLE}`, color: '#c084fc', padding: '6px 18px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
-                  🌀 Evrim Evresi: {analysis.stageName}
+                <span style={{ backgroundColor: 'rgba(201, 122, 99, 0.14)', border: `1px solid ${ACCENT_OCHRE}`, color: GOLD_LIGHT, padding: '6px 18px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
+                  Evrim Evresi: {analysis.stageName}
                 </span>
               </div>
             )}
 
             {/* Timeline Canvas */}
-            <div style={{ backgroundColor: '#0d0a17', borderRadius: '8px', border: '1px solid #2d2645', marginBottom: '20px', overflow: 'hidden' }}>
+            <div style={{ backgroundColor: '#09080d', borderRadius: '8px', border: '1px solid rgba(242, 239, 233, 0.10)', marginBottom: '20px', overflow: 'hidden' }}>
               <canvas ref={canvasRef} width={580} height={180} style={{ width: '100%', height: 'auto', display: 'block' }} />
             </div>
 
             {/* Arketip Yolculuğu */}
             {analysis && analysis.archetypeJourney.length > 1 && (
-              <div style={{ backgroundColor: '#13111f', borderRadius: '10px', border: '1px solid #2d2645', padding: '16px', marginBottom: '16px' }}>
-                <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '10px' }}>Arketip Yolculuğun</div>
+              <div style={{ backgroundColor: '#181523', borderRadius: '10px', border: '1px solid rgba(242, 239, 233, 0.10)', padding: '16px', marginBottom: '16px' }}>
+                <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '10px' }}>Arketip Yolculuğun</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                   {analysis.archetypeJourney.map((arch, i) => (
                     <React.Fragment key={i}>
-                      <span style={{ backgroundColor: i === 0 ? 'rgba(107,114,128,0.2)' : i === analysis.archetypeJourney.length - 1 ? 'rgba(212,175,55,0.2)' : 'rgba(139,92,246,0.15)', border: `1px solid ${i === analysis.archetypeJourney.length - 1 ? GOLD : '#4a3e68'}`, color: i === analysis.archetypeJourney.length - 1 ? GOLD_LIGHT : '#d1d5db', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
+                      <span style={{ backgroundColor: i === 0 ? 'rgba(158, 153, 168, 0.12)' : i === analysis.archetypeJourney.length - 1 ? 'rgba(214, 180, 108, 0.16)' : 'rgba(201, 122, 99, 0.14)', border: `1px solid ${i === analysis.archetypeJourney.length - 1 ? GOLD : 'rgba(242, 239, 233, 0.14)'}`, color: i === analysis.archetypeJourney.length - 1 ? GOLD_LIGHT : '#d1d5db', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
                         {arch}
                       </span>
-                      {i < analysis.archetypeJourney.length - 1 && <span style={{ color: '#4a3e68', fontSize: '14px' }}>→</span>}
+                      {i < analysis.archetypeJourney.length - 1 && <span style={{ color: '#6b7280', fontSize: '14px' }}>·</span>}
                     </React.Fragment>
                   ))}
                 </div>
@@ -202,11 +202,17 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({ onClose }) => {
 
             {/* Evrim hikayesi */}
             {analysis && (
-              <div style={{ backgroundColor: 'rgba(212,175,55,0.07)', border: `1px solid rgba(212,175,55,0.3)`, borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-                <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '8px' }}>Kozmik Hikaye</div>
-                <p style={{ color: '#e2e8f0', fontSize: '14px', lineHeight: '1.7', margin: 0 }}
-                  dangerouslySetInnerHTML={{ __html: analysis.evolutionStory.replace(/\*\*(.+?)\*\*/g, `<strong style="color:${GOLD_LIGHT}">$1</strong>`) }}
-                />
+              <div style={{ backgroundColor: 'rgba(214, 180, 108, 0.06)', border: '1px solid rgba(214, 180, 108, 0.28)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+                <div style={{ fontSize: '11px', color: GOLD, letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '8px' }}>Kozmik Hikaye</div>
+                <p style={{ color: '#e2e8f0', fontSize: '14px', lineHeight: '1.7', margin: 0 }}>
+                  {analysis.evolutionStory.split(/\*\*(.+?)\*\*/g).map((part, idx) =>
+                    idx % 2 === 1 ? (
+                      <strong key={idx} style={{ color: GOLD_LIGHT }}>{part}</strong>
+                    ) : (
+                      <React.Fragment key={idx}>{part}</React.Fragment>
+                    )
+                  )}
+                </p>
               </div>
             )}
 

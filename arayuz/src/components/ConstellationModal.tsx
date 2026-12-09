@@ -27,7 +27,7 @@ const DEFAULT_WHISPERS = [
   { archetype: "Akışın Ustası", color: "#67e8f9", whisper: "Su gibi ol; engelle savaşma, etrafından akıp yolunu bul.", score: 92 },
   { archetype: "Kozmik Mimar", color: "#fbbf24", whisper: "Yıldızların dizilişinde tesadüf olamayacak kadar kusursuz bir matematik var.", score: 88 },
   { archetype: "Panteist Aşık", color: "#34d399", whisper: "Ağacın kökünde ve göğün mavisinde kendi kalbimin atışını duyuyorum.", score: 95 },
-  { archetype: "Stoacı Bilge", color: "#c084fc", whisper: "Dış dünyayı yönetemezsin; fakat zihninin kalesini fethedebilirsin.", score: 91 },
+  { archetype: "Stoacı Bilge", color: "#c97a63", whisper: "Dış dünyayı yönetemezsin; fakat zihninin kalesini fethedebilirsin.", score: 91 },
   { archetype: "Sufi Gezgin", color: "#f472b6", whisper: "Arayan ve aranan aslında tek bir ışığın farklı aynalardaki yansımasıdır.", score: 94 },
   { archetype: "Gnostik Arayıcı", color: "#a78bfa", whisper: "Hakikat dışarıdaki kitaplarda değil, uyanmayı bekleyen içsel kıvılcımdadır.", score: 89 },
 ];
@@ -176,11 +176,11 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({ onClose,
       <div style={{
         width: '100%',
         maxWidth: '560px',
-        backgroundColor: '#110f1c',
-        border: '1.5px solid #D4AF37',
+        backgroundColor: '#12101a',
+        border: '1px solid rgba(214, 180, 108, 0.34)',
         borderRadius: '16px',
         padding: '30px 22px',
-        boxShadow: '0 0 60px rgba(212, 175, 55, 0.25)',
+        boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)',
         position: 'relative'
       }}>
         <button

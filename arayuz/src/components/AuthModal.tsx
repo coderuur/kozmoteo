@@ -75,11 +75,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
       <div style={{
         width: '100%',
         maxWidth: '420px',
-        backgroundColor: '#110f1c',
-        border: '1px solid #D4AF37',
+        backgroundColor: '#12101a',
+        border: '1px solid rgba(214, 180, 108, 0.34)',
         borderRadius: '16px',
         padding: '35px 25px',
-        boxShadow: '0 0 50px rgba(212, 175, 55, 0.25)',
+        boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)',
         position: 'relative'
       }}>
         {/* Kapat Butonu */}

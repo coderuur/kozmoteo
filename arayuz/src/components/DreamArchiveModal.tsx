@@ -134,30 +134,30 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,5,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-      <div style={{ background: 'linear-gradient(170deg, #07060f 0%, #0d0a1a 100%)', border: `1.5px solid #4c1d95`, borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 0 80px rgba(76,29,149,0.3)' }}>
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5,4,8,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+      <div style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}>
 
-        <button onClick={onClose} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#6b7280', fontSize: '20px', cursor: 'pointer' }}>×</button>
+        <button onClick={onClose} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#9e99a8', fontSize: '20px', cursor: 'pointer' }}>×</button>
 
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <div style={{ fontSize: '11px', color: '#a78bfa', letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '6px' }}>🌙 RÜYA ARŞİVİ</div>
-          <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', fontFamily: 'Georgia, serif', margin: '0 0 8px 0' }}>Gece Felsefesi</h2>
-          <p style={{ color: '#94a3b8', fontSize: '13px', margin: 0 }}>Rüyalarınız bilinçaltının felsefi haritasıdır.</p>
+          <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 600 }}>Rüya Arşivi</div>
+          <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', margin: '0 0 8px 0' }}>Gece Felsefesi</h2>
+          <p style={{ color: '#9e99a8', fontSize: '13px', margin: 0 }}>Rüyalarınız bilinçaltının felsefi haritasıdır.</p>
         </div>
 
         {/* Sekmeler */}
-        <div style={{ display: 'flex', gap: '1px', backgroundColor: '#2d2645', borderRadius: '8px', overflow: 'hidden', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', gap: '1px', backgroundColor: 'rgba(242, 239, 233, 0.08)', borderRadius: '8px', overflow: 'hidden', marginBottom: '20px' }}>
           {(['write', 'archive'] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)} style={{ flex: 1, padding: '10px', background: activeTab === tab ? '#1a1030' : 'transparent', border: 'none', color: activeTab === tab ? GOLD_LIGHT : '#6b7280', fontSize: '13px', cursor: 'pointer', fontWeight: activeTab === tab ? 'bold' : 'normal', transition: 'all 0.2s' }}>
-              {tab === 'write' ? '✍️ Rüya Yaz' : `📚 Arşiv (${dreams.length})`}
+            <button key={tab} onClick={() => setActiveTab(tab)} style={{ flex: 1, padding: '10px', background: activeTab === tab ? '#181523' : '#12101a', border: 'none', color: activeTab === tab ? GOLD_LIGHT : '#9e99a8', fontSize: '13px', cursor: 'pointer', fontWeight: activeTab === tab ? 600 : 400, transition: 'all 0.2s' }}>
+              {tab === 'write' ? 'Rüya Yaz' : `Arşiv (${dreams.length})`}
             </button>
           ))}
         </div>
 
         {activeTab === 'write' && (
           <>
-            <div style={{ backgroundColor: '#0f0d1e', border: '1px solid #2d2645', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-              <div style={{ fontSize: '11px', color: '#a78bfa', letterSpacing: '2px', marginBottom: '10px' }}>Şu anki arketip frekansın</div>
+            <div style={{ backgroundColor: '#181523', border: '1px solid rgba(242, 239, 233, 0.10)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+              <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1.5px', marginBottom: '8px' }}>Şu anki arketip frekansın</div>
               <div style={{ fontSize: '16px', color: GOLD_LIGHT, fontWeight: 'bold' }}>{archetype}</div>
             </div>
 

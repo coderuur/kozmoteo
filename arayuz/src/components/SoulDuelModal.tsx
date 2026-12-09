@@ -110,11 +110,11 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
         width: '100%',
         maxWidth: '540px',
         maxHeight: '90vh',
-        backgroundColor: '#110f1c',
-        border: '1.5px solid #D4AF37',
+        backgroundColor: '#12101a',
+        border: '1px solid rgba(214, 180, 108, 0.34)',
         borderRadius: '18px',
         padding: '30px 24px',
-        boxShadow: '0 0 60px rgba(212, 175, 55, 0.28)',
+        boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)',
         position: 'relative',
         overflowY: 'auto'
       }}>
