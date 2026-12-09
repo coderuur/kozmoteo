@@ -1,6 +1,6 @@
 :root {
-  --font-editorial: 'Cormorant Garamond', Georgia, serif;
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-editorial: Georgia, serif;
+  --font-ui: Georgia, serif;
   --bg-canvas: #09080d;
   --bg-surface: #12101a;
   --bg-subtle: #181523;
@@ -27,17 +27,24 @@ body {
   padding: 0;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-ui), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: Georgia, serif;
   font-variant-numeric: lining-nums;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
 }
 
 h1,
 h2,
 h3,
 .kozmo-serif {
-  font-family: var(--font-editorial), Georgia, serif !important;
+  font-family: Georgia, serif !important;
   font-variant-numeric: lining-nums;
 }
 

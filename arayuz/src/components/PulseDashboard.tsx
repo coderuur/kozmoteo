@@ -126,7 +126,7 @@ export const PulseDashboard: React.FC<PulseDashboardProps> = ({ userArchetype, u
       const y = 20 + i * 26;
       ctx.fillStyle = d.color;
       ctx.fillRect(legendX, y - 5, 10, 10);
-      ctx.font = `${userArchetype === d.archetype ? '600 ' : ''}11px "Plus Jakarta Sans", sans-serif`;
+      ctx.font = `${userArchetype === d.archetype ? '600 ' : ''}11px Georgia, serif`;
       ctx.fillStyle = userArchetype === d.archetype ? BRASS_BRIGHT : '#9e99a8';
       ctx.fillText(`${d.archetype} — %${d.percentage}`, legendX + 16, y + 4);
     });
