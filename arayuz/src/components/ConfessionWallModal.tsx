@@ -12,16 +12,6 @@ interface ConfessionWallModalProps {
   onClose: () => void;
 }
 
-const ARCHETYPES_LIST = [
-  'ALL',
-  'HİÇLİK YOLCUSU',
-  'GELENEK MUHAFIZI',
-  'AKIŞIN USTASI',
-  'KOZMİK RUH',
-  'SARSILMAZ İRADE',
-  'ABSÜRT İSYANKAR'
-];
-
 const ECHOED_IDS_KEY = 'kozmo_echoed_confessions';
 
 const readEchoedIds = (): Set<string> => {
@@ -50,9 +40,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
-  const [filter, setFilter] = useState<string>('ALL');
   const [newText, setNewText] = useState('');
-  const [selectedArch, setSelectedArch] = useState(userArchetype || 'HİÇLİK YOLCUSU');
   const [isExporting, setIsExporting] = useState<string | null>(null);
 
   const onCloseRef = useRef(onClose);
@@ -191,7 +179,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          archetype: selectedArch,
+          archetype: userArchetype || 'ANONİM',
           text: cleanText,
         }),
       });
@@ -231,10 +219,6 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
       setIsExporting(null);
     }
   };
-
-  const filteredConfessions = filter === 'ALL'
-    ? confessions
-    : confessions.filter((c) => c.archetype.toUpperCase().includes(filter.toUpperCase()));
 
   return (
     <div
@@ -321,59 +305,6 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
           </p>
         </div>
 
-        {/* Filtre Rozetleri - yatay kaydırılabilir tek satır */}
-        <div
-          className="hide-scroll"
-          style={{
-            display: 'flex',
-            flexWrap: 'nowrap',
-            gap: '8px',
-            marginBottom: '16px',
-            justifyContent: 'flex-start',
-            flexShrink: 0,
-            overflowX: 'auto',
-            paddingBottom: '4px',
-            overscrollBehaviorX: 'contain',
-            WebkitOverflowScrolling: 'touch'
-          }}
-        >
-          {ARCHETYPES_LIST.map((f) => {
-            const isSelected = filter === f;
-            const label = f === 'ALL' ? '✦ Tüm Zihinler' : f;
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => {
-                  setFilter(f);
-                  playTone(560, 'sine', 0.15, soundEnabled);
-                }}
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: '999px',
-                  border: isSelected
-                    ? '1px solid rgba(255, 230, 153, 0.7)'
-                    : '1px solid rgba(255, 255, 255, 0.08)',
-                  backgroundColor: isSelected
-                    ? 'rgba(255, 230, 153, 0.12)'
-                    : 'rgba(255, 255, 255, 0.03)',
-                  color: isSelected ? '#FFE699' : '#cbd5e1',
-                  fontSize: '11px',
-                  fontWeight: isSelected ? 600 : 400,
-                  letterSpacing: '0.4px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  lineHeight: '1.2'
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
         {/* İtiraflar Listesi - flex: 1 1 0%, minHeight: 0, bağımsız iç kaydırma */}
         <div
           data-lenis-prevent=""
@@ -416,7 +347,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
             }}>
               Gece fısıltıları yükleniyor...
             </div>
-          ) : filteredConfessions.length === 0 ? (
+          ) : confessions.length === 0 ? (
             <div style={{
               textAlign: 'center',
               color: '#94a3b8',
@@ -427,12 +358,10 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
               borderRadius: '12px',
               flexShrink: 0
             }}>
-              {filter === 'ALL'
-                ? 'Henüz gece fısıltısı bırakılmadı. İlk fısıltıyı sen bırakabilirsin.'
-                : 'Bu arketip için henüz gece fısıltısı yok. İlk fısıltıyı sen bırakabilirsin.'}
+              Henüz gece fısıltısı bırakılmadı. İlk fısıltıyı sen bırakabilirsin.
             </div>
           ) : (
-            filteredConfessions.map((conf) => (
+            confessions.map((conf) => (
               <div
                 key={conf.id}
                 style={{
@@ -527,29 +456,8 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
             flexShrink: 0
           }}
         >
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-            <select
-              value={selectedArch}
-              onChange={(e) => setSelectedArch(e.target.value)}
-              style={{
-                backgroundColor: '#14141c',
-                border: '1px solid rgba(255, 230, 153, 0.25)',
-                color: '#FFE699',
-                borderRadius: '8px',
-                padding: '6px 10px',
-                fontSize: '11px',
-                cursor: 'pointer',
-                outline: 'none'
-              }}
-            >
-              <option value="HİÇLİK YOLCUSU">Hiçlik Yolcusu</option>
-              <option value="GELENEK MUHAFIZI">Gelenek Muhafızı</option>
-              <option value="AKIŞIN USTASI">Akışın Ustası</option>
-              <option value="KOZMİK RUH">Kozmik Ruh</option>
-              <option value="SARSILMAZ İRADE">Sarsılmaz İrade</option>
-              <option value="ABSÜRT İSYANKAR">Absürt İsyankar</option>
-            </select>
-            <span style={{ fontSize: '11px', color: '#64748b', alignSelf: 'center', letterSpacing: '0.3px' }}>
+          <div style={{ marginBottom: '8px' }}>
+            <span style={{ fontSize: '11px', color: '#64748b', letterSpacing: '0.3px' }}>
               %100 Anonim · Herkese Açık Duvar
             </span>
           </div>
