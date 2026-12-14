@@ -111,7 +111,6 @@ export default function Home() {
   // Günün İkilemi & Canlı Zihinler Gökyüzü Modalları
   const [showOracle, setShowOracle] = useState(false);
   const [showConstellation, setShowConstellation] = useState(false);
-  const [showDiscoveryModal, setShowDiscoveryModal] = useState(false);
   const [showDeepLab, setShowDeepLab] = useState(false);
 
   // Viral & Organik Büyüme Modalları
@@ -326,7 +325,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
-      showDiscoveryModal || showOppositeDuel || showZodiacModal
+      showOppositeDuel || showZodiacModal
     );
     if (isAnyModalOpen) {
       document.body.style.overflow = 'hidden';
@@ -340,7 +339,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
-    showDiscoveryModal, showOppositeDuel, showZodiacModal
+    showOppositeDuel, showZodiacModal
   ]);
 
   // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
@@ -709,7 +708,7 @@ export default function Home() {
           </span>
         </div>
 
-        {/* Sağ: Fısıltılar + Günün İkilemi + Keşfet */}
+        {/* Sağ: Fısıltılar + Günün İkilemi */}
         <div className="kozmo-header-actions">
 
           <button
@@ -748,25 +747,6 @@ export default function Home() {
             }}
           >
             Günün İkilemi
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowDiscoveryModal(true)}
-            style={{
-              backgroundColor: 'rgba(242, 239, 233, 0.03)',
-              border: '1px solid rgba(242, 239, 233, 0.10)',
-              color: '#cbd5e1',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              fontSize: '11.5px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              letterSpacing: '0.2px',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            Keşfet
           </button>
         </div>
       </header>
@@ -2214,126 +2194,6 @@ export default function Home() {
           </button>
         </footer>
       </div>
-
-      {/* KEŞFET MENÜ MODALI */}
-      {showDiscoveryModal && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(5, 5, 8, 0.85)',
-          backdropFilter: 'blur(10px)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 99999,
-          padding: '16px'
-        }}>
-          <div style={{
-            width: '100%',
-            maxWidth: '560px',
-            backgroundColor: '#0d0d12',
-            border: '1px solid rgba(255, 230, 153, 0.2)',
-            borderRadius: '16px',
-            padding: '26px 24px',
-            boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
-            position: 'relative'
-          }}>
-            <button
-              type="button"
-              onClick={() => setShowDiscoveryModal(false)}
-              aria-label="Kapat"
-              style={{
-                position: 'absolute',
-                top: '16px',
-                right: '18px',
-                background: 'transparent',
-                border: 'none',
-                color: '#94a3b8',
-                fontSize: '20px',
-                cursor: 'pointer',
-                lineHeight: 1
-              }}
-            >
-              ✕
-            </button>
-            <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-              <span style={{ fontSize: '11px', color: '#d4af37', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 600 }}>
-                ✦ KOZMİK KEŞİF
-              </span>
-              <h3 className="kozmo-serif" style={{ color: '#f2efe9', fontSize: '22px', margin: '4px 0 0 0', fontWeight: 500 }}>
-                Felsefi Keşif Odaları
-              </h3>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={() => { setShowDiscoveryModal(false); setShowOracle(true); }}
-                style={{
-                  padding: '14px 16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '10px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  color: '#e2e8f0'
-                }}
-              >
-                <div style={{ color: '#FFE699', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>Günün İkilemi</div>
-                <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>Kadim ahlaki açmazlar ve toplumsal seçimler.</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowDiscoveryModal(false); setShowConstellation(true); }}
-                style={{
-                  padding: '14px 16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '10px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  color: '#e2e8f0'
-                }}
-              >
-                <div style={{ color: '#67e8f9', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>Canlı Zihinler Gökyüzü</div>
-                <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>Anlık evren haritasında diğer bilinçler.</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowDiscoveryModal(false); setShowConfessionWall(true); }}
-                style={{
-                  padding: '14px 16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '10px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  color: '#e2e8f0'
-                }}
-              >
-                <div style={{ color: '#c97a63', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>Gece Fısıltıları</div>
-                <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>Anonim itiraflar ve gece düşünceleri.</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowDiscoveryModal(false); setShowEvolution(true); }}
-                style={{
-                  padding: '14px 16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '10px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  color: '#e2e8f0',
-                  gridColumn: '1 / -1'
-                }}
-              >
-                <div style={{ color: '#FFE699', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>Felsefi Evrim Haritası</div>
-                <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>Zaman içindeki düşünsel dönüşümün ve test geçmişin.</div>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* EVRENSEL MODALLAR (Stacking context bağımsız - Z-Index 99999) */}
       {showArchetype && result && (
