@@ -248,13 +248,13 @@ export const downloadStoryCard = async (result: MatchResult): Promise<void> => {
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
+  ctx.fillText('kozmoss.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
     `Kozmos_${result.archetype.replace(/\s+/g, '_')}.png`,
     `Kozmos: ${result.archetype}`,
-    `Benim Kozmos inanç arketipim: ${result.archetype} • %${result.similarity_percentage}! kozmoteo.vercel.app`
+    `Benim Kozmos inanç arketipim: ${result.archetype} • %${result.similarity_percentage}! kozmoss.vercel.app`
   );
 };
 
@@ -351,13 +351,13 @@ export const downloadSocraticStoryCard = async (result: MatchResult, brutal: Bru
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
+  ctx.fillText('kozmoss.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
     `Kozmos_RuhTokadi_${result.archetype.replace(/\s+/g, '_')}.png`,
     `Kozmos: Sokrates'in Aynası`,
-    `Sokrates'in Aynası bana şunu dedi: "${brutal.quote}" - Kendi karanlığını çöz: kozmoteo.vercel.app`
+    `Sokrates'in Aynası bana şunu dedi: "${brutal.quote}" - Kendi karanlığını çöz: kozmoss.vercel.app`
   );
 };
 
@@ -533,13 +533,13 @@ export const downloadDuoStoryCard = async (
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
+  ctx.fillText('kozmoss.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
     `Kozmos_Duo_${userResult.archetype}_${report.partnerArchetype}.png`,
     `Kozmos: Felsefi Uyum Raporu`,
-    `Bizim felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} - Seninki kaç? kozmoteo.vercel.app`
+    `Bizim felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} - Seninki kaç? kozmoss.vercel.app`
   );
 };
 
@@ -604,13 +604,13 @@ export const downloadConfessionCard = async (confession: ConfessionItem): Promis
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
+  ctx.fillText('kozmoss.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
     `Kozmos_Fisilti_${confession.id}.png`,
     `Kozmos Gece Fısıltısı`,
-    `"${confession.text}" - Kozmik fısıltıları dinle: kozmoteo.vercel.app`
+    `"${confession.text}" - Kozmik fısıltıları dinle: kozmoss.vercel.app`
   );
 };
 
@@ -740,12 +740,12 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   ctx.fillStyle = '#FFE699';
   ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('kozmoteo.vercel.app', 540, 1765);
+  ctx.fillText('kozmoss.vercel.app', 540, 1765);
 
   await saveOrShareCanvas(
     canvas,
     `Kozmos_Kimlik_${result.archetype.replace(/\s+/g, '_')}.png`,
     `Kozmos Kimlik Kartım: ${result.archetype}`,
-    `Benim Kozmos kimliğim: ${persona.title} - ${result.archetype}! Seninki ne? Çöz: kozmoteo.vercel.app`
+    `Benim Kozmos kimliğim: ${persona.title} - ${result.archetype}! Seninki ne? Çöz: kozmoss.vercel.app`
   );
 };

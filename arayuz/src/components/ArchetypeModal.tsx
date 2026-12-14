@@ -362,7 +362,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
             Senin inanç pusulan ne söylüyor?
           </p>
           <p style={{ fontSize: '9px', color: '#ead29c', fontWeight: 'bold', letterSpacing: '1px', margin: 0 }}>
-            kozmoteo.vercel.app
+            kozmoss.vercel.app
           </p>
         </div>
       </div>

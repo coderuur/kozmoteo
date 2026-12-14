@@ -533,7 +533,7 @@ export default function Home() {
   // Tek Tıkla Viral Duo Linki Kopyalama
   const handleCopyDuoLink = () => {
     if (!result || !myDuoCode) return;
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kozmoteo.com';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kozmoss.vercel.app';
     const link = `${origin}/?duo=${myDuoCode}&archetype=${encodeURIComponent(result.archetype)}&pct=${result.similarity_percentage}`;
     
     if (navigator.clipboard) {
@@ -2198,8 +2198,8 @@ export default function Home() {
             ✦ KOZMOS · Bilinçaltı Felsefi Harita Platformu
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
-            <a href="https://kozmoteo.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
-              kozmoteo.vercel.app
+            <a href="https://kozmoss.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
+              kozmoss.vercel.app
             </a>
           </div>
           <button

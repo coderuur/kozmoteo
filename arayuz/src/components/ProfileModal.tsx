@@ -116,7 +116,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
 
   const handleCopyPublicLink = () => {
     if (!profileData) return;
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kozmoteo.com';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kozmoss.vercel.app';
     const link = `${origin}/u/${profileData.user.username}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(link).then(() => {

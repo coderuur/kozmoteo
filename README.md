@@ -1,7 +1,7 @@
 # 🌌 Kozmos: Bilinçaltı İnanç Eşleştirme & Anonim Felsefi Ağ
 
 <p align="center">
-  <a href="https://kozmoteo.vercel.app" target="_blank">
+  <a href="https://kozmoss.vercel.app" target="_blank">
     <img src="https://img.shields.io/badge/Canlı%20Demo-Vercel-black?style=for-the-badge&logo=vercel" alt="Vercel Canlı Demo" />
   </a>
   <a href="https://github.com/coderuur/kozmoteo" target="_blank">
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  🚀 <strong>Vercel Canlı Dağıtım:</strong> <a href="https://kozmoteo.vercel.app">https://kozmoteo.vercel.app</a>
+  🚀 <strong>Vercel Canlı Dağıtım:</strong> <a href="https://kozmoss.vercel.app">https://kozmoss.vercel.app</a>
 </p>
 
 <p align="center">

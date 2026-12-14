@@ -72,7 +72,7 @@ async def security_headers_and_admin_guard(request: Request, call_next):
 
 
 # CORS Yapılandırması (Üretim ve Geliştirme Uyumlu)
-default_origins = "http://localhost:3000,http://127.0.0.1:3000,https://kozmoteo.vercel.app"
+default_origins = "http://localhost:3000,http://127.0.0.1:3000,https://kozmoss.vercel.app,https://kozmoteo.vercel.app"
 allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", default_origins)
 if allowed_origins_env.strip() == "*":
     origins = ["*"]
