@@ -459,7 +459,7 @@ export const ANSWER_SCALE_VARIANTS: AnswerScaleOption[][] = [
 ];
 
 export const pickRandomScale = (): AnswerScaleOption[] => {
-  return ANSWER_SCALE_VARIANTS[Math.floor(Math.random() * ANSWER_SCALE_VARIANTS.length)];
+  return ANSWER_SCALE_VARIANTS[0];
 };
 
 export const generateRandomizedTest = (totalQuestions: number, dilemmaCount: number) => {
