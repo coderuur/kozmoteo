@@ -1821,11 +1821,43 @@ export default function Home() {
         {!testType && !result ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', marginTop: '6px' }}>
             <div data-motion="reveal" className="kozmo-test-grid">
-              {/* Hızlı Keşif (Birincil Odak) */}
+              {/* Hızlı Keşif */}
+              <SpotlightButton
+                type="button"
+                className="kozmo-test-card"
+                onClick={() => handleTestSelection('short')}
+                style={{
+                  width: '100%',
+                  padding: '15px 16px',
+                  backgroundColor: 'transparent',
+                  color: '#f2efe9',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  position: 'relative',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '6px'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <span className="kozmo-serif" style={{ fontSize: 'clamp(17px, 3.8vw, 19px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
+                    Hızlı Keşif · 2 Dakika
+                  </span>
+                  <span style={{ fontSize: '10px', color: '#9e99a8', padding: '2px 0', whiteSpace: 'nowrap', flexShrink: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+                    Kısa
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
+                  Kısa ve odaklanmış profil · 12 Soru ve 1 Hayati İkilem
+                </p>
+              </SpotlightButton>
+
+              {/* Derinleşme Modu (Birincil Önerilen Odak) */}
               <SpotlightButton
                 type="button"
                 className="kozmo-test-card kozmo-test-card-featured"
-                onClick={() => handleTestSelection('short')}
+                onClick={() => handleTestSelection('medium')}
                 style={{
                   width: '100%',
                   padding: '15px 16px',
@@ -1842,41 +1874,10 @@ export default function Home() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
                   <span className="kozmo-serif" style={{ fontSize: 'clamp(17px, 3.8vw, 19px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
-                    Hızlı Keşif · 2 Dakika
+                    Derinleşme · 24 Soru
                   </span>
                   <span style={{ fontSize: '10px', backgroundColor: 'rgba(214, 180, 108, 0.14)', border: '1px solid rgba(214, 180, 108, 0.38)', color: '#ead29c', padding: '2px 7px', borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
                     Önerilen
-                  </span>
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
-                  Kısa ve odaklanmış profil · 12 Soru ve 1 Hayati İkilem
-                </p>
-              </SpotlightButton>
-
-              {/* Derinleşme Modu */}
-              <SpotlightButton
-                type="button"
-                className="kozmo-test-card"
-                onClick={() => handleTestSelection('medium')}
-                style={{
-                  width: '100%',
-                  padding: '15px 16px',
-                  backgroundColor: 'transparent',
-                  color: '#f2efe9',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: '6px'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
-                  <span className="kozmo-serif" style={{ fontSize: 'clamp(17px, 3.8vw, 19px)', fontWeight: 600, color: '#f2efe9', lineHeight: 1.25 }}>
-                    Derinleşme · 24 Soru
-                  </span>
-                  <span style={{ fontSize: '10px', color: '#9e99a8', padding: '2px 0', whiteSpace: 'nowrap', flexShrink: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-                    Dengeli
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
@@ -2006,20 +2007,28 @@ export default function Home() {
                       ))}
                     </div>
 
-                    {/* Hassas Slider */}
+                    {/* Hassas Slider (-1 ile +1 arası) */}
                     <input
                       type="range"
-                      min="0"
+                      min="-1"
                       max="1"
-                      step="0.05"
-                      value={vector[currentStep]}
-                      onChange={(e) => handleSliderChange(currentStep, e.target.value)}
+                      step="0.1"
+                      value={Number(((vector[currentStep] ?? 0.5) * 2 - 1).toFixed(2))}
+                      onChange={(e) => {
+                        const signed = parseFloat(e.target.value);
+                        handleSliderChange(currentStep, ((signed + 1) / 2).toFixed(2));
+                      }}
                       style={{ width: '100%', cursor: 'pointer', accentColor: '#D4AF37' }}
                     />
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '12px', color: '#6b7280' }}>
-                      <span>Hiç Katılmıyorum</span>
-                      <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px' }}>{vector[currentStep]}</span>
-                      <span>Tamamen Katılıyorum</span>
+                      <span>Hiç Katılmıyorum (-1)</span>
+                      <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px' }}>
+                        {(() => {
+                          const s = Math.round(((vector[currentStep] ?? 0.5) * 2 - 1) * 10) / 10;
+                          return s > 0 ? `+${s}` : `${s}`;
+                        })()}
+                      </span>
+                      <span>Tamamen Katılıyorum (+1)</span>
                     </div>
                   </FadeSlideContent>
                 ) : (
@@ -2140,17 +2149,25 @@ export default function Home() {
                     </p>
                     <input
                       type="range"
-                      min="0"
+                      min="-1"
                       max="1"
-                      step="0.05"
-                      value={vector[index]}
-                      onChange={(e) => handleSliderChange(index, e.target.value)}
+                      step="0.1"
+                      value={Number(((vector[index] ?? 0.5) * 2 - 1).toFixed(2))}
+                      onChange={(e) => {
+                        const signed = parseFloat(e.target.value);
+                        handleSliderChange(index, ((signed + 1) / 2).toFixed(2));
+                      }}
                       style={{ width: '100%', cursor: 'pointer', accentColor: '#D4AF37' }}
                     />
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '12px', color: '#6b7280' }}>
-                      <span>Hiç Katılmıyorum</span>
-                      <span style={{ color: '#FFE699' }}>{vector[index]}</span>
-                      <span>Tamamen Katılıyorum</span>
+                      <span>Hiç Katılmıyorum (-1)</span>
+                      <span style={{ color: '#FFE699' }}>
+                        {(() => {
+                          const s = Math.round(((vector[index] ?? 0.5) * 2 - 1) * 10) / 10;
+                          return s > 0 ? `+${s}` : `${s}`;
+                        })()}
+                      </span>
+                      <span>Tamamen Katılıyorum (+1)</span>
                     </div>
                   </div>
                 ))}
