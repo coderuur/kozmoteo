@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { getApiUrl } from '../lib/api';
 import { playTone, playCosmicChime } from '../lib/audio';
 
@@ -16,6 +16,7 @@ interface DreamEntry {
   id: string;
   text: string;
   archetype: string;
+  symbols?: string[];
   interpretation: string;
   resonance: string;
   timestamp: number;
@@ -24,42 +25,131 @@ interface DreamEntry {
 const GOLD = '#D4AF37';
 const GOLD_LIGHT = '#FFE699';
 const LOCAL_KEY = 'kozmo_dream_archive';
+const TRASH_KEY = 'kozmo_dream_trash';
 
-const OFFLINE_INTERPRETATIONS: Record<string, { interpretation: string; resonance: string }> = {
-  'GELENEK MUHAFIZI': {
-    interpretation: 'Bu rüya, inançlarının sınırlarını ve kurallarla olan ilişkini simgeliyor. Zihnin bağlılık ile özgürlük arasında sıkışmış bir kapı arıyor.',
-    resonance: 'Rüyan, yaratıcı inancı ile kurallar ve gelenek boyutlarıyla güçlü bir bağ kuruyor.'
+const DREAM_SYMBOL_LEXICON = [
+  {
+    label: 'Su ve Akışkanlık',
+    keywords: ['su', 'ıslak', 'islak', 'yağmur', 'yagmur', 'deniz', 'okyanus', 'nehir', 'dere', 'göl', 'gol', 'sel', 'dalga', 'yüz', 'yuz', 'boğul', 'bogul', 'nem', 'damla', 'akış', 'akis'],
+    meaning: 'Su ve ıslaklık imgeleri, Jung psikolojisinde bilinçdışının duygusal katmanını ve bastırılmış hislerin yüzeye sızmasını temsil eder; kontrol etmeye çalıştığın bir duygunun artık sınırlarından taştığına işaret eder.',
+    dimension: 'Doğa ve İçsel Akış',
   },
-  'HİÇLİK YOLCUSU': {
-    interpretation: 'Bu rüya, varoluşun anlamsızlığı ile yaşama tutkusu arasındaki köprüde salınıyor. Bilinçaltın bir çözüm değil, samimi bir yüzleşme arıyor.',
-    resonance: 'Rüyan, yaşam sonrası algın ve yaratıcı sorgulamanla derin bir sessizlikte buluşuyor.'
+  {
+    label: 'Geçiş ve Hareket',
+    keywords: ['geçti', 'gecti', 'geç', 'gec', 'yol', 'yürü', 'yuru', 'koş', 'kos', 'araba', 'tren', 'gemi', 'uçak', 'ucak', 'git', 'uzaklaş', 'uzaklas', 'dön', 'don', 'seyahat'],
+    meaning: 'Rüyadaki geçiş ve hareket izi, zihninin bir dönemi kapatıp yenisine hazırlanma eşiğinde olduğunu gösterir; bir olayın ya da duygunun yanından sıyrılıp geçmesi, onunla tam vedalaşmadan ilerlediğini anlatır.',
+    dimension: 'Ölüm Sonrası ve Zaman Algısı',
   },
-  'AKIŞIN USTASI': {
-    interpretation: 'Bu rüya su imgeleriyle dolu; zihnin hem yönünü hem yolunu arıyor. Belki de sorun yolda değil, akışa bırakmaktan çekinmende.',
-    resonance: 'Rüyan, doğa bağın ve içsel ritüellerinle uyum içinde titreşiyor.'
+  {
+    label: 'Yükseklik, Düşme ve Uçuş',
+    keywords: ['düş', 'dus', 'uç', 'uc', 'yüksek', 'yuksek', 'uçurum', 'ucurum', 'gök', 'gok', 'bulut', 'kanat', 'çatı', 'cati', 'dağ', 'dag', 'tepe', 'boşluk', 'bosluk'],
+    meaning: 'Düşme veya yükselme imgeleri, gündelik hayatta tutunduğun güven zeminini ve kontrol kaygını doğrudan yansıtır; zihnin bırakmakla tutunmak arasındaki gerilimi ölçüyor.',
+    dimension: 'Otorite ve Kontrol',
   },
-  'KOZMİK RUH': {
-    interpretation: 'Bu rüya evrensel bütünlük arzusunun bir yansıması. İçinde beden ile evren arasındaki sınırı eritip bütünleşme arzusu var.',
-    resonance: 'Rüyan, doğa bağın ve kozmik bütünlük hissinle tam uyum kuruyor.'
+  {
+    label: 'Kovalanma ve Gölge',
+    keywords: ['kovala', 'kaç', 'kac', 'korku', 'karanlık', 'karanlik', 'gölge', 'golge', 'canavar', 'tehlike', 'saklan', 'peşim', 'pesim', 'takip', 'kabus'],
+    meaning: 'Kaçış ve karanlık figürleri, yüzleşmekten kaçındığın ama seni içeriden takip eden Gölge yanının somutlaşmış halidir; korkunun kendisi değil, ona sırtını dönmen gerilimi büyütüyor.',
+    dimension: 'İçsel Yüzleşme',
   },
-  'SARSILMAZ İRADE': {
-    interpretation: 'Rüyanda bir kale var; duvarları yüksek ve sağlam ama içi boş. Bazen güçlü durma çabası içindeki yalnızlığı gizler.',
-    resonance: 'Rüyan, kurallara bağlılık ve içsel disiplin boyutlarıyla gerilimli bir denge içinde.'
+  {
+    label: 'Ev, Kapı ve Labirent',
+    keywords: ['ev', 'oda', 'kapı', 'kapi', 'pencere', 'merdiven', 'koridor', 'duvar', 'kilit', 'anahtar', 'kaybol', 'labirent', 'bina', 'salon'],
+    meaning: 'Mekân ve eşik imgeleri doğrudan kendi zihninin mimarisini simgeler; açılan veya kilitli kalan her kapı, hayatında henüz karar vermediğin bir alanı işaret eder.',
+    dimension: 'Ritüel ve İçsel Düzen',
   },
-  'GİZEMLİ BİLGE': {
-    interpretation: 'Bu rüya şifrelenmiş sembollerin dünyası. Bilinçaltın sana günlük dille anlatamadıklarını imgeler üzerinden söylüyor.',
-    resonance: 'Rüyan, yaratıcı inancı ve ölüm sonrası algınla derin bir bağ içinde.'
+  {
+    label: 'İlişki, Yüzler ve Bağ',
+    keywords: ['anne', 'baba', 'sevgili', 'eski', 'arkadaş', 'arkadas', 'aile', 'insan', 'kalabalık', 'kalabalik', 'yabancı', 'yabanci', 'sarıl', 'saril', 'konuş', 'konus', 'göz', 'goz', 'ağla', 'agla'],
+    meaning: 'Rüyanda beliren kişiler çoğu zaman gerçek hayattaki karşılıklarından çok, sende uyandırdıkları duygunun ve söylenmemiş cümlelerin taşıyıcısıdır.',
+    dimension: 'Vicdan ve Bağlılık',
   },
-};
+  {
+    label: 'Ateş, Işık ve Gökyüzü',
+    keywords: ['ateş', 'ates', 'yan', 'ışık', 'isik', 'güneş', 'gunes', 'ay', 'yıldız', 'yildiz', 'parla', 'alev', 'mum', 'şafak', 'safak'],
+    meaning: 'Işık ve ateş sembolleri dönüşüm, arınma ve yakıcı bir farkındalık anına işaret eder; eski bir kalıbın eriyip yerini daha berrak bir iradeye bırakmak istediğini gösterir.',
+    dimension: 'Yaratıcı ve Aşkınlık',
+  },
+  {
+    label: 'Ölüm, Kayıp ve Yenilenme',
+    keywords: ['öl', 'ol', 'mezar', 'cenaze', 'kayıp', 'kayip', 'veda', 'bit', 'tabut', 'ruh', 'hayalet'],
+    meaning: 'Rüyadaki ölüm veya kayıp imgeleri kelimenin düz anlamıyla bir son değil, eski bir kimliğin ya da alışkanlığın artık sana dar gelip sembolik olarak kapanmasıdır.',
+    dimension: 'Ölüm Sonrası ve Dönüşüm',
+  },
+  {
+    label: 'Doğa ve Hayvanlar',
+    keywords: ['orman', 'ağaç', 'agac', 'çiçek', 'cicek', 'toprak', 'hayvan', 'kedi', 'köpek', 'kopek', 'yılan', 'yilan', 'kuş', 'kus', 'kurt', 'at', 'balık', 'balik', 'böcek', 'bocek'],
+    meaning: 'Doğa ve hayvan figürleri, rasyonel aklın bastırdığı içgüdüsel bilgeliği temsil eder; zihnin hesaptan çok sezgiye kulak vermeni istiyor.',
+    dimension: 'Doğa ve Kozmik Bütünlük',
+  },
+  {
+    label: 'Ayna, Beden ve Ses',
+    keywords: ['ayna', 'diş', 'dis', 'saç', 'sac', 'çıplak', 'ciplak', 'kan', 'el', 'ayak', 'ses', 'çığlık', 'ciglik', 'sus', 'konuşama'],
+    meaning: 'Beden ve sesle ilgili imgeler, dışarıya gösterdiğin maskeyle içeride gerçekten hissettiğin benlik arasındaki kırılganlığı ve duyulma ihtiyacını öne çıkarır.',
+    dimension: 'Ritüel ve Benlik',
+  },
+  {
+    label: 'Sınav, Zaman ve Gecikme',
+    keywords: ['sınav', 'sinav', 'okul', 'ders', 'geç kal', 'gec kal', 'saat', 'zaman', 'yetiş', 'yetis', 'unut', 'hata'],
+    meaning: 'Sınav veya yetişememe teması, dış dünyanın beklentilerine göre kendini sürekli ölçme alışkanlığını ve içsel yetersizlik baskısını açığa çıkarır.',
+    dimension: 'Otorite ve Özgürlük',
+  },
+];
 
-const getOfflineInterpretation = (archetype: string, dreamText: string) => {
-  const upper = archetype.toUpperCase();
-  for (const [key, val] of Object.entries(OFFLINE_INTERPRETATIONS)) {
-    if (upper.includes(key) || key.includes(upper.split(' ')[0])) return val;
+const analyzeDreamLocally = (archetype: string, dreamText: string, vector5d: number[]) => {
+  const lower = dreamText.toLowerCase();
+  const matched = DREAM_SYMBOL_LEXICON
+    .map((entry) => ({
+      entry,
+      hits: entry.keywords.filter((kw) => lower.includes(kw)).length,
+    }))
+    .filter((m) => m.hits > 0)
+    .sort((a, b) => b.hits - a.hits);
+
+  const words = dreamText
+    .split(/\s+/)
+    .map((w) => w.replace(/[.,!?;:"'()\[\]]/g, ''))
+    .filter((w) => w.length >= 3);
+  const uniqueWords = Array.from(new Set(words)).slice(0, 4);
+  const quotedPhrase = dreamText.trim().slice(0, 70);
+
+  const dimNames = ['Tektanrıcılık', 'Ritüel ve Pratik', 'Ölüm Sonrası', 'Otorite ve Gelenek', 'Doğa ve Kozmos'];
+  let dominantDim = 'Doğa ve Kozmos';
+  if (Array.isArray(vector5d) && vector5d.length >= 5) {
+    let maxIdx = 0;
+    for (let i = 1; i < 5; i++) {
+      if (vector5d[i] > vector5d[maxIdx]) maxIdx = i;
+    }
+    dominantDim = dimNames[maxIdx];
   }
+
+  if (matched.length > 0) {
+    const top = matched.slice(0, 2).map((m) => m.entry);
+    const symbols = top.map((e) => e.label);
+    const interpretation =
+      top.length >= 2
+        ? `Rüyandaki "${quotedPhrase}" imgesinde iki belirgin iz öne çıkıyor: ${top[0].label} ve ${top[1].label}. ${top[0].meaning} Aynı zamanda ${top[1].meaning.charAt(0).toLowerCase()}${top[1].meaning.slice(1)} ${archetype} mizacınla birleştiğinde bu rüya, yalnızca izleyici kalmak yerine hissettiğin duyguya isim koymanı istiyor.`
+        : `Rüyandaki "${quotedPhrase}" sahnesinde en güçlü sembol ${top[0].label}. ${top[0].meaning} ${archetype} bakış açın bu deneyimi aceleyle bastırmak yerine sakin bir farkındalıkla okumanı öneriyor.`;
+    return {
+      symbols,
+      interpretation,
+      resonance: `Rüyan özellikle ${top[0].dimension} temasıyla ve profilindeki ${dominantDim} ekseniyle doğrudan rezonans kuruyor.`,
+    };
+  }
+
+  const wordHint = uniqueWords.length > 0
+    ? uniqueWords.slice(0, 3).map((w) => `"${w}"`).join(', ')
+    : `"${quotedPhrase}"`;
+
+  const interpretation =
+    words.length < 4
+      ? `Rüyanda özellikle ${wordHint} ifadesi öne çıkıyor; metin çok kısa olduğu için bilinçaltın tam bir hikâye yerine tek bir anlık iz bırakmış. ${archetype} perspektifinden bakıldığında bu parça, gün içinde hızla geçiştirdiğin bir duygunun gece kısa bir flaş gibi geri dönmesine benziyor. Mekânı, yanında kimin olduğunu ve uyandığındaki duyguyu birkaç cümle daha eklersen çok daha derin bir okuma çıkarabilirim.`
+      : `Rüyandaki ${wordHint} vurguları, kalıp sembollerden çok kişisel hafızandan beslenen özgün bir sahne kuruyor. ${archetype} eğiliminle birleştiğinde bilinçaltın, gündüz mantıkla açıklayamadığın bir detayı bu görüntüler üzerinden yeniden işliyor. Bu sahnede seni en çok şaşırtan ya da huzursuz eden an hangisiydi — asıl mesaj tam o kırılma noktasında saklı.`;
+
   return {
-    interpretation: `Bu rüya, "${dreamText.slice(0, 30)}..." ile başlayan bir keşifin izlerini taşıyor. Bilinçaltın bir şeyleri çözmeye çalışıyor; bu sembolleri aceleyle yorumlama, zamanla açılmasına izin ver.`,
-    resonance: 'Rüyan, bilinçaltının tüm 5 boyutunu aynı anda harmanlıyor gibi görünüyor.'
+    symbols: ['Serbest İmge', 'Kişisel Hafıza'],
+    interpretation,
+    resonance: `Rüyan, profilindeki ${dominantDim} ekseniyle sessiz ama kişisel bir bağ kuruyor.`,
   };
 };
 
@@ -74,22 +164,33 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
       return raw ? JSON.parse(raw) : [];
     } catch { return []; }
   });
+  const [trash, setTrash] = useState<DreamEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(TRASH_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  });
   const [activeTab, setActiveTab] = useState<'write' | 'archive'>('write');
 
-  const saveDream = (entry: DreamEntry) => {
-    const updated = [entry, ...dreams].slice(0, 20);
-    setDreams(updated);
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(updated)); } catch {}
+  const persistDreams = (nextDreams: DreamEntry[], nextTrash?: DreamEntry[]) => {
+    setDreams(nextDreams);
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(nextDreams)); } catch {}
+    if (nextTrash !== undefined) {
+      setTrash(nextTrash);
+      try { localStorage.setItem(TRASH_KEY, JSON.stringify(nextTrash)); } catch {}
+    }
   };
 
   const handleInterpret = async () => {
-    if (!dreamText.trim() || dreamText.trim().length < 10) {
+    const cleanText = dreamText.trim();
+    if (!cleanText || cleanText.length < 10) {
       alert('Lütfen en az 10 karakter bir rüya açıklaması yaz.');
       return;
     }
     setIsLoading(true);
     playTone(216, 'sine', 1.0, soundEnabled);
 
+    let symbols: string[] = [];
     let interpretation = '';
     let resonance = '';
 
@@ -97,30 +198,39 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
       const res = await fetch(`${getApiUrl()}/api/dream-interpret`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dream_text: dreamText, archetype, vector: vector5d })
+        body: JSON.stringify({ dream_text: cleanText, archetype, vector: vector5d })
       });
       if (res.ok) {
         const data = await res.json();
-        interpretation = data.interpretation;
-        resonance = data.resonance;
+        const rawInterp = String(data.interpretation || '');
+        // Eski jenerik fallback dönerse yerel sembolik analizi devreye al
+        const isGenericBoilerplate = rawInterp.includes('bastırılmış bir özgürlük arzusunu yansıtıyor. Semboller bilinçaltının çözülmeye çalıştığı');
+        if (!rawInterp || isGenericBoilerplate) {
+          throw new Error('generic_fallback');
+        }
+        symbols = Array.isArray(data.symbols) ? data.symbols : [];
+        interpretation = rawInterp;
+        resonance = String(data.resonance || '');
       } else {
         throw new Error('API hatası');
       }
     } catch {
-      const offline = getOfflineInterpretation(archetype, dreamText);
-      interpretation = offline.interpretation;
-      resonance = offline.resonance;
+      const local = analyzeDreamLocally(archetype, cleanText, vector5d);
+      symbols = local.symbols;
+      interpretation = local.interpretation;
+      resonance = local.resonance;
     }
 
     const entry: DreamEntry = {
       id: Date.now().toString(),
-      text: dreamText,
+      text: cleanText,
       archetype,
+      symbols,
       interpretation,
       resonance,
       timestamp: Date.now()
     };
-    saveDream(entry);
+    persistDreams([entry, ...dreams].slice(0, 30));
     playCosmicChime(soundEnabled);
     setDreamText('');
     setActiveTab('archive');
@@ -128,21 +238,35 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
   };
 
   const deleteDream = (id: string) => {
-    const updated = dreams.filter(d => d.id !== id);
-    setDreams(updated);
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(updated)); } catch {}
+    const target = dreams.find((d) => d.id === id);
+    if (!target) return;
+    const updatedDreams = dreams.filter((d) => d.id !== id);
+    const updatedTrash = [target, ...trash.filter((t) => t.id !== id)].slice(0, 10);
+    persistDreams(updatedDreams, updatedTrash);
+  };
+
+  const restoreLastDeleted = () => {
+    if (trash.length === 0) return;
+    const [latest, ...restTrash] = trash;
+    const updatedDreams = [latest, ...dreams.filter((d) => d.id !== latest.id)].sort(
+      (a, b) => b.timestamp - a.timestamp
+    );
+    persistDreams(updatedDreams, restTrash);
+    playTone(540, 'sine', 0.2, soundEnabled);
   };
 
   return (
     <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5,4,8,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-      <div style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}>
-
-        <button onClick={onClose} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#9e99a8', fontSize: '20px', cursor: 'pointer' }}>×</button>
+      <div
+        data-lenis-prevent=""
+        style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}
+      >
+        <button onClick={onClose} aria-label="Kapat" style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#9e99a8', fontSize: '20px', cursor: 'pointer' }}>×</button>
 
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 600 }}>Rüya Arşivi</div>
           <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', margin: '0 0 8px 0' }}>Gece Felsefesi</h2>
-          <p style={{ color: '#9e99a8', fontSize: '13px', margin: 0 }}>Rüyalarınız bilinçaltının felsefi haritasıdır.</p>
+          <p style={{ color: '#9e99a8', fontSize: '13px', margin: 0 }}>Rüyalarındaki somut semboller, mekânlar ve duygular üzerinden felsefi ve Jungian analiz.</p>
         </div>
 
         {/* Sekmeler */}
@@ -166,7 +290,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
               <textarea
                 value={dreamText}
                 onChange={e => setDreamText(e.target.value)}
-                placeholder="Rüyamda... (semboller, duygular, mekanlar, figürler — ne kadar detaylı olursa o kadar derin bir analiz)"
+                placeholder="Rüyamda... (gördüğün nesneler, mekânlar, kişiler ve hissettiğin duygu — ne kadar somut yazarsan analiz o kadar derin olur)"
                 rows={5}
                 style={{ width: '100%', padding: '14px', backgroundColor: '#13111f', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '8px', fontSize: '14px', lineHeight: '1.6', resize: 'vertical', outline: 'none', boxSizing: 'border-box' }}
               />
@@ -178,12 +302,12 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
               disabled={isLoading || dreamText.trim().length < 10}
               style={{ width: '100%', padding: '14px', backgroundColor: isLoading || dreamText.trim().length < 10 ? '#181523' : '#d6b46c', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#6e6a78' : '#09080d', borderRadius: '8px', fontWeight: 700, fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
             >
-              {isLoading ? 'Rüya yorumlanıyor...' : 'Felsefi Yorum Al'}
+              {isLoading ? 'Rüya sembolleri çözümleniyor...' : 'Felsefi Yorum Al'}
             </button>
 
             <div style={{ marginTop: '16px', backgroundColor: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '8px', padding: '12px' }}>
               <p style={{ color: '#94a3b8', fontSize: '12px', lineHeight: '1.6', margin: 0 }}>
-                <strong style={{ color: '#FFE699' }}>Not:</strong> Rüyalar yalnızca yerel cihazında saklanır, sunucuya gönderilmez. Yorumlar arketip vektörüne göre kişiselleştirilir.
+                <strong style={{ color: '#FFE699' }}>Not:</strong> Rüyaların yalnızca kendi cihazında saklanır. Analiz, yazdığın somut imgeler ve arketip vektörüne göre üretilir.
               </p>
             </div>
           </>
@@ -191,6 +315,43 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
 
         {activeTab === 'archive' && (
           <>
+            {/* Yanlışlıkla silinen rüyayı geri alma çubuğu */}
+            {trash.length > 0 && (
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                backgroundColor: 'rgba(214, 180, 108, 0.09)',
+                border: '1px solid rgba(214, 180, 108, 0.35)',
+                borderRadius: '10px',
+                padding: '10px 14px',
+                marginBottom: '14px'
+              }}>
+                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>
+                  Silinen son rüya: <em>&ldquo;{trash[0].text.slice(0, 36)}{trash[0].text.length > 36 ? '...' : ''}&rdquo;</em>
+                </span>
+                <button
+                  type="button"
+                  onClick={restoreLastDeleted}
+                  style={{
+                    backgroundColor: '#d6b46c',
+                    color: '#09080d',
+                    border: 'none',
+                    borderRadius: '6px',
+                    padding: '6px 12px',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0
+                  }}
+                >
+                  Geri Al
+                </button>
+              </div>
+            )}
+
             {dreams.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '40px 20px', backgroundColor: '#111116', borderRadius: '10px', border: '1px dashed rgba(212,175,55,0.25)' }}>
                 <p style={{ color: '#9ca3af', fontSize: '14px', marginBottom: '12px' }}>Henüz hiç rüya kaydın yok. İlk rüyanı anlat.</p>
@@ -201,27 +362,62 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {dreams.map(dream => (
-                  <div key={dream.id} style={{ backgroundColor: '#0f0d1e', border: '1px solid #2d2645', borderRadius: '12px', padding: '16px', position: 'relative' }}>
-                    <button
-                      onClick={() => deleteDream(dream.id)}
-                      style={{ position: 'absolute', top: '10px', right: '10px', background: 'transparent', border: 'none', color: '#4b5563', cursor: 'pointer', fontSize: '14px' }}
-                    >×</button>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '11px', color: '#FFE699', fontWeight: 'bold' }}>{dream.archetype}</span>
-                      <span style={{ fontSize: '10px', color: '#6b7280' }}>{new Date(dream.timestamp).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                  <div key={dream.id} style={{ backgroundColor: '#0f0d1e', border: '1px solid #2d2645', borderRadius: '12px', padding: '16px' }}>
+                    {/* Üst satır: Arketip solda, tarih + ayrı Sil butonu sağda (üst üste binme yok) */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '11px', color: '#FFE699', fontWeight: 'bold', letterSpacing: '0.5px' }}>{dream.archetype}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '10.5px', color: '#6b7280' }}>
+                          {new Date(dream.timestamp).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => deleteDream(dream.id)}
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.04)',
+                            border: '1px solid rgba(255, 255, 255, 0.10)',
+                            borderRadius: '6px',
+                            color: '#9e99a8',
+                            cursor: 'pointer',
+                            fontSize: '10.5px',
+                            padding: '3px 8px'
+                          }}
+                        >
+                          Sil
+                        </button>
+                      </div>
                     </div>
 
-                    <p style={{ color: '#94a3b8', fontSize: '13px', fontStyle: 'italic', borderLeft: '2px solid #3d3558', paddingLeft: '10px', margin: '0 0 12px 0', lineHeight: '1.5' }}>
-                      "{dream.text.slice(0, 150)}{dream.text.length > 150 ? '...' : ''}"
+                    <p style={{ color: '#cbd5e1', fontSize: '13px', fontStyle: 'italic', borderLeft: '2px solid #3d3558', paddingLeft: '10px', margin: '0 0 12px 0', lineHeight: '1.55' }}>
+                      &ldquo;{dream.text}&rdquo;
                     </p>
 
+                    {dream.symbols && dream.symbols.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                        {dream.symbols.map((sym, idx) => (
+                          <span
+                            key={idx}
+                            style={{
+                              fontSize: '10.5px',
+                              color: '#ead29c',
+                              backgroundColor: 'rgba(214, 180, 108, 0.10)',
+                              border: '1px solid rgba(214, 180, 108, 0.28)',
+                              borderRadius: '6px',
+                              padding: '2px 8px'
+                            }}
+                          >
+                            {sym}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
                     <div style={{ backgroundColor: 'rgba(212,175,55,0.08)', borderRadius: '8px', padding: '12px', marginBottom: '8px' }}>
-                      <div style={{ fontSize: '10px', color: '#D4AF37', letterSpacing: '2px', marginBottom: '6px' }}>FELSEFİ YORUM</div>
-                      <p style={{ color: '#e2e8f0', fontSize: '13px', lineHeight: '1.6', margin: 0 }}>{dream.interpretation}</p>
+                      <div style={{ fontSize: '10px', color: GOLD, letterSpacing: '2px', marginBottom: '6px' }}>FELSEFİ YORUM</div>
+                      <p style={{ color: '#e2e8f0', fontSize: '13px', lineHeight: '1.65', margin: 0 }}>{dream.interpretation}</p>
                     </div>
 
-                    <div style={{ fontSize: '11px', color: '#6b7280', fontStyle: 'italic' }}>↯ {dream.resonance}</div>
+                    <div style={{ fontSize: '11px', color: '#9e99a8', fontStyle: 'italic' }}>↯ {dream.resonance}</div>
                   </div>
                 ))}
 
