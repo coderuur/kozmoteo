@@ -10,7 +10,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Kozmos | Bilinçaltı Felsefi & Ontolojik Harita',
+  title: 'Kozmos',
   description: 'Bilinçaltı Felsefi ve Ontolojik İnanç Haritası',
   icons: {
     icon: [
