@@ -2020,15 +2020,15 @@ export default function Home() {
                       }}
                       style={{ width: '100%', cursor: 'pointer', accentColor: '#D4AF37' }}
                     />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '12px', color: '#6b7280' }}>
-                      <span>Hiç Katılmıyorum (-1)</span>
-                      <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginTop: '10px', fontSize: '12px', color: '#6b7280' }}>
+                      <span style={{ textAlign: 'left' }}>Hiç Katılmıyorum (-1)</span>
+                      <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px', textAlign: 'center' }}>
                         {(() => {
                           const s = Math.round(((vector[currentStep] ?? 0.5) * 2 - 1) * 10) / 10;
                           return s > 0 ? `+${s}` : `${s}`;
                         })()}
                       </span>
-                      <span>Tamamen Katılıyorum (+1)</span>
+                      <span style={{ textAlign: 'right' }}>Tamamen Katılıyorum (+1)</span>
                     </div>
                   </FadeSlideContent>
                 ) : (
@@ -2159,15 +2159,15 @@ export default function Home() {
                       }}
                       style={{ width: '100%', cursor: 'pointer', accentColor: '#D4AF37' }}
                     />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '12px', color: '#6b7280' }}>
-                      <span>Hiç Katılmıyorum (-1)</span>
-                      <span style={{ color: '#FFE699' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginTop: '8px', fontSize: '12px', color: '#6b7280' }}>
+                      <span style={{ textAlign: 'left' }}>Hiç Katılmıyorum (-1)</span>
+                      <span style={{ color: '#FFE699', textAlign: 'center' }}>
                         {(() => {
                           const s = Math.round(((vector[index] ?? 0.5) * 2 - 1) * 10) / 10;
                           return s > 0 ? `+${s}` : `${s}`;
                         })()}
                       </span>
-                      <span>Tamamen Katılıyorum (+1)</span>
+                      <span style={{ textAlign: 'right' }}>Tamamen Katılıyorum (+1)</span>
                     </div>
                   </div>
                 ))}
