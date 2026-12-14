@@ -28,7 +28,6 @@ import { ShadowSelfModal } from '../components/ShadowSelfModal';
 import { BlindSpotModal } from '../components/BlindSpotModal';
 import { DreamArchiveModal } from '../components/DreamArchiveModal';
 import { CosmicCourtModal } from '../components/CosmicCourtModal';
-import { PulseDashboard } from '../components/PulseDashboard';
 import { getBrutalTruth, decodeSoulDuel, SoulDuelData, getHumanizedPersona } from '../lib/viral';
 import { getPhilosophyDeepDive } from '../lib/philosophyData';
 import { MindSigil } from '../components/MindSigil';
@@ -127,7 +126,6 @@ export default function Home() {
   const [showBlindSpot, setShowBlindSpot] = useState(false);
   const [showDreamArchive, setShowDreamArchive] = useState(false);
   const [showCosmicCourt, setShowCosmicCourt] = useState(false);
-  const [showPulse, setShowPulse] = useState(false);
   const [showOppositeDuel, setShowOppositeDuel] = useState(false);
   const [showZodiacModal, setShowZodiacModal] = useState(false);
   const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
@@ -327,7 +325,7 @@ export default function Home() {
     const isAnyModalOpen = Boolean(
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
-      showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt || showPulse ||
+      showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
       showDiscoveryModal || showOppositeDuel || showZodiacModal
     );
     if (isAnyModalOpen) {
@@ -341,7 +339,7 @@ export default function Home() {
   }, [
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
-    showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt, showPulse,
+    showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
     showDiscoveryModal, showOppositeDuel, showZodiacModal
   ]);
 
@@ -386,7 +384,7 @@ export default function Home() {
     const { questions: generatedQuestions, categoryMap: newCategoryMap, dilemmas } = generateRandomizedTest(totalQuestionCount, dilemmaCount);
 
     setActiveScale(pickRandomScale());
-    setPersonalSignature(`KT-${Math.random().toString(36).substring(2, 6).toUpperCase()}`);
+    setPersonalSignature(`KZ-${Math.random().toString(36).substring(2, 6).toUpperCase()}`);
     setCurrentQuestions(generatedQuestions);
     setCategoryMap(newCategoryMap);
     setCurrentDilemmas(dilemmas);
@@ -431,15 +429,6 @@ export default function Home() {
         vector_5d: vector5D,
         test_type: testType || 'short'
       });
-
-      // v2.0: Toplumsal Nabız'a anonim kayıt
-      try {
-        fetch(`${getApiUrl()}/api/pulse/record`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ archetype: data.archetype })
-        }).catch(() => {});
-      } catch {}
 
       // Eğer bir arkadaş davetiyle geldiyse doğrudan otomatik eşleştir
       if (partnerCode && partnerCode.length === 10) {
@@ -720,7 +709,7 @@ export default function Home() {
           </span>
         </div>
 
-        {/* Sağ: Fısıltılar + Günün İkilemi + Toplumsal Nabız + Keşfet */}
+        {/* Sağ: Fısıltılar + Günün İkilemi + Keşfet */}
         <div className="kozmo-header-actions">
 
           <button
@@ -759,25 +748,6 @@ export default function Home() {
             }}
           >
             Günün İkilemi
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowPulse(true)}
-            style={{
-              backgroundColor: 'rgba(111, 168, 148, 0.10)',
-              border: '1px solid rgba(111, 168, 148, 0.30)',
-              color: '#6fa894',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              fontSize: '11.5px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              letterSpacing: '0.2px',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            Toplumsal Nabız
           </button>
 
           <button
@@ -1077,7 +1047,7 @@ export default function Home() {
                     <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600, marginBottom: '12px' }}>
                       ✦ KİŞİYE ÖZEL ZİHİN MÜHRÜN
                     </span>
-                    <MindSigil vector5d={vec5d} signature={personalSignature} />
+                    <MindSigil vector5d={vec5d} signature={personalSignature} archetype={result.archetype} />
                     <p style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.5, margin: '10px 0 0 0' }}>
                       Bu geometrik mühür 5 boyutlu cevap vektöründen üretildi; yalnızca sana özgüdür.
                     </p>
@@ -2345,22 +2315,6 @@ export default function Home() {
               </button>
               <button
                 type="button"
-                onClick={() => { setShowDiscoveryModal(false); setShowPulse(true); }}
-                style={{
-                  padding: '14px 16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.025)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '10px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  color: '#e2e8f0'
-                }}
-              >
-                <div style={{ color: '#34d399', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>Toplumsal Nabız</div>
-                <div style={{ color: '#94a3b8', fontSize: '11px', lineHeight: 1.4 }}>Türkiye genelinde inanç eğilimleri ve harita.</div>
-              </button>
-              <button
-                type="button"
                 onClick={() => { setShowDiscoveryModal(false); setShowEvolution(true); }}
                 style={{
                   padding: '14px 16px',
@@ -2539,15 +2493,6 @@ export default function Home() {
           vector5d={compressVectorTo5D(vector, categoryMap)}
           soundEnabled={soundEnabled}
           onClose={() => setShowCosmicCourt(false)}
-        />
-      )}
-
-      {/* 17. TOPLUMSAL NABIZ */}
-      {showPulse && (
-        <PulseDashboard
-          userArchetype={result?.archetype || 'ARAYIŞ YOLCUSU'}
-          userVector={result ? compressVectorTo5D(vector, categoryMap) : [0.5, 0.5, 0.5, 0.5, 0.5]}
-          onClose={() => setShowPulse(false)}
         />
       )}
 

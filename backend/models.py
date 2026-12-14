@@ -55,3 +55,13 @@ class ChatMessage(Base):
     sender_name = Column(String)
     text = Column(String)
     timestamp = Column(DateTime, default=datetime.utcnow)
+
+
+class Confession(Base):
+    __tablename__ = "confessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    archetype = Column(String, nullable=False, index=True)
+    text = Column(Text, nullable=False)
+    echo_count = Column(Integer, default=1, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)

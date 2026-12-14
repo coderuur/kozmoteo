@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { ConfessionItem, INITIAL_CONFESSIONS } from '../lib/viral';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ConfessionItem } from '../lib/viral';
 import { downloadConfessionCard } from '../lib/canvas';
 import { playTone, playCosmicChime } from '../lib/audio';
+import { getApiUrl } from '../lib/api';
 
 interface ConfessionWallModalProps {
   userArchetype?: string;
@@ -21,12 +22,34 @@ const ARCHETYPES_LIST = [
   'ABSÜRT İSYANKAR'
 ];
 
+const ECHOED_IDS_KEY = 'kozmo_echoed_confessions';
+
+const readEchoedIds = (): Set<string> => {
+  try {
+    const raw = localStorage.getItem(ECHOED_IDS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+  } catch {
+    return new Set();
+  }
+};
+
+const writeEchoedIds = (ids: Set<string>) => {
+  try {
+    localStorage.setItem(ECHOED_IDS_KEY, JSON.stringify(Array.from(ids)));
+  } catch {}
+};
+
 export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
   userArchetype,
   soundEnabled,
   onClose
 }) => {
-  const [confessions, setConfessions] = useState<ConfessionItem[]>(INITIAL_CONFESSIONS);
+  const [confessions, setConfessions] = useState<ConfessionItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string>('');
   const [filter, setFilter] = useState<string>('ALL');
   const [newText, setNewText] = useState('');
   const [selectedArch, setSelectedArch] = useState(userArchetype || 'HİÇLİK YOLCUSU');
@@ -36,6 +59,11 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    // Eski yerel sahte fısıltı önbelleğini temizle
+    try {
+      localStorage.removeItem('kozmo_confessions');
+    } catch {}
+
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -55,60 +83,123 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
     };
   }, []);
 
-  useEffect(() => {
+  const fetchConfessions = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
-      const saved = localStorage.getItem('kozmo_confessions');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setConfessions(parsed);
-        }
+      const res = await fetch(`${getApiUrl()}/api/confessions`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Sunucuya bağlanılamadı.');
+      const data = await res.json();
+      const echoedIds = readEchoedIds();
+      const list: ConfessionItem[] = Array.isArray(data.confessions)
+        ? data.confessions.map((item: ConfessionItem) => ({
+            ...item,
+            id: String(item.id),
+            isUserEchoed: echoedIds.has(String(item.id)),
+          }))
+        : [];
+      setConfessions(list);
+      setErrorMsg('');
+    } catch {
+      if (!silent) {
+        setErrorMsg('Fısıltılar şu an sunucudan yüklenemedi. Birkaç saniye sonra tekrar deneyebilirsin.');
       }
-    } catch (e) {}
+    } finally {
+      if (!silent) setIsLoading(false);
+    }
   }, []);
 
-  const handleEcho = (id: string) => {
+  useEffect(() => {
+    fetchConfessions(false);
+    const interval = window.setInterval(() => {
+      fetchConfessions(true);
+    }, 15000);
+    return () => window.clearInterval(interval);
+  }, [fetchConfessions]);
+
+  const handleEcho = async (id: string) => {
     playTone(640, 'sine', 0.25, soundEnabled);
-    const updated = confessions.map((c) => {
-      if (c.id === id) {
-        const isEchoed = !c.isUserEchoed;
-        return {
-          ...c,
-          echoCount: isEchoed ? c.echoCount + 1 : c.echoCount - 1,
-          isUserEchoed: isEchoed
-        };
-      }
-      return c;
-    });
-    setConfessions(updated);
+    const echoedIds = readEchoedIds();
+    const currentlyEchoed = echoedIds.has(id);
+    const delta = currentlyEchoed ? -1 : 1;
+
+    if (currentlyEchoed) echoedIds.delete(id);
+    else echoedIds.add(id);
+    writeEchoedIds(echoedIds);
+
+    setConfessions((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              echoCount: Math.max(0, c.echoCount + delta),
+              isUserEchoed: !currentlyEchoed,
+            }
+          : c
+      )
+    );
+
     try {
-      localStorage.setItem('kozmo_confessions', JSON.stringify(updated));
-    } catch (e) {}
+      const res = await fetch(`${getApiUrl()}/api/confessions/${encodeURIComponent(id)}/echo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.confession) {
+          setConfessions((prev) =>
+            prev.map((c) =>
+              c.id === id
+                ? { ...data.confession, id: String(data.confession.id), isUserEchoed: !currentlyEchoed }
+                : c
+            )
+          );
+        }
+      }
+    } catch {}
   };
 
-  const handleAddConfession = (e: React.FormEvent) => {
+  const handleAddConfession = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newText.trim()) return;
+    const cleanText = newText.trim();
+    if (cleanText.length < 3 || isSubmitting) return;
 
-    playCosmicChime(soundEnabled);
-    const now = new Date();
-    const timeStr = `Gece ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    const newConf: ConfessionItem = {
-      id: `c-${Date.now()}`,
-      archetype: selectedArch,
-      text: newText.trim(),
-      echoCount: 1,
-      timestamp: timeStr,
-      isUserEchoed: true
-    };
-
-    const updated = [newConf, ...confessions];
-    setConfessions(updated);
-    setNewText('');
+    setIsSubmitting(true);
+    setErrorMsg('');
     try {
-      localStorage.setItem('kozmo_confessions', JSON.stringify(updated));
-    } catch (e) {}
+      const res = await fetch(`${getApiUrl()}/api/confessions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          archetype: selectedArch,
+          text: cleanText,
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || 'Fısıltı gönderilemedi.');
+      }
+      const data = await res.json();
+      if (data.confession) {
+        const createdId = String(data.confession.id);
+        const echoedIds = readEchoedIds();
+        echoedIds.add(createdId);
+        writeEchoedIds(echoedIds);
+
+        const createdItem: ConfessionItem = {
+          ...data.confession,
+          id: createdId,
+          isUserEchoed: true,
+        };
+        setConfessions((prev) => [createdItem, ...prev.filter((c) => c.id !== createdId)]);
+        setNewText('');
+        playCosmicChime(soundEnabled);
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Fısıltı sunucuya iletilemedi, lütfen tekrar dene.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDownloadCard = async (conf: ConfessionItem) => {
@@ -264,20 +355,48 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
         </div>
 
         {/* İtiraflar Listesi - flex: 1 1 0%, minHeight: 0, bağımsız iç kaydırma */}
-        <div style={{
-          flex: '1 1 0%',
-          minHeight: 0,
-          overflowY: 'auto',
-          overscrollBehavior: 'contain',
-          WebkitOverflowScrolling: 'touch',
-          touchAction: 'pan-y',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
-          marginBottom: '16px',
-          paddingRight: '6px'
-        }}>
-          {filteredConfessions.length === 0 ? (
+        <div
+          data-lenis-prevent=""
+          style={{
+            flex: '1 1 0%',
+            minHeight: 0,
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+            WebkitOverflowScrolling: 'touch',
+            touchAction: 'pan-y',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            marginBottom: '16px',
+            paddingRight: '6px'
+          }}
+        >
+          {errorMsg && (
+            <div style={{
+              textAlign: 'center',
+              color: '#fca5a5',
+              fontSize: '12px',
+              padding: '10px 14px',
+              backgroundColor: 'rgba(244, 63, 94, 0.08)',
+              border: '1px solid rgba(244, 63, 94, 0.28)',
+              borderRadius: '10px',
+              flexShrink: 0
+            }}>
+              {errorMsg}
+            </div>
+          )}
+
+          {isLoading ? (
+            <div style={{
+              textAlign: 'center',
+              color: '#94a3b8',
+              fontSize: '13px',
+              padding: '32px 16px',
+              flexShrink: 0
+            }}>
+              Gece fısıltıları yükleniyor...
+            </div>
+          ) : filteredConfessions.length === 0 ? (
             <div style={{
               textAlign: 'center',
               color: '#94a3b8',
@@ -288,7 +407,9 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
               borderRadius: '12px',
               flexShrink: 0
             }}>
-              Bu arketip için henüz gece fısıltısı yok. İlk fısıltıyı sen bırakabilirsin.
+              {filter === 'ALL'
+                ? 'Henüz gece fısıltısı bırakılmadı. İlk fısıltıyı sen bırakabilirsin.'
+                : 'Bu arketip için henüz gece fısıltısı yok. İlk fısıltıyı sen bırakabilirsin.'}
             </div>
           ) : (
             filteredConfessions.map((conf) => (
@@ -303,77 +424,77 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
                   transition: 'border-color 0.2s ease'
                 }}
               >
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '8px'
-              }}>
-                <span style={{
-                  color: '#FFE699',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  letterSpacing: '0.5px'
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '8px'
                 }}>
-                  ✦ {conf.archetype}
-                </span>
-                <span style={{ color: '#64748b', fontSize: '11px' }}>
-                  {conf.timestamp}
-                </span>
-              </div>
-
-              <p style={{
-                color: '#e2e8f0',
-                fontSize: '13.5px',
-                fontStyle: 'italic',
-                margin: '0 0 12px 0',
-                lineHeight: '1.55'
-              }}>
-                &ldquo;{conf.text}&rdquo;
-              </p>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  onClick={() => handleEcho(conf.id)}
-                  style={{
-                    background: conf.isUserEchoed ? 'rgba(255, 230, 153, 0.15)' : 'transparent',
-                    border: conf.isUserEchoed ? '1px solid rgba(255, 230, 153, 0.4)' : '1px solid rgba(255, 255, 255, 0.1)',
-                    color: conf.isUserEchoed ? '#FFE699' : '#94a3b8',
-                    borderRadius: '999px',
-                    padding: '5px 12px',
+                  <span style={{
+                    color: '#FFE699',
                     fontSize: '11px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    transition: 'all 0.2s ease'
-                  }}
-                >
-                  <span>✦</span>
-                  <span>Yankıla · {conf.echoCount}</span>
-                </button>
+                    fontWeight: 600,
+                    letterSpacing: '0.5px'
+                  }}>
+                    ✦ {conf.archetype}
+                  </span>
+                  <span style={{ color: '#64748b', fontSize: '11px' }}>
+                    {conf.timestamp}
+                  </span>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDownloadCard(conf)}
-                  disabled={isExporting === conf.id}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: '#d4af37',
-                    fontSize: '11px',
-                    cursor: 'pointer',
-                    textDecoration: 'none',
-                    letterSpacing: '0.3px',
-                    fontWeight: 500
-                  }}
-                >
-                  {isExporting === conf.id ? 'Hazırlanıyor...' : 'Hikaye Kartı İndir ↗'}
-                </button>
+                <p style={{
+                  color: '#e2e8f0',
+                  fontSize: '13.5px',
+                  fontStyle: 'italic',
+                  margin: '0 0 12px 0',
+                  lineHeight: '1.55'
+                }}>
+                  &ldquo;{conf.text}&rdquo;
+                </p>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={() => handleEcho(conf.id)}
+                    style={{
+                      background: conf.isUserEchoed ? 'rgba(255, 230, 153, 0.15)' : 'transparent',
+                      border: conf.isUserEchoed ? '1px solid rgba(255, 230, 153, 0.4)' : '1px solid rgba(255, 255, 255, 0.1)',
+                      color: conf.isUserEchoed ? '#FFE699' : '#94a3b8',
+                      borderRadius: '999px',
+                      padding: '5px 12px',
+                      fontSize: '11px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    <span>✦</span>
+                    <span>Yankıla · {conf.echoCount}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadCard(conf)}
+                    disabled={isExporting === conf.id}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#d4af37',
+                      fontSize: '11px',
+                      cursor: 'pointer',
+                      textDecoration: 'none',
+                      letterSpacing: '0.3px',
+                      fontWeight: 500
+                    }}
+                  >
+                    {isExporting === conf.id ? 'Hazırlanıyor...' : 'Hikaye Kartı İndir ↗'}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            ))
           )}
         </div>
 
@@ -409,7 +530,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
               <option value="ABSÜRT İSYANKAR">Absürt İsyankar</option>
             </select>
             <span style={{ fontSize: '11px', color: '#64748b', alignSelf: 'center', letterSpacing: '0.3px' }}>
-              %100 Anonim · Kayıt Tutulmaz
+              %100 Anonim · Herkese Açık Duvar
             </span>
           </div>
 
@@ -433,23 +554,23 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
             />
             <button
               type="submit"
-              disabled={!newText.trim()}
+              disabled={newText.trim().length < 3 || isSubmitting}
               style={{
                 padding: '10px 18px',
-                background: newText.trim()
-                  ? '#FFE699'
+                background: newText.trim().length >= 3 && !isSubmitting
+                  ? '#d6b46c'
                   : 'rgba(255, 255, 255, 0.06)',
-                color: newText.trim() ? '#0a0a0c' : '#64748b',
+                color: newText.trim().length >= 3 && !isSubmitting ? '#09080d' : '#64748b',
                 border: 'none',
                 borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 600,
-                cursor: newText.trim() ? 'pointer' : 'default',
+                cursor: newText.trim().length >= 3 && !isSubmitting ? 'pointer' : 'default',
                 transition: 'all 0.2s ease',
                 whiteSpace: 'nowrap'
               }}
             >
-              Fısılda
+              {isSubmitting ? 'Gönderiliyor...' : 'Fısılda'}
             </button>
           </div>
         </form>

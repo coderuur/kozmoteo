@@ -16,7 +16,7 @@ import random
 import html
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 # Deprecation uyarısını önleyen korumalı import
 try:
@@ -1843,4 +1843,91 @@ async def record_pulse(data: PulseRecordInput, request: Request):
     if archetype:
         PULSE_COUNTER[archetype] += 1
     return {"ok": True}
+
+
+# ============================================================
+# ANONİM GECE FISILTILARI (PAYLAŞIMLI GERÇEK ZAMANLI DUVAR)
+# ============================================================
+class ConfessionCreateInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    archetype: str = Field(..., min_length=2, max_length=60)
+    text: str = Field(..., min_length=3, max_length=250)
+
+
+class ConfessionEchoInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    delta: int = Field(1, ge=-1, le=1)
+
+
+def _format_confession_row(row: models.Confession) -> dict:
+    tr_dt = (row.created_at or datetime.utcnow()) + timedelta(hours=3)
+    hour = tr_dt.hour
+    prefix = "Gece" if (hour >= 22 or hour < 5) else "Saat"
+    return {
+        "id": str(row.id),
+        "archetype": row.archetype,
+        "text": row.text,
+        "echoCount": max(0, int(row.echo_count or 0)),
+        "timestamp": f"{tr_dt.strftime('%d.%m')} · {prefix} {tr_dt.strftime('%H:%M')}",
+    }
+
+
+@app.get("/api/confessions")
+def list_confessions(db: Session = Depends(get_db)):
+    """Tüm kullanıcıların paylaştığı gerçek anonim fısıltıları listeler (sahte veri yok)."""
+    rows = (
+        db.query(models.Confession)
+        .order_by(models.Confession.id.desc())
+        .limit(100)
+        .all()
+    )
+    return {"confessions": [_format_confession_row(r) for r in rows]}
+
+
+@app.post("/api/confessions")
+def create_confession(
+    data: ConfessionCreateInput,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Yeni anonim fısıltı kaydeder ve herkesin görebileceği duvara ekler."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"confession_post:{client_ip}", max_requests=10, window_seconds=60)
+
+    clean_arch = re.sub(r"\s+", " ", data.archetype.strip())[:60]
+    clean_text = re.sub(r"\s+", " ", data.text.strip())[:250]
+    if len(clean_text) < 3:
+        raise HTTPException(status_code=400, detail="Fısıltı en az 3 karakter olmalıdır.")
+
+    row = models.Confession(
+        archetype=clean_arch,
+        text=clean_text,
+        echo_count=1,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"confession": _format_confession_row(row)}
+
+
+@app.post("/api/confessions/{confession_id}/echo")
+def echo_confession(
+    confession_id: int,
+    data: ConfessionEchoInput,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Bir fısıltının yankı (beğeni) sayısını veritabanında günceller."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"confession_echo:{client_ip}", max_requests=30, window_seconds=60)
+
+    row = db.query(models.Confession).filter(models.Confession.id == confession_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Fısıltı bulunamadı.")
+
+    row.echo_count = max(0, int(row.echo_count or 0) + data.delta)
+    db.commit()
+    db.refresh(row)
+    return {"confession": _format_confession_row(row)}
+
 

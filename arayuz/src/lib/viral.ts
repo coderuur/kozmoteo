@@ -393,50 +393,7 @@ export const evaluateSoulDuel = (
 // -------------------------------------------------------------
 // 4. KOZMİK İTİRAF & GECE FISILTILARI (CONFESSION WALL)
 // -------------------------------------------------------------
-export const INITIAL_CONFESSIONS: ConfessionItem[] = [
-  {
-    id: "c-1",
-    archetype: "HİÇLİK YOLCUSU",
-    text: "Herkes beni çok umursamaz ve soğuk sanıyor. Oysa hiçbir şeyin anlamı olmadığını düşünmek beni özgür kılmıyor, sadece geceleri ağlamamı mantıksız kılıyor.",
-    echoCount: 142,
-    timestamp: "Gece 02:41"
-  },
-  {
-    id: "c-2",
-    archetype: "GELENEK MUHAFIZI",
-    text: "Aileme ve çevreme çok dindar görünüyorum. Ama secdedeyken bazen 'Ya gökyüzü tamamen boşsa ve sadece kendime fısıldıyorsam?' korkusu tüm bedenimi titretiyor.",
-    echoCount: 289,
-    timestamp: "Gece 01:15"
-  },
-  {
-    id: "c-3",
-    archetype: "AKIŞIN USTASI",
-    text: "Her şeye 'vardır bir hayır' deyip gülümsüyorum çünkü öfkelenirsem içimdeki yıkımı durduramayacağımı çok iyi biliyorum.",
-    echoCount: 95,
-    timestamp: "Gece 03:22"
-  },
-  {
-    id: "c-4",
-    archetype: "KOZMİK RUH",
-    text: "Evrenle bir olduğumu söylüyorum ama kalabalık bir caddede yürürken kendimi bu gezegene yanlışlıkla düşmüş bir uzaylı gibi hissediyorum.",
-    echoCount: 178,
-    timestamp: "Gece 00:54"
-  },
-  {
-    id: "c-5",
-    archetype: "SARSILMAZ İRADE",
-    text: "Bana herkes 'sen kaya gibisin, sana bir şey olmaz' diyor. Oysa sadece bir kez birinin bana sarılıp 'artık güçlü olmak zorunda değilsin' demesine o kadar ihtiyacım var ki.",
-    echoCount: 312,
-    timestamp: "Gece 04:08"
-  },
-  {
-    id: "c-6",
-    archetype: "ABSÜRT İSYANKAR",
-    text: "Dünyanın saçmalığına gülüyorum ama aslında tek aradığım, bu saçmalığın içinde beni tutkuyla seven ve anlayan tek bir çift göz.",
-    echoCount: 204,
-    timestamp: "Gece 02:03"
-  }
-];
+export const INITIAL_CONFESSIONS: ConfessionItem[] = [];
 
 // -------------------------------------------------------------
 // 5. HALK DİLİYLE SEN • KOZMİK KİMLİK KARTI (VIRAL & HUMANIZE)
