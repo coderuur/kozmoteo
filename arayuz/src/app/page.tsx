@@ -713,7 +713,7 @@ export default function Home() {
             textTransform: 'uppercase',
             whiteSpace: 'nowrap'
           }}>
-            KOZMO-TEO
+            KOZMOS
           </span>
           <span className="kozmo-header-subtitle" style={{ fontSize: '11px', color: '#9e99a8', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>
             Felsefi Pusula
@@ -815,7 +815,7 @@ export default function Home() {
             Felsefi Uyum Daveti
           </h4>
           <p style={{ margin: 0, fontSize: '13px', color: '#e2e8f0', lineHeight: '1.5' }}>
-            Arkadaşın seni Kozmo-Teo uyum testine çağırdı. O <strong>"{duoInvite.archetype}" (%{duoInvite.percentage})</strong> çıktı; testi tamamla, uyumunuzu gör.
+            Arkadaşın seni Kozmos uyum testine çağırdı. O <strong>"{duoInvite.archetype}" (%{duoInvite.percentage})</strong> çıktı; testi tamamla, uyumunuzu gör.
           </p>
         </div>
       )}
@@ -2228,7 +2228,7 @@ export default function Home() {
         {/* ALT BİLGİ (FOOTER) */}
         <footer style={{ marginTop: '70px', padding: '30px 10px', textAlign: 'center', borderTop: '1px solid rgba(255, 230, 153, 0.1)' }}>
           <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px 0', letterSpacing: '1px' }}>
-            ✦ KOZMO-TEO · Bilinçaltı Felsefi Harita Platformu
+            ✦ KOZMOS · Bilinçaltı Felsefi Harita Platformu
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
             <a href="https://kozmoteo.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>

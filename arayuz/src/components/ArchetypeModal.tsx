@@ -178,7 +178,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
           <>
             <div>
               <h4 style={{ color: '#FFE699', letterSpacing: '4px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
-                ✦ KOZMO-TEO ✦
+                ✦ KOZMOS ✦
               </h4>
               <p style={{ color: '#9ca3af', letterSpacing: '2px', fontSize: '8px', margin: 0, textTransform: 'uppercase' }}>
                 Bilinçaltı İnanç Arketipi
@@ -222,7 +222,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
           <>
             <div>
               <h4 style={{ color: '#ead29c', letterSpacing: '3px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
-                KOZMO-TEO
+                KOZMOS
               </h4>
               <p style={{ color: '#c97a63', letterSpacing: '1.5px', fontSize: '8px', margin: 0, textTransform: 'uppercase', fontWeight: 'bold' }}>
                 Halk Diliyle Sen · Kimlik Kartı
@@ -316,7 +316,7 @@ export const ArchetypeModal: React.FC<ArchetypeModalProps> = ({ result, onClose,
           <>
             <div>
               <h4 style={{ color: '#ead29c', letterSpacing: '3px', fontSize: '10px', margin: '0 0 2px 0', fontWeight: 'bold' }}>
-                KOZMO-TEO
+                KOZMOS
               </h4>
               <p style={{ color: '#d6b46c', letterSpacing: '1.5px', fontSize: '8px', margin: 0, textTransform: 'uppercase' }}>
                 Tarihsel Rezonans

@@ -40,7 +40,7 @@ except Exception:
     pass
 
 app = FastAPI(
-    title="Kozmo-Teo API",
+    title="Kozmos API",
     description="Bilinçaltı İnanç Eşleştirme ve Anonim Teolojik Ağ Motoru",
     version="2.0.0"
 )
@@ -787,11 +787,11 @@ class PulseRecordInput(BaseModel):
 
 @app.get("/")
 def root():
-    return {"status": "ok", "message": "Kozmo-Teo API Calisiyor", "docs": "/docs"}
+    return {"status": "ok", "message": "Kozmos API Calisiyor", "docs": "/docs"}
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "app": "Kozmo-Teo API", "timestamp": time.time()}
+    return {"status": "ok", "app": "Kozmos API", "timestamp": time.time()}
 
 # --- KIMLIK DOGRULAMA & KOZMIK PASAPORT UÇ NOKTALARI ---
 

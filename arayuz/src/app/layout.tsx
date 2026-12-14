@@ -10,8 +10,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Kozmo-Teo | Bilinçaltı Teolojik & Ontolojik Harita',
-  description: 'Bilinçaltı Teolojik ve Ontolojik İnanç Eşleştirme Motoru',
+  title: 'Kozmos | Bilinçaltı Felsefi & Ontolojik Harita',
+  description: 'Bilinçaltı Felsefi ve Ontolojik İnanç Haritası',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },

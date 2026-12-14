@@ -180,7 +180,7 @@ export const downloadStoryCard = async (result: MatchResult): Promise<void> => {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFE58F';
   ctx.font = 'bold 36px Georgia, serif';
-  ctx.fillText('✦   K O Z M O - T E O   ✦', 540, 240);
+  ctx.fillText('✦   K O Z M O S   ✦', 540, 240);
 
   ctx.fillStyle = '#9ca3af';
   ctx.font = '22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -252,9 +252,9 @@ export const downloadStoryCard = async (result: MatchResult): Promise<void> => {
 
   await saveOrShareCanvas(
     canvas,
-    `KozmoTeo_${result.archetype.replace(/\s+/g, '_')}.png`,
-    `Kozmo-Teo: ${result.archetype}`,
-    `Benim Kozmo-Teo inanç arketipim: ${result.archetype} • %${result.similarity_percentage}! kozmoteo.vercel.app`
+    `Kozmos_${result.archetype.replace(/\s+/g, '_')}.png`,
+    `Kozmos: ${result.archetype}`,
+    `Benim Kozmos inanç arketipim: ${result.archetype} • %${result.similarity_percentage}! kozmoteo.vercel.app`
   );
 };
 
@@ -355,8 +355,8 @@ export const downloadSocraticStoryCard = async (result: MatchResult, brutal: Bru
 
   await saveOrShareCanvas(
     canvas,
-    `KozmoTeo_RuhTokadi_${result.archetype.replace(/\s+/g, '_')}.png`,
-    `Kozmo-Teo: Sokrates'in Aynası`,
+    `Kozmos_RuhTokadi_${result.archetype.replace(/\s+/g, '_')}.png`,
+    `Kozmos: Sokrates'in Aynası`,
     `Sokrates'in Aynası bana şunu dedi: "${brutal.quote}" - Kendi karanlığını çöz: kozmoteo.vercel.app`
   );
 };
@@ -382,7 +382,7 @@ export const downloadDuoStoryCard = async (
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFE58F';
   ctx.font = 'bold 36px Georgia, serif';
-  ctx.fillText('✦   K O Z M O - T E O   ✦', 540, 220);
+  ctx.fillText('✦   K O Z M O S   ✦', 540, 220);
 
   ctx.fillStyle = '#67e8f9';
   ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -537,8 +537,8 @@ export const downloadDuoStoryCard = async (
 
   await saveOrShareCanvas(
     canvas,
-    `KozmoTeo_Duo_${userResult.archetype}_${report.partnerArchetype}.png`,
-    `Kozmo-Teo: Felsefi Uyum Raporu`,
+    `Kozmos_Duo_${userResult.archetype}_${report.partnerArchetype}.png`,
+    `Kozmos: Felsefi Uyum Raporu`,
     `Bizim felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} - Seninki kaç? kozmoteo.vercel.app`
   );
 };
@@ -560,7 +560,7 @@ export const downloadConfessionCard = async (confession: ConfessionItem): Promis
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFE58F';
   ctx.font = 'bold 36px Georgia, serif';
-  ctx.fillText('✦   K O Z M O - T E O   ✦', 540, 260);
+  ctx.fillText('✦   K O Z M O S   ✦', 540, 260);
 
   ctx.fillStyle = '#c084fc';
   ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -608,8 +608,8 @@ export const downloadConfessionCard = async (confession: ConfessionItem): Promis
 
   await saveOrShareCanvas(
     canvas,
-    `KozmoTeo_Fisilti_${confession.id}.png`,
-    `Kozmo-Teo Gece Fısıltısı`,
+    `Kozmos_Fisilti_${confession.id}.png`,
+    `Kozmos Gece Fısıltısı`,
     `"${confession.text}" - Kozmik fısıltıları dinle: kozmoteo.vercel.app`
   );
 };
@@ -634,7 +634,7 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
   // Üst Başlık
   ctx.fillStyle = '#FFE58F';
   ctx.font = 'bold 36px Georgia, serif';
-  ctx.fillText('✦   K O Z M O - T E O   ✦', 540, 220);
+  ctx.fillText('✦   K O Z M O S   ✦', 540, 220);
 
   ctx.fillStyle = '#c084fc';
   ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -744,8 +744,8 @@ export const downloadHumanizedStoryCard = async (result: MatchResult): Promise<v
 
   await saveOrShareCanvas(
     canvas,
-    `KozmoTeo_Kimlik_${result.archetype.replace(/\s+/g, '_')}.png`,
-    `Kozmo-Teo Kimlik Kartım: ${result.archetype}`,
-    `Benim Kozmo-Teo kimliğim: ${persona.title} - ${result.archetype}! Seninki ne? Çöz: kozmoteo.vercel.app`
+    `Kozmos_Kimlik_${result.archetype.replace(/\s+/g, '_')}.png`,
+    `Kozmos Kimlik Kartım: ${result.archetype}`,
+    `Benim Kozmos kimliğim: ${persona.title} - ${result.archetype}! Seninki ne? Çöz: kozmoteo.vercel.app`
   );
 };

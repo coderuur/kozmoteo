@@ -1,4 +1,4 @@
-# 🌌 Kozmo-Teo: Bilinçaltı İnanç Eşleştirme & Anonim Teolojik Ağ
+# 🌌 Kozmos: Bilinçaltı İnanç Eşleştirme & Anonim Felsefi Ağ
 
 <p align="center">
   <a href="https://kozmoteo.vercel.app" target="_blank">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <strong>Kozmo-Teo</strong>, bireylerin bilinçaltındaki teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, 45 farklı felsefi ve düşünsel akımla matematiksel benzerliklerini hesaplayan ve benzer ya da zıt frekanstaki insanları ses doğrulamalı <strong>Anonim Teolojik Ağ</strong> üzerinde buluşturan tam kapsamlı bir web platformudur.
+  <strong>Kozmos</strong>, bireylerin bilinçaltındaki teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, 45 farklı felsefi ve düşünsel akımla matematiksel benzerliklerini hesaplayan ve benzer ya da zıt frekanstaki insanları ses doğrulamalı <strong>Anonim Felsefi Ağ</strong> üzerinde buluşturan tam kapsamlı bir web platformudur.
 </p>
 
 ---

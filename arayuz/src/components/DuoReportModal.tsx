@@ -45,7 +45,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
   const handleCopyShareLink = () => {
     playCosmicChime(soundEnabled);
     if (typeof window !== 'undefined') {
-      const shareText = `Bizim Kozmo-Teo felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} Bakalım seninki kaç: ${window.location.origin}`;
+      const shareText = `Bizim Kozmos felsefi uyumumuz %${report.compatibilityScore} çıktı! • ${report.title} Bakalım seninki kaç: ${window.location.origin}`;
       navigator.clipboard.writeText(shareText);
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
@@ -99,7 +99,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
         {/* Üst Başlık */}
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
-            ✦ KOZMO-TEO İLİŞKİ & DÜELLO ✦
+            ✦ KOZMOS İLİŞKİ & DÜELLO ✦
           </span>
           <h3 style={{ color: '#FFE699', fontSize: '24px', margin: '6px 0 2px 0' }}>
             {report.title}

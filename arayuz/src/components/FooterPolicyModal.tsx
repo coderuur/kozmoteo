@@ -66,7 +66,7 @@ export const FooterPolicyModal: React.FC<FooterPolicyModalProps> = ({ onClose })
               1. Sesli Canlılık Doğrulaması & Geçicilik
             </strong>
             <p style={{ margin: 0 }}>
-              Kozmo-Teo Anonim Ağı'nda yapılan ses frekansı analizi yalnızca botları engellemek ve temel ses rezonansınızı tespit etmek amacıyla kullanılır. Mikrofon kayıtları sunucularda <strong>asla kalıcı olarak saklanmaz</strong>; spektral frekans analizi tamamlandığı salisede tamamen silinir.
+              Kozmos Anonim Ağı'nda yapılan ses frekansı analizi yalnızca botları engellemek ve temel ses rezonansınızı tespit etmek amacıyla kullanılır. Mikrofon kayıtları sunucularda <strong>asla kalıcı olarak saklanmaz</strong>; spektral frekans analizi tamamlandığı salisede tamamen silinir.
             </p>
           </div>
 
