@@ -59,11 +59,6 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
   onCloseRef.current = onClose;
 
   useEffect(() => {
-    // Eski yerel sahte fısıltı önbelleğini temizle
-    try {
-      localStorage.removeItem('kozmo_confessions');
-    } catch {}
-
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -86,6 +81,31 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
   const fetchConfessions = useCallback(async (silent = false) => {
     if (!silent) setIsLoading(true);
     try {
+      // Başka bir cihazda/tarayıcıda hâlâ eski yerel fısıltı varsa (sahte c-1..c-6 hariç) otomatik sunucuya taşı
+      const FAKE_IDS = new Set(['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6']);
+      try {
+        const legacyRaw = localStorage.getItem('kozmo_confessions');
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyParsed)) {
+            const realLocal = legacyParsed.filter(
+              (item: any) => item && !FAKE_IDS.has(String(item.id)) && typeof item.text === 'string' && item.text.trim().length >= 3
+            );
+            for (const item of realLocal) {
+              await fetch(`${getApiUrl()}/api/confessions`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  archetype: String(item.archetype || 'KOZMİK RUH').slice(0, 60),
+                  text: item.text.trim().slice(0, 250),
+                }),
+              }).catch(() => {});
+            }
+          }
+          localStorage.removeItem('kozmo_confessions');
+        }
+      } catch {}
+
       const res = await fetch(`${getApiUrl()}/api/confessions`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Sunucuya bağlanılamadı.');
       const data = await res.json();
