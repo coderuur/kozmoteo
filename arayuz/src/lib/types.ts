@@ -50,6 +50,7 @@ export interface MatchSessionData {
   similarity_percentage?: number;
   greeting: string;
   match_type?: string;
+  is_real_user?: boolean;
 }
 
 export interface VoiceVerificationResult {

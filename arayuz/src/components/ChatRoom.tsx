@@ -31,6 +31,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
   const [isRevealed, setIsRevealed] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
+  const myClientIdRef = useRef<string>(`cid_${Math.random().toString(36).slice(2, 10)}`);
 
   const scrollToBottom = () => {
     if (chatScrollRef.current) {
@@ -56,25 +57,38 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
         try {
           const data = JSON.parse(event.data);
           if (data.type === 'message') {
-            if (data.sender === 'partner') {
+            const isFromOtherRealUser =
+              data.sender === 'user' &&
+              Boolean(data.sender_client_id) &&
+              data.sender_client_id !== myClientIdRef.current;
+
+            const normalizedMsg: ChatMessageItem = isFromOtherRealUser
+              ? {
+                  ...data,
+                  sender: 'partner',
+                  sender_name: session.partner_name || data.sender_name || 'Anonim Yolcu',
+                }
+              : data;
+
+            if (normalizedMsg.sender === 'partner') {
               setIsPartnerTyping(false);
             }
             setMessages(prev => {
-              if (prev.some(m => String(m.id) === String(data.id))) return prev;
+              if (prev.some(m => String(m.id) === String(normalizedMsg.id))) return prev;
               // Kullanıcının iyimser (optimistic) eklenen mesajı sunucudan döndüyse çiftleme, mevcut kaydı güncelle
-              if (data.sender === 'user') {
+              if (normalizedMsg.sender === 'user') {
                 const optIdx = prev.findIndex(
-                  m => m.sender === 'user' && String(m.id).startsWith('u-') && m.text.trim() === String(data.text || '').trim()
+                  m => m.sender === 'user' && String(m.id).startsWith('u-') && m.text.trim() === String(normalizedMsg.text || '').trim()
                 );
                 if (optIdx !== -1) {
                   const next = [...prev];
-                  next[optIdx] = { ...next[optIdx], id: data.id };
+                  next[optIdx] = { ...next[optIdx], id: normalizedMsg.id };
                   return next;
                 }
               }
-              return [...prev, data];
+              return [...prev, normalizedMsg];
             });
-            if (data.sender === 'partner') {
+            if (normalizedMsg.sender === 'partner') {
               playTone(480, 'sine', 0.5, soundEnabled);
             }
           } else if (data.type === 'reveal') {
@@ -152,7 +166,9 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
     setMessages(prev => [...prev, userMsg]);
-    setIsPartnerTyping(true);
+    if (!session.is_real_user) {
+      setIsPartnerTyping(true);
+    }
 
     try {
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -161,6 +177,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           session_id: session.session_id,
           sender: 'user',
           sender_name: 'Sen',
+          sender_client_id: myClientIdRef.current,
           text: cleanText
         }));
       } else {
@@ -173,6 +190,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           body: JSON.stringify({
             session_id: session.session_id,
             sender_name: 'Sen',
+            sender_client_id: myClientIdRef.current,
             text: cleanText
           })
         });

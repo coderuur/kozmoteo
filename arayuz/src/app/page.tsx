@@ -157,11 +157,15 @@ export default function Home() {
 
   // Sosyal Tanışma & Anonim Ağ Durumları
   const [socialStep, setSocialStep] = useState<
-    'none' | 'opt-in' | 'intent' | 'user-gender' | 'voice-verify' | 'target-gender' | 'belief-preference' | 'matching' | 'matched' | 'chat' | 'revealed'
+    'none' | 'opt-in' | 'intent' | 'user-gender' | 'voice-verify' | 'target-gender' | 'belief-preference' | 'matching' | 'no-match' | 'matched' | 'chat' | 'revealed'
   >('none');
   const [intent, setIntent] = useState<'friend' | 'flirt' | null>(null);
   const [userGender, setUserGender] = useState<'male' | 'female' | null>(null);
   const [targetGender, setTargetGender] = useState<'male' | 'female' | 'any'>('any');
+  const [matchPref, setMatchPref] = useState<'similar' | 'opposite'>('similar');
+  const [queueSecondsLeft, setQueueSecondsLeft] = useState<number>(25);
+  const [queueCount, setQueueCount] = useState<number>(1);
+  const [queueTicketId, setQueueTicketId] = useState<string | null>(null);
 
   // Eşleşme ve Sohbet Odası State'leri
   const [matchSession, setMatchSession] = useState<MatchSessionData | null>(null);
@@ -472,16 +476,46 @@ export default function Home() {
     setIsAiLoading(false);
   };
 
-  // Anonim Eşleşme Başlatma
-  const startMatching = async (pref: 'similar' | 'opposite') => {
-    setSocialStep('matching');
-    playTone(432, 'triangle', 2.0, soundEnabled);
+  // Canlı Kuyruk: 25 saniye gerçek insan ara, bulunamazsa açıkça sor
+  const openMatchedSession = (data: MatchSessionData) => {
+    setMatchSession(data);
+    setInitialMessages([{
+      id: 'm-1',
+      sender: data.is_real_user ? 'system' : 'partner',
+      sender_name: data.is_real_user ? 'Kozmos Ağı' : data.partner_name,
+      text: data.greeting,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    }]);
+    playCosmicChime(soundEnabled);
+    setSocialStep('matched');
+  };
+
+  const leaveLiveQueue = async (ticketId?: string | null) => {
+    const tid = ticketId || queueTicketId;
+    if (!tid) return;
+    setQueueTicketId(null);
     try {
-      const res = await fetch(`${getApiUrl()}/api/match/anonymous`, {
+      await fetch(`${getApiUrl()}/api/match/queue/leave/${encodeURIComponent(tid)}`, { method: 'POST' });
+    } catch {}
+  };
+
+  const startMatching = async (pref: 'similar' | 'opposite') => {
+    setMatchPref(pref);
+    setQueueSecondsLeft(25);
+    setQueueCount(1);
+    setSocialStep('matching');
+    playTone(432, 'triangle', 1.4, soundEnabled);
+
+    const ticketId = `t_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    setQueueTicketId(ticketId);
+
+    try {
+      const res = await fetch(`${getApiUrl()}/api/match/queue/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: 'Kozmik Yolcu',
+          ticket_id: ticketId,
+          username: currentUser?.username || 'Kozmik Yolcu',
           gender: userGender || 'male',
           target_gender: targetGender,
           intent: intent || 'friend',
@@ -490,39 +524,103 @@ export default function Home() {
         })
       });
       const data = await res.json();
-      if (res.ok && data.session_id) {
-        setMatchSession(data);
-        setInitialMessages([{
-          id: 'm-1',
-          sender: 'partner',
-          sender_name: data.partner_name,
-          text: data.greeting,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }]);
-        playCosmicChime(soundEnabled);
-        setSocialStep('matched');
-      } else {
-        throw new Error("Eşleşme sunucu hatası");
+      if (res.ok && data.status === 'matched' && data.session) {
+        setQueueTicketId(null);
+        openMatchedSession(data.session);
+        return;
       }
-    } catch (e) {
-      const mockSession: MatchSessionData = {
+      if (res.ok && data.status === 'waiting') {
+        setQueueCount(Number(data.queue_count || 1));
+        return;
+      }
+      throw new Error('Kuyruk bağlantı hatası');
+    } catch {
+      setQueueTicketId(null);
+      setSocialStep('no-match');
+    }
+  };
+
+  // Canlı kuyruk polling + 25 saniye geri sayım
+  useEffect(() => {
+    if (socialStep !== 'matching' || !queueTicketId) return;
+
+    let cancelled = false;
+    const countdownTimer = window.setInterval(() => {
+      setQueueSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(countdownTimer);
+          if (!cancelled) {
+            leaveLiveQueue(queueTicketId);
+            setSocialStep('no-match');
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    const pollTimer = window.setInterval(async () => {
+      if (cancelled) return;
+      try {
+        const res = await fetch(`${getApiUrl()}/api/match/queue/status/${encodeURIComponent(queueTicketId)}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.status === 'matched' && data.session) {
+          window.clearInterval(countdownTimer);
+          window.clearInterval(pollTimer);
+          setQueueTicketId(null);
+          openMatchedSession(data.session);
+        } else if (typeof data.queue_count === 'number') {
+          setQueueCount(data.queue_count);
+        }
+      } catch {}
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(countdownTimer);
+      window.clearInterval(pollTimer);
+    };
+  }, [socialStep, queueTicketId]);
+
+  // Kullanıcının açık seçimiyle Yapay Yolcu sohbetini başlat
+  const startAiCompanionChat = async () => {
+    await leaveLiveQueue();
+    setSocialStep('matching');
+    setQueueTicketId(null);
+    playTone(432, 'triangle', 1.2, soundEnabled);
+    try {
+      const res = await fetch(`${getApiUrl()}/api/match/anonymous`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: currentUser?.username || 'Kozmik Yolcu',
+          gender: userGender || 'male',
+          target_gender: targetGender,
+          intent: intent || 'friend',
+          preference: matchPref,
+          vector: compressVectorTo5D(vector, categoryMap)
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.session_id) {
+        openMatchedSession(data);
+      } else {
+        throw new Error('Eşleşme sunucu hatası');
+      }
+    } catch {
+      openMatchedSession({
         session_id: 'kozmo_yerel',
         partner_name: 'Kozmik Yolcu #482',
         partner_archetype: 'AKIŞIN USTASI',
         partner_gender: targetGender === 'female' ? 'female' : 'male',
         compatibility: 93,
-        greeting: 'Selam olsun yolcu. Kozmosun sonsuzluğunda senin frekansınla karşılaştım.'
-      };
-      setMatchSession(mockSession);
-      setInitialMessages([{
-        id: 'm-1',
-        sender: 'partner',
-        sender_name: mockSession.partner_name,
-        text: mockSession.greeting,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }]);
-      playCosmicChime(soundEnabled);
-      setSocialStep('matched');
+        is_real_user: false,
+        greeting: 'Selam yolcu, hoş geldin. Test sonucu nasıl hissettirdi?'
+      });
     }
   };
 
@@ -1827,16 +1925,69 @@ export default function Home() {
               )}
 
               {socialStep === 'matching' && (
-                <div style={{ backgroundColor: '#07060b', padding: '30px', borderRadius: '8px', border: '1px dashed #D4AF37', textAlign: 'center' }}>
-                  <div style={{ width: '40px', height: '40px', border: '3px solid #D4AF37', borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto 15px auto', animation: 'spin 1s linear infinite' }}></div>
-                  <h4 style={{ color: '#FFE699', marginBottom: '5px' }}>Kozmik Frekanslar Taranıyor...</h4>
-                  <p style={{ color: '#9ca3af', fontSize: '12px' }}>Frekansına uygun anonim bilinç aranıyor...</p>
+                <div style={{ backgroundColor: '#07060b', padding: '28px 20px', borderRadius: '10px', border: '1px dashed rgba(214, 180, 108, 0.45)', textAlign: 'center' }}>
+                  <div style={{ width: '38px', height: '38px', border: '3px solid #d6b46c', borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto 14px auto', animation: 'spin 1s linear infinite' }}></div>
+                  <h4 style={{ color: '#ead29c', marginBottom: '6px' }}>Canlı Kuyrukta Gerçek İnsan Aranıyor...</h4>
+                  <p style={{ color: '#9e99a8', fontSize: '12.5px', margin: '0 0 8px 0' }}>
+                    Kalan süre: <strong style={{ color: '#ead29c' }}>{queueSecondsLeft} sn</strong> · Şu an kuyrukta <strong style={{ color: '#f2efe9' }}>{queueCount}</strong> kişi var
+                  </p>
+                  <p style={{ color: '#6e6a78', fontSize: '11.5px', margin: '0 0 16px 0' }}>
+                    Başka bir gerçek kullanıcı bağlandığı anda ikiniz doğrudan canlı odaya alınacaksınız.
+                  </p>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        leaveLiveQueue();
+                        setSocialStep('belief-preference');
+                      }}
+                      style={{ padding: '8px 16px', backgroundColor: 'transparent', border: '1px solid rgba(242, 239, 233, 0.16)', color: '#9e99a8', borderRadius: '8px', cursor: 'pointer', fontSize: '12px' }}
+                    >
+                      Aramayı İptal Et
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {socialStep === 'no-match' && (
+                <div style={{ backgroundColor: '#07060b', padding: '26px 20px', borderRadius: '10px', border: '1px solid rgba(214, 180, 108, 0.34)', textAlign: 'center' }}>
+                  <h4 style={{ color: '#ead29c', margin: '0 0 8px 0', fontSize: '16px' }}>
+                    Şu An Çevrimiçi Gerçek Eşleşme Bulunamadı
+                  </h4>
+                  <p style={{ color: '#9e99a8', fontSize: '13px', lineHeight: 1.55, margin: '0 0 18px 0' }}>
+                    Şu an senin filtrenle eşleşen başka bir çevrimiçi kullanıcı beklemiyor. İstersen 25 saniye daha bekleyebilir ya da şimdilik yapay sohbet arkadaşıyla konuşabilirsin.
+                  </p>
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => startMatching(matchPref)}
+                      style={{ padding: '11px 20px', backgroundColor: '#d6b46c', color: '#09080d', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '13px' }}
+                    >
+                      25 Saniye Daha Ara
+                    </button>
+                    <button
+                      type="button"
+                      onClick={startAiCompanionChat}
+                      style={{ padding: '11px 18px', backgroundColor: '#181523', color: '#ead29c', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', fontSize: '13px' }}
+                    >
+                      Yapay Yolcuyla Sohbet Et
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSocialStep('none')}
+                      style={{ padding: '11px 14px', backgroundColor: 'transparent', color: '#9e99a8', border: '1px solid rgba(242, 239, 233, 0.12)', borderRadius: '8px', cursor: 'pointer', fontSize: '12px' }}
+                    >
+                      Vazgeç
+                    </button>
+                  </div>
                 </div>
               )}
 
               {socialStep === 'matched' && matchSession && (
                 <div style={{ backgroundColor: '#07060b', padding: '25px', borderRadius: '8px', border: '1px solid #D4AF37', textAlign: 'center' }}>
-                  <p style={{ color: '#10b981', fontSize: '13px', marginBottom: '8px', fontWeight: 'bold' }}>✓ EŞLEŞME BAŞARILI</p>
+                  <p style={{ color: matchSession.is_real_user ? '#6fa894' : '#ead29c', fontSize: '12.5px', marginBottom: '8px', fontWeight: 'bold', letterSpacing: '1px' }}>
+                    {matchSession.is_real_user ? '✓ GERÇEK İNSANLA CANLI EŞLEŞME' : '✦ YAPAY SOHBET ARKADAŞI'}
+                  </p>
                   <h3 style={{ color: '#f8fafc', fontSize: '20px', margin: '5px 0' }}>{matchSession.partner_name}</h3>
                   <p style={{ color: '#FFE699', fontSize: '14px', marginBottom: '10px' }}>Arketip: <strong>{matchSession.partner_archetype}</strong></p>
                   <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '20px' }}>Teolojik Uyum Skoru: <span style={{ color: '#FFE699', fontSize: '18px', fontWeight: 'bold' }}>%{matchSession.compatibility}</span></p>

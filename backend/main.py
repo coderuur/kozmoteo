@@ -124,8 +124,9 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
-# GERÇEK KULLANICI BEKLEME ODASI (Matchmaking Queue)
+# GERÇEK KULLANICI BEKLEME ODASI (Canlı P2P Matchmaking Queue)
 MATCHMAKING_QUEUE: list[dict] = []
+MATCHMAKING_RESULTS: dict[str, dict] = {}
 
 def _validate_unit_floats(vals: list[float]) -> list[float]:
     cleaned = []
@@ -177,6 +178,7 @@ class AIRequest(BaseModel):
 
 class AnonymousMatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    ticket_id: str | None = Field(default=None, max_length=64)
     username: str = Field(default="Anonim Yolcu", max_length=40)
     gender: str = Field(default="male", pattern="^(male|female)$")
     target_gender: str = Field(default="any", pattern="^(male|female|any)$")
@@ -193,6 +195,7 @@ class SendMessageRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     session_id: str = Field(..., min_length=1, max_length=64)
     sender_name: str = Field(..., min_length=1, max_length=40)
+    sender_client_id: str | None = Field(default=None, max_length=64)
     text: str = Field(..., min_length=1, max_length=500)
 
 MOCK_RELIGIONS = {
@@ -1181,6 +1184,169 @@ async def verify_user(
         "message": result["message"]
     }
 
+def _cleanup_matchmaking_state():
+    global MATCHMAKING_QUEUE, MATCHMAKING_RESULTS
+    now = time.time()
+    MATCHMAKING_QUEUE = [q for q in MATCHMAKING_QUEUE if now - q.get("last_seen", q.get("joined_at", 0)) < 45]
+    expired_keys = [k for k, v in MATCHMAKING_RESULTS.items() if now - v.get("created_at", 0) > 120]
+    for k in expired_keys:
+        MATCHMAKING_RESULTS.pop(k, None)
+
+
+def _normalize_5d(vec: list[float]) -> list[float]:
+    if len(vec) > 5:
+        chunk = len(vec) // 5
+        return [sum(vec[i * chunk:(i + 1) * chunk]) / chunk for i in range(5)]
+    if len(vec) < 5:
+        return [0.5, 0.5, 0.5, 0.5, 0.5]
+    return list(vec)
+
+
+@app.post("/api/match/queue/join")
+def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Session = Depends(get_db)):
+    """Gerçek insan eşleşmesi için canlı bekleme kuyruğuna katılır; uygun biri bekliyorsa anında P2P oda kurar."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"queue_join:{client_ip}", max_requests=30, window_seconds=60)
+    _cleanup_matchmaking_state()
+
+    ticket_id = (req.ticket_id or f"t_{uuid.uuid4().hex[:12]}").strip()[:64]
+    clean_username = html.escape(req.username.strip()[:30]) or "Anonim Yolcu"
+    user_5d = _normalize_5d(req.vector)
+
+    # Aynı ticket zaten kuyruktaysa önce çıkar (çift kayıt önle)
+    global MATCHMAKING_QUEUE
+    MATCHMAKING_QUEUE = [q for q in MATCHMAKING_QUEUE if q.get("ticket_id") != ticket_id]
+
+    matched_waiter = None
+    for idx, waiter in enumerate(MATCHMAKING_QUEUE):
+        if waiter.get("ticket_id") == ticket_id:
+            continue
+        gender_ok = (req.target_gender == "any" or req.target_gender == waiter["gender"]) and (
+            waiter["target_gender"] == "any" or waiter["target_gender"] == req.gender
+        )
+        intent_ok = req.intent == waiter["intent"]
+        if gender_ok and intent_ok:
+            matched_waiter = MATCHMAKING_QUEUE.pop(idx)
+            break
+
+    if matched_waiter:
+        session_id = f"kozmo_{uuid.uuid4().hex[:10]}"
+        room_secret = generate_token()
+        sim = calculate_true_similarity(user_5d, matched_waiter["vector"])
+        final_score = min(99, max(40, round(sim * 100)))
+
+        match_session = models.MatchSession(
+            id=session_id,
+            user1_name=clean_username,
+            user2_name=matched_waiter["username"],
+            user2_archetype="GERÇEK YOLCU",
+            user2_gender=matched_waiter["gender"],
+            compatibility=final_score,
+            intent=req.intent,
+            is_revealed=False,
+            is_ai_companion=False,
+            room_secret=room_secret,
+        )
+        db.add(match_session)
+
+        greeting = "✦ Canlı bağlantı kuruldu! İki gerçek kozmik zihin şu an aynı odada."
+        initial_msg = models.ChatMessage(
+            session_id=session_id,
+            sender="system",
+            sender_name="Kozmos Ağı",
+            text=greeting,
+            timestamp=datetime.utcnow(),
+        )
+        db.add(initial_msg)
+        db.commit()
+
+        # Bekleyen kullanıcı için eşleşme bilgisini bırak
+        MATCHMAKING_RESULTS[matched_waiter["ticket_id"]] = {
+            "created_at": time.time(),
+            "session": {
+                "session_id": session_id,
+                "room_token": room_secret,
+                "partner_name": clean_username,
+                "partner_archetype": "GERÇEK YOLCU",
+                "partner_gender": req.gender,
+                "compatibility": final_score,
+                "intent": req.intent,
+                "greeting": greeting,
+                "is_real_user": True,
+            },
+        }
+
+        return {
+            "status": "matched",
+            "ticket_id": ticket_id,
+            "session": {
+                "session_id": session_id,
+                "room_token": room_secret,
+                "partner_name": matched_waiter["username"],
+                "partner_archetype": "GERÇEK YOLCU",
+                "partner_gender": matched_waiter["gender"],
+                "compatibility": final_score,
+                "intent": req.intent,
+                "greeting": greeting,
+                "is_real_user": True,
+            },
+        }
+
+    # Kimse beklemiyorsa kuyruğa ekle
+    now = time.time()
+    MATCHMAKING_QUEUE.append({
+        "ticket_id": ticket_id,
+        "username": clean_username,
+        "gender": req.gender,
+        "target_gender": req.target_gender,
+        "intent": req.intent,
+        "preference": req.preference,
+        "vector": user_5d,
+        "joined_at": now,
+        "last_seen": now,
+    })
+
+    return {
+        "status": "waiting",
+        "ticket_id": ticket_id,
+        "queue_count": len(MATCHMAKING_QUEUE),
+    }
+
+
+@app.get("/api/match/queue/status/{ticket_id}")
+def get_live_match_queue_status(ticket_id: str):
+    """Bekleyen kullanıcının gerçek biriyle eşleşip eşleşmediğini kontrol eder."""
+    _cleanup_matchmaking_state()
+    clean_ticket = ticket_id.strip()[:64]
+
+    if clean_ticket in MATCHMAKING_RESULTS:
+        result_entry = MATCHMAKING_RESULTS.pop(clean_ticket)
+        return {
+            "status": "matched",
+            "session": result_entry["session"],
+        }
+
+    now = time.time()
+    for waiter in MATCHMAKING_QUEUE:
+        if waiter.get("ticket_id") == clean_ticket:
+            waiter["last_seen"] = now
+            break
+
+    return {
+        "status": "waiting",
+        "queue_count": len(MATCHMAKING_QUEUE),
+    }
+
+
+@app.post("/api/match/queue/leave/{ticket_id}")
+def leave_live_match_queue(ticket_id: str):
+    """Kullanıcı beklemeyi iptal ettiğinde veya AI'a geçtiğinde kuyruktan çıkarır."""
+    global MATCHMAKING_QUEUE
+    clean_ticket = ticket_id.strip()[:64]
+    MATCHMAKING_QUEUE = [q for q in MATCHMAKING_QUEUE if q.get("ticket_id") != clean_ticket]
+    return {"ok": True}
+
+
 @app.post("/api/match/anonymous")
 def match_anonymous(req: AnonymousMatchRequest, request: Request, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
@@ -1551,6 +1717,7 @@ async def _persist_and_broadcast_chat(req: SendMessageRequest, session: models.M
         "id": user_msg.id,
         "sender": "user",
         "sender_name": clean_sender,
+        "sender_client_id": req.sender_client_id,
         "text": clean_text,
         "time": _format_tr_time(user_msg.timestamp)
     }
@@ -1673,11 +1840,13 @@ async def websocket_chat_endpoint(
                 data = json.loads(raw_data)
                 text_val = data.get("text", "")
                 sender_name = data.get("sender_name", "Anonim")
+                sender_client_id = data.get("sender_client_id")
                 if text_val.strip():
                     await _persist_and_broadcast_chat(
                         SendMessageRequest(
                             session_id=session_id,
                             sender_name=str(sender_name)[:40],
+                            sender_client_id=str(sender_client_id)[:64] if sender_client_id else None,
                             text=str(text_val)[:500]
                         ),
                         session,
