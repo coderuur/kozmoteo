@@ -1393,57 +1393,25 @@ export default function Home() {
               >
                 ✦ Hikaye Kartını İndir
               </button>
-              <button
-                type="button"
-                onClick={() => setShowOppositeDuel(true)}
-                style={{
-                  padding: '14px 22px',
-                  backgroundColor: 'rgba(212, 175, 55, 0.12)',
-                  border: '1px solid rgba(212, 175, 55, 0.45)',
-                  color: '#FFE699',
-                  cursor: 'pointer',
-                  borderRadius: '999px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                Zıt Filozofla 3 Tur Düello
-              </button>
-              <button
+              <MagneticButton
                 type="button"
                 onClick={() => setShowDuelModal(true)}
                 style={{
-                  padding: '14px 22px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#f8fafc',
+                  padding: '14px 26px',
+                  backgroundColor: 'rgba(201, 122, 99, 0.18)',
+                  border: '1.5px solid #c97a63',
+                  color: '#fde6dc',
                   cursor: 'pointer',
                   borderRadius: '999px',
-                  fontSize: '13px',
-                  fontWeight: 500,
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  letterSpacing: '0.3px',
+                  boxShadow: '0 10px 24px rgba(201, 122, 99, 0.22)',
                   transition: 'all 0.2s ease'
                 }}
               >
-                Arkadaşına Meydan Oku
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSaveResultToPassport()}
-                style={{
-                  padding: '14px 22px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#f8fafc',
-                  cursor: 'pointer',
-                  borderRadius: '999px',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                Pasaportuma Kaydet
-              </button>
+                ✦ Arkadaşına Meydan Oku
+              </MagneticButton>
             </div>
 
             {/* Gelecekteki Kendine Mektup Kapsülü */}
