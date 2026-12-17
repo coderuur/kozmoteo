@@ -2076,3 +2076,152 @@ def echo_confession(
     return {"confession": _format_confession_row(row)}
 
 
+# ============================================================
+# SOKRATES'İN MAHKEMESİ — GERÇEK FELSEFİ YÜZLEŞME ENDPOİNTİ
+# ============================================================
+class SocraticTrialRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    philosopher: str = Field(..., min_length=2, max_length=120)
+    challenge: str = Field(..., min_length=5, max_length=600)
+    user_response: str = Field(..., min_length=1, max_length=600)
+    archetype: str = Field("", max_length=120)
+    belief_name: str = Field("", max_length=160)
+
+
+def _evaluate_socratic_locally(philosopher: str, user_response: str) -> dict:
+    """Gemini erişilemediğinde kullanıcının yazdığı cevabı gerçekten okuyup felsefi tepki üretir."""
+    clean = re.sub(r"\s+", " ", user_response.strip())
+    lower = clean.lower()
+    words = [w.strip(".,!?;:\"'()[]") for w in clean.split() if w.strip(".,!?;:\"'()[]")]
+    quoted = clean[:90] + ("..." if len(clean) > 90 else "")
+
+    # 1. Anlamsız / rastgele tuşlama / aşırı kısa geçiştirme tespiti
+    alpha_only = re.sub(r"[^a-zçğıöşü]", "", lower)
+    is_gibberish = (
+        len(alpha_only) < 3
+        or (len(alpha_only) >= 5 and len(set(alpha_only)) <= 2)
+        or bool(re.search(r"(asdf|qwer|zxcv|jkl|1234)", lower))
+    )
+    is_evasive = any(k in lower for k in ["sanane", "boşver", "bosver", "umrumda", "banane", "ne bileyim", "yok", "hiçbi", "hicbi"])
+
+    if is_gibberish:
+        return {
+            "stance": "playful_push",
+            "verdict": f'{philosopher} kaşlarını kaldırıp sana baktı: "{quoted}" bir savunma değil, sorudan kaçış. Kelimelerin arkasına saklanmadan gerçekten ne düşündüğünü tek bir dürüst cümleyle söyle.',
+            "follow_up": "Gerçekten tek bir cümleyle kendini savunmak zorunda kalsan ne derdin?",
+        }
+
+    if is_evasive and len(words) <= 5:
+        return {
+            "stance": "playful_push",
+            "verdict": f'{philosopher} hafifçe gülümsedi: "{quoted}" diyerek kapıyı kapatıyorsun ama kayıtsızlık bile bir tercihtir. Soruyu geçiştirmek seni cevaptan kurtarmaz; sadece sessizce başka bir şey seçtiğini gösterir.',
+            "follow_up": "Bu soruyu ciddiye almaktan seni alıkoyan şey ne — yorgunluk mu, yoksa vereceğin cevaptan çekinmen mi?",
+        }
+
+    if "bilmiyorum" in lower or "emin değil" in lower or "emin degil" in lower or "kararsız" in lower:
+        return {
+            "stance": "respect",
+            "verdict": f'{philosopher} başını ağır ağır salladı: "{quoted}" demen, ezberden konuşan bin kişiden daha dürüst. Bilmediğini açıkça kabul etmek cehalet değil; gerçek felsefenin başladığı tam o eşiktir.',
+            "follow_up": "Peki bilmediğin bu karanlıkta kararlarını yine de neye dayanarak veriyorsun?",
+        }
+
+    # 2. Somut felsefi eksen tespiti
+    themes = [
+        (["kalp", "his", "duygu", "sevgi", "vicdan", "sezgi", "aşk", "ask", "merhamet", "ruh"],
+         "duygu ve içsel sezgi",
+         f'{philosopher} sözünü kesmeden dinledi: "{quoted}" diyerek pusulayı kalbe ve sezgiye çeviriyorsun. Bu samimi bir zemin; ancak hislerimiz zamanla değiştiğinde hakikat de onunla birlikte değişir mi?',
+         "Kalbini dinlediğin bir anda yanıldığını fark etsen, yine de aynı pusulaya güvenir miydin?"),
+        (["akıl", "akil", "mantık", "mantik", "bilim", "kanıt", "kanit", "gerçek", "gercek", "deney", "gözlem", "gozlem", "düşün", "dusun"],
+         "akıl ve sorgulama",
+         f'{philosopher} dikkatle not düştü: "{quoted}" sözün aklı ve sınanabilirliği merkeze koyuyor. Sağlam bir kale kuruyorsun; fakat sadece ölçülebilir olana sığmayan anlam, kayıp ve sevgi gibi alanları nereye koyacaksın?',
+         "Aklın açıklayamadığı ama bütün ağırlığıyla hissettiğin bir şeyi sırf kanıtlanamıyor diye yok sayabilir misin?"),
+        (["özgür", "ozgur", "kendi", "seçim", "secim", "irade", "anlam", "yaşa", "yasa", "yarat", "benim"],
+         "bireysel özgürlük ve irade",
+         f'{philosopher} gözlerinin içine baktı: "{quoted}" diyerek anlamı dışarıda aramak yerine kendi iradene yaslanıyorsun. Cesur bir duruş; ama kendi kurduğun bu anlamın yükünü yalnız başına ne kadar taşıyabilirsin?',
+         "Hiç kimse seni alkışlamasa ve kimse şahit olmasa, seçtiğin bu değer yine de aynı ağırlıkta kalır mı?"),
+        (["tanrı", "tanri", "allah", "yaratıcı", "yaratici", "kader", "inanç", "inanc", "iman", "dua", "kutsal"],
+         "inanç ve aşkınlık",
+         f'{philosopher} sakin bir sesle karşılık verdi: "{quoted}" diyerek kendini aşan daha büyük bir düzene yaslanıyorsun. Bu insana derin bir sükûnet verir; fakat inancın gerçekten kendi aradığın mı, yoksa sana hazır sunulan mı?',
+         "İnandığın şeyin en zorlu sorusuyla baş başa kaldığında cevabın hâlâ aynı netlikte mi?"),
+        (["acı", "aci", "ölüm", "olum", "zaman", "doğa", "doga", "evren", "döngü", "dongu", "denge", "hayat", "insan"],
+         "varoluş ve doğa",
+         f'{philosopher} başını hafifçe eğdi: "{quoted}" cümlen, hayatın kırılganlığını inkâr etmeden onunla yüzleştiğini gösteriyor. Süslü teselliler yerine gerçeğin ağırlığını taşımak az bulunur bir olgunluktur.',
+         "Bu kabul ediş seni hayattan geri mi çekiyor, yoksa yaşadığın anı daha mı kıymetli kılıyor?"),
+    ]
+
+    for keywords, _label, verdict_text, follow_up in themes:
+        if any(k in lower for k in keywords):
+            return {
+                "stance": "respect" if len(words) >= 5 else "challenge",
+                "verdict": verdict_text,
+                "follow_up": follow_up,
+            }
+
+    # 3. Özgün / serbest cevap — kullanıcının kendi sözünü doğrudan merkeze alarak yanıtla
+    if len(words) < 4:
+        return {
+            "stance": "challenge",
+            "verdict": f'{philosopher} kısa cevabını tarttı: "{quoted}" diyorsun ama bunun altını doldurmuyorsun. Tek birkaç kelimeyle hüküm vermek kolaydır; asıl mesele bu sözün arkasında hangi gerekçeyle durduğun.',
+            "follow_up": f'"{quoted}" düşünceni bir adım daha açsan, seni bu sonuca götüren deneyim neydi?',
+        }
+
+    return {
+        "stance": "respect",
+        "verdict": f'{philosopher} cevabını dikkatle okudu: "{quoted}" derken kalıp bir yanıt vermek yerine kendi cümleni kurmuşsun. Ancak her iddianın görünmeyen bir karşıtı vardır; bu sözünü sarsabilecek en güçlü itirazı düşündün mü?',
+        "follow_up": "Kendi kurduğun bu savunmaya en sert eleştiriyi yine sen yapacak olsan ne söylerdin?",
+    }
+
+
+@app.post("/api/socratic-trial")
+async def evaluate_socratic_trial(data: SocraticTrialRequest, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"socratic:{client_ip}", max_requests=20, window_seconds=60)
+
+    safe_philosopher = sanitize_prompt_input(data.philosopher, 120) or "Sokrates"
+    safe_challenge = sanitize_prompt_input(data.challenge, 600)
+    safe_response = sanitize_prompt_input(data.user_response, 600)
+    safe_archetype = sanitize_prompt_input(data.archetype, 120)
+    safe_belief = sanitize_prompt_input(data.belief_name, 160)
+
+    system_prompt = (
+        f"Sen filozof {safe_philosopher} rolünde keskin zekâlı, samimi ve düşündürücü bir felsefi muhatapsın. "
+        "Kullanıcı senin meydan okumana kendi cevabını yazdı. "
+        "KURALLAR:\n"
+        "- Kullanıcının yazdığı cevabı GERÇEKTEN OKU ve içindeki somut fikre veya kelimelere doğrudan atıf yap.\n"
+        "- Asla her cevaba uyabilecek genel geçer övgü ('argümanın sarsıcı ve samimi' gibi) yazma.\n"
+        "- Kullanıcı rastgele harf, çok kısa geçiştirme ya da alaycı bir şey yazdıysa bunu zekice ve hafif esprili biçimde yakala (stance: 'playful_push').\n"
+        "- Kullanıcı ciddi bir savunma yazdıysa önce mantığındaki güçlü yanı tanı, sonra tek bir keskin karşı soru sor.\n"
+        "- Türkçe konuş, 'sen' dili kullan, 2-3 doğal cümle yaz, emoji kullanma.\n"
+        'Yanıtını yalnızca şu JSON formatında ver: {"stance": "respect|challenge|playful_push", "verdict": "...", "follow_up": "..."}'
+    )
+    user_payload = json.dumps({
+        "philosopher": safe_philosopher,
+        "challenge": safe_challenge,
+        "user_archetype": safe_archetype,
+        "user_belief": safe_belief,
+        "user_response": safe_response,
+    }, ensure_ascii=False)
+
+    raw = _run_gemini_separated(system_prompt, user_payload)
+    if raw:
+        try:
+            start = raw.find("{")
+            end = raw.rfind("}") + 1
+            if start >= 0 and end > start:
+                parsed = json.loads(raw[start:end])
+                if isinstance(parsed, dict) and parsed.get("verdict"):
+                    stance = str(parsed.get("stance", "challenge")).strip().lower()
+                    if stance not in {"respect", "challenge", "playful_push"}:
+                        stance = "challenge"
+                    return {
+                        "stance": stance,
+                        "verdict": str(parsed["verdict"])[:900],
+                        "follow_up": str(parsed.get("follow_up", ""))[:300],
+                    }
+        except Exception as e:
+            print(f"Socratic trial JSON parse hatası: {e}")
+
+    return _evaluate_socratic_locally(safe_philosopher, safe_response)
+
+
+
