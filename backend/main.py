@@ -1342,13 +1342,158 @@ def get_chat_messages(
         "reveal_requested_by": session.reveal_requested_by if session else None
     }
 
-async def _persist_and_broadcast_chat(
-    req: SendMessageRequest,
-    session: models.MatchSession,
-    db: Session
-):
-    clean_text = html.escape(req.text.strip()[:500])
-    clean_sender = html.escape(req.sender_name.strip()[:30]) or "Sen"
+def _format_tr_time(dt: datetime | None) -> str:
+    base = (dt or datetime.utcnow()) + timedelta(hours=3)
+    return base.strftime("%H:%M")
+
+
+def _generate_companion_reply(
+    user_text: str,
+    archetype: str,
+    partner_name: str,
+    recent_history: list[models.ChatMessage],
+) -> str:
+    """Kullanıcının mesajını ve sohbet geçmişini gerçekten okuyarak doğal, tekrarsız yanıt üretir."""
+    recent_partner_texts = {
+        m.text.strip() for m in recent_history if m.sender == "partner" and m.text
+    }
+
+    # 1. Önce Gemini ile bağlamsal, doğal sohbet yanıtı dene
+    history_lines = [
+        {
+            "role": "kullanıcı" if m.sender == "user" else "sen",
+            "text": m.text[:300],
+        }
+        for m in recent_history[-8:]
+        if m.sender in {"user", "partner"}
+    ]
+    system_prompt = (
+        f"Sen Kozmos platformunda '{partner_name}' mahlasıyla sohbet eden, '{archetype}' mizacına sahip "
+        "samimi, zeki ve doğal konuşan bir insansın.\n"
+        "KURALLAR:\n"
+        "- Kullanıcının yazdığı son mesaja DOĞRUDAN ve doğal şekilde cevap ver (ör. 'nasılsın' dediyse gerçekten hal hatır sor, alakasız filozof sözü yapıştırma!).\n"
+        "- Sohbet geçmişinde daha önce söylediğin cümleleri ASLA tekrar etme.\n"
+        "- Kısa ve akıcı konuş (1-3 cümle), sohbeti canlı tutan doğal bir soruyla bitirebilirsin.\n"
+        "- Yapay zeka olduğunu söyleme, emoji kullanma, Türkçe konuş."
+    )
+    user_payload = json.dumps(
+        {
+            "gecmis": history_lines,
+            "son_mesaj": user_text[:500],
+        },
+        ensure_ascii=False,
+    )
+    raw = _run_gemini_separated(system_prompt, user_payload)
+    if raw:
+        clean_ai = raw.strip().strip('"').strip("'")
+        if clean_ai and clean_ai not in recent_partner_texts:
+            return clean_ai[:500]
+
+    # 2. Gemini erişilemediğinde akıllı, bağlamsal ve tekrarsız Türkçe sohbet motoru
+    clean = re.sub(r"\s+", " ", user_text.strip())
+    lower = clean.lower()
+
+    def pick_fresh(candidates: list[str]) -> str:
+        fresh = [c for c in candidates if c not in recent_partner_texts]
+        return random.choice(fresh) if fresh else candidates[0]
+
+    # Günlük sohbet / selamlaşma / hal hatır
+    if any(k in lower for k in ["nasılsın", "nasilsin", "naber", "ne haber", "napıyorsun", "napiyorsun", "iyi misin"]):
+        return pick_fresh([
+            "İyiyim, sakin bir gece geçiriyorum; biraz kafa dağıtıp sohbet etmek iyi geldi. Sen nasılsın, günün nasıl geçti?",
+            "Fena değilim, zihnim bugün biraz dağınık ama konuşacak birini bulunca toparlanıyor insan. Sende durumlar nasıl?",
+            "İyiyim sağ ol, biraz sessizce düşünüp duruyordum. Sen nasılsın, seni buraya hangi ruh hali getirdi?",
+        ])
+
+    if re.search(r"\b(selam|merhaba|slm|mrb|hey|sa)\b", lower):
+        return pick_fresh([
+            "Selam, hoş geldin. Testte yollarımızın kesişmesi güzel tesadüf — nasıl gidiyor?",
+            "Merhaba! Ben de yeni girdim sayılır, sohbet edecek birine denk gelmek iyi oldu. Nasılsın?",
+            "Selamlar, buranın sessiz havası hoşuma gidiyor. Aklında dönen bir konu var mı, yoksa öylesine mi takılıyorsun?",
+        ])
+
+    if any(k in lower for k in ["iyiyim", "iyi gidiyor", "ben de iyi", "fena değil", "fena degil", "idare eder", "şükür", "sukur"]):
+        return pick_fresh([
+            "Buna sevindim. Test sonucu seni şaşırttı mı yoksa zaten tahmin ettiğin gibi mi çıktı?",
+            "Güzel, umarım hep böyle sakin ve iyi gider. Bu aralar kafanı en çok meşgul eden şey ne?",
+            "İyi olmana sevindim. İstersen gündelik şeylerden, istersen biraz daha derin konulardan konuşabiliriz — hangisi daha çok sarar şu an?",
+        ])
+
+    if any(k in lower for k in ["kötüyüm", "kotuyum", "yorgunum", "sıkıldım", "sikildim", "üzgün", "uzgun", "bunaldım", "bunaldim", "moralim"]):
+        return pick_fresh([
+            "Bunu duyduğuma üzüldüm. Bazen insan sadece dinlenmek ya da yargılanmadan içini dökmek istiyor — anlatmak ister misin ne yordu seni?",
+            "Anlıyorum seni, bazı günler gereksiz ağır geliyor. İstersen doğrudan ne olduğunu anlat, istersen tamamen başka bir şey konuşup kafanı dağıtalım.",
+        ])
+
+    if any(k in lower for k in ["kimsin", "adın ne", "adin ne", "ismin ne", "nerelisin", "kaç yaş", "kac yas"]):
+        return pick_fresh([
+            f"Şimdilik {partner_name} olarak buradayım, anonimliğin en güzel yanı da unvanları bırakıp sadece düşüncelerle konuşabilmek bence. Sen kendini tek bir kelimeyle nasıl tanımlardın?",
+            "Burada isimlerden çok kafaların uyuşması önemli diyorlar, ben de anonim takılıyorum. Senin test sonucun ne çıktı bu arada?",
+        ])
+
+    if any(k in lower for k in ["teşekkür", "tesekkur", "sağ ol", "sag ol", "eyvallah"]):
+        return pick_fresh([
+            "Rica ederim, keyifli sohbet oluyor. Aklına takılan başka bir şey var mı?",
+            "Ne demek, ben de keyif alıyorum konuşmaktan.",
+        ])
+
+    # Felsefi buz kırıcılar ve derin konular
+    if any(k in lower for k in ["simülasyon", "simulasyon", "matrix"]):
+        return pick_fresh([
+            "Evren bir simülasyonsa bile hissettiğimiz sevinç ve acı bizim için tamamen gerçek. Sence gerçeği gerçek yapan şey maddesi mi, yoksa yaşadığımız his mi?",
+            "Bazen fizik yasalarının bu kadar matematiksel olması bana da kodlanmış bir düzen gibi geliyor. Peki öyle olduğunu kesin bilsen hayatında neyi değiştirirdin?",
+        ])
+
+    if any(k in lower for k in ["kader", "özgür irade", "ozgur irade", "seçim", "secim"]):
+        return pick_fresh([
+            "Bence yolun sınırlarını şartlar çiziyor ama o sınırların içinde nasıl yürüyeceğimiz hâlâ bizim seçimimiz. Sen kendini hayatının ne kadarında özgür hissediyorsun?",
+            "Tamamen kader desek sorumluluk kalmıyor, tamamen özgürüz desek elimizde olmayan tesadüfler var. İkisinin arasında bir denge gibi geliyor bana — sence?",
+        ])
+
+    if any(k in lower for k in ["ölüm", "olum", "ahiret", "cennet", "cehennem", "ruh"]):
+        return pick_fresh([
+            "Ölümü bir son değil de sahnenin perdesinin kapanması gibi düşününce korkusu biraz azalıyor. Seni en çok düşündüren kısmı belirsizliği mi, yoksa sevdiklerinden ayrılmak mı?",
+            "Sonlu olduğumuzu bilmek bence bugün yaşadığımız anları çok daha kıymetli yapıyor. Sonsuz bir hayatın anlamı olur muydu sence?",
+        ])
+
+    if any(k in lower for k in ["ahlak", "iyi", "kötü", "kotu", "vicdan", "adalet"]):
+        return pick_fresh([
+            "Kurallar değişse de vicdanın sızladığı o an neredeyse her insanda ortak. Sence kimse görmediğinde bile doğruyu yapmak insanın doğasından mı gelir?",
+            "Toplumsal kurallar döneme göre değişiyor ama empati hep aynı kalıyor bence. Senin için asla çiğnemeyeceğin temel ilke ne?",
+        ])
+
+    if any(k in lower for k in ["tanrı", "tanri", "allah", "yaratıcı", "yaratici", "inanç", "inanc", "din"]):
+        return pick_fresh([
+            "İnanç bence insanın kalbinde çok kişisel bir yer; hazır cevaplardan çok kendi arayıp bulduğu şey daha samimi geliyor. Senin bakışın zamanla değişti mi?",
+            "Bu konuda kesin konuşmaktan çok soru sormayı sevenlerdenim. Senin için bir şeye inanmayı en anlamlı kılan şey ne?",
+        ])
+
+    if any(k in lower for k in ["aşk", "ask", "sevgi", "sevgili", "yalnız", "yalniz", "insan"]):
+        return pick_fresh([
+            "İnsanın gerçekten anlaşıldığını hissettiği bir bağ bulması nadir bir şey. Sence iki insanı en çok ne birbirine yakınlaştırır — benzerlik mi, yoksa birbirini tamamlamak mı?",
+            "Kalabalığın içinde bile bazen insan kendini yalnız hissedebiliyor; o yüzden samimi tek bir sohbet bile çok şey değiştiriyor.",
+        ])
+
+    # Genel bağlamsal yanıt — kullanıcının yazdığı cümleye doğrudan bağlan
+    quoted = clean[:75] + ("..." if len(clean) > 75 else "")
+    if "?" in clean:
+        return pick_fresh([
+            f'"{quoted}" güzel bir soru, açıkçası tek cümlede kestirip atmak zor. Senin kendi içinde yakın durduğun cevap ne?',
+            f'Bunu bana sorman hoşuma gitti: "{quoted}" konusunda ben de zaman zaman iki arada kalıyorum. Sen hangi taraftasın?',
+        ])
+
+    return pick_fresh([
+        f'"{quoted}" demen ilgimi çekti — bunu biraz daha açar mısın, seni bu düşünceye götüren ne oldu?',
+        f'Söylediğin "{quoted}" noktasına katıldığım taraflar var. Peki bu senin gündelik kararlarını nasıl etkiliyor?',
+        f'"{quoted}" üzerine biraz düşündüm; gerçekten de çoğu insan bunu pek sorgulamadan geçiyor. Senin için buradaki en önemli detay ne?',
+    ])
+
+
+async def _persist_and_broadcast_chat(req: SendMessageRequest, session: models.MatchSession, db: Session):
+    clean_sender = sanitize_prompt_input(req.sender_name or "Anonim", 40) or "Anonim"
+    clean_text = sanitize_prompt_input(req.text, 500)
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Mesaj boş olamaz.")
 
     user_msg = models.ChatMessage(
         session_id=req.session_id,
@@ -1361,60 +1506,34 @@ async def _persist_and_broadcast_chat(
     db.commit()
     db.refresh(user_msg)
 
-    # WebSocket üzerinden odadaki herkese yayınla
-    await manager.broadcast(req.session_id, {
+    user_payload_msg = {
         "type": "message",
         "id": user_msg.id,
         "sender": "user",
         "sender_name": clean_sender,
         "text": clean_text,
-        "time": user_msg.timestamp.strftime("%H:%M")
-    })
+        "time": _format_tr_time(user_msg.timestamp)
+    }
+
+    # WebSocket üzerinden odadaki herkese yayınla
+    await manager.broadcast(req.session_id, user_payload_msg)
 
     partner_reply_text = None
+    partner_payload_msg = None
     if session.is_ai_companion:
         arch = session.user2_archetype or "AKIŞIN USTASI"
-        reply_templates = {
-            "AKIŞIN USTASI": [
-                "Söylediklerini dinlerken suyun akışını düşündüm. Direnmediğin zaman evren seninle hizalanıyor.",
-                "Bu çok derin bir gözlem. Laozi'nin dediği gibi: 'Bilen konuşmaz, konuşan bilmez.' Ama hissettiğin şey tam bir uyum hali.",
-                "Zihnindeki dalgalar durulduğunda gerçeğin dibi görünür derler. Seninle bu noktada çok benzeşiyoruz.",
-                "Bazen sadece tanık olmak, bir sonuca varmaktan çok daha kıymetli. Varoluşun ritmini hissediyor musun?"
-            ],
-            "SARSILMAZ İRADE": [
-                "Epiktetos tam olarak bundan bahsederdi: Dünyayı değiştiremezsin ama ona verdiğin tepki tamamen senin elinde.",
-                "Duyguların fırtınasına kapılmadan rasyonel kalabilmek çok nadir bir erdem. Sende bu dinginliği görüyorum.",
-                "İnsan zihnini kendi kalesi haline getirmeli. Söylediklerin bana içsel disiplinin gücünü hatırlattı.",
-                "Hayatın belirsizlikleri karşısında sarsılmamak... En büyük özgürlük budur."
-            ],
-            "AŞKIN DERVİŞ": [
-                "Ne güzel dile getirdin. Aşk bir köprüdür, senle alem arasındaki perdeyi kaldıran tek iksirdir.",
-                "Gönül diliyle konuşan insanı bulmak çölde vaha gibidir. Kalbinin bu samimi arayışı beni çok etkiledi.",
-                "Mevlana'nın dediği gibi: 'Dünle beraber gitti cancağızım, ne kadar söz varsa düne ait. Şimdi yeni şeyler söylemek lazım.'",
-                "Her zerrede aynı ilahi nefesin titreştiğini hissettiğinde yalnızlık diye bir şey kalmıyor."
-            ],
-            "KOZMİK RUH": [
-                "Bütün evren tek bir devasa canlı organizma. Senin bu cümlen de o büyük harmoninin bir notası gibi.",
-                "Spinoza'nın bahsettiği doğanın kutsallığı tam olarak burada yatıyor. İnsan doğadan ayrı değil, onun ta kendisi.",
-                "Yıldız tozu olduğumuzu hatırlatan düşünceler bunlar. Bedenimiz geçici ama atomlarımız milyarlarca yıldır burada.",
-                "Doğanın sessizliğinde oturup evreni dinlemek bazen tüm felsefelerden daha çok şey öğretir."
-            ],
-            "ŞÜPHECİ GÖZLEMCİ": [
-                "Bu çok keskin ve dürüst bir yaklaşım. Kesin doğruların arkasına saklanmaktansa açık uçlu kalmak cesaret ister.",
-                "Russell'ın dediği gibi: 'Dünyanın sorunu, aptalların kendinden emin, zekilerin ise şüpheyle dolu olmasıdır.'",
-                "Dogmalar zihni uyuşturur, samimi bir soru ise insanı diri tutar. Bu bakış açını çok takdir ettim.",
-                "Cevaplardan çok sorduğumuz sorular bizi biz yapar. Seninle konuşmak zihnimi açıyor."
-            ],
-            "IŞIĞIN SAVAŞÇISI": [
-                "Karanlığı lanetlemek yerine bir mum yakmak tam olarak senin yaptığın şey. Enerjin çok aydınlatıcı.",
-                "Zerdüşt'ün iyi düşünce ve iyi niyet prensibi her devirde dünyayı kurtaran tek reçetedir.",
-                "Etrafındaki tüm kaosa rağmen içindeki erdemi koruyabilmek gerçek bir kahramanlıktır.",
-                "Birlikte düşündüğümüzde evrenin ışığını büyütüyoruz gibi hissediyorum."
-            ]
-        }
-
-        choices = reply_templates.get(arch, reply_templates["AKIŞIN USTASI"])
-        partner_reply_text = random.choice(choices)
+        recent_history = (
+            db.query(models.ChatMessage)
+            .filter(models.ChatMessage.session_id == req.session_id)
+            .order_by(models.ChatMessage.id.asc())
+            .all()
+        )
+        partner_reply_text = _generate_companion_reply(
+            clean_text,
+            arch,
+            session.user2_name or "Anonim Yolcu",
+            recent_history,
+        )
 
         partner_msg = models.ChatMessage(
             session_id=req.session_id,
@@ -1427,19 +1546,23 @@ async def _persist_and_broadcast_chat(
         db.commit()
         db.refresh(partner_msg)
 
-        # Karşı tarafın mesajını da WebSocket'e ilet
-        await manager.broadcast(req.session_id, {
+        partner_payload_msg = {
             "type": "message",
             "id": partner_msg.id,
             "sender": "partner",
             "sender_name": session.user2_name,
             "text": partner_reply_text,
-            "time": partner_msg.timestamp.strftime("%H:%M")
-        })
+            "time": _format_tr_time(partner_msg.timestamp)
+        }
+
+        # Karşı tarafın mesajını da WebSocket'e ilet
+        await manager.broadcast(req.session_id, partner_payload_msg)
 
     return {
         "status": "sent",
-        "reply": partner_reply_text
+        "user_message": user_payload_msg,
+        "reply": partner_payload_msg,
+        "reply_text": partner_reply_text,
     }
 
 @app.post("/api/chat/send")

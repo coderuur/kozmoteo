@@ -56,9 +56,22 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
         try {
           const data = JSON.parse(event.data);
           if (data.type === 'message') {
-            setIsPartnerTyping(false);
+            if (data.sender === 'partner') {
+              setIsPartnerTyping(false);
+            }
             setMessages(prev => {
-              if (prev.some(m => m.id === data.id)) return prev;
+              if (prev.some(m => String(m.id) === String(data.id))) return prev;
+              // Kullanıcının iyimser (optimistic) eklenen mesajı sunucudan döndüyse çiftleme, mevcut kaydı güncelle
+              if (data.sender === 'user') {
+                const optIdx = prev.findIndex(
+                  m => m.sender === 'user' && String(m.id).startsWith('u-') && m.text.trim() === String(data.text || '').trim()
+                );
+                if (optIdx !== -1) {
+                  const next = [...prev];
+                  next[optIdx] = { ...next[optIdx], id: data.id };
+                  return next;
+                }
+              }
               return [...prev, data];
             });
             if (data.sender === 'partner') {
@@ -87,9 +100,21 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
               const data = await res.json();
               if (data.messages && data.messages.length > 0) {
                 setMessages(prev => {
-                  const existingIds = new Set(prev.map(m => m.id));
-                  const newMsgs = data.messages.filter((m: ChatMessageItem) => !existingIds.has(m.id));
-                  return [...prev, ...newMsgs];
+                  let updated = [...prev];
+                  for (const incoming of data.messages as ChatMessageItem[]) {
+                    if (updated.some(m => String(m.id) === String(incoming.id))) continue;
+                    if (incoming.sender === 'user') {
+                      const optIdx = updated.findIndex(
+                        m => m.sender === 'user' && String(m.id).startsWith('u-') && m.text.trim() === String(incoming.text || '').trim()
+                      );
+                      if (optIdx !== -1) {
+                        updated[optIdx] = { ...updated[optIdx], id: incoming.id };
+                        continue;
+                      }
+                    }
+                    updated.push(incoming);
+                  }
+                  return updated;
                 });
               }
               if (data.is_revealed) {
@@ -135,6 +160,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           action: 'message',
           session_id: session.session_id,
           sender: 'user',
+          sender_name: 'Sen',
           text: cleanText
         }));
       } else {
@@ -146,15 +172,27 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           },
           body: JSON.stringify({
             session_id: session.session_id,
-            sender: 'user',
+            sender_name: 'Sen',
             text: cleanText
           })
         });
         if (res.ok) {
           const data = await res.json();
-          if (data.reply) {
+          if (data.reply && typeof data.reply === 'object') {
             setIsPartnerTyping(false);
-            setMessages(prev => [...prev, data.reply]);
+            setMessages(prev => {
+              if (prev.some(m => String(m.id) === String(data.reply.id))) return prev;
+              return [...prev, data.reply];
+            });
+          } else if (typeof data.reply === 'string' && data.reply.trim()) {
+            setIsPartnerTyping(false);
+            setMessages(prev => [...prev, {
+              id: `p-${Date.now()}`,
+              sender: 'partner',
+              sender_name: session.partner_name || 'Anonim Yolcu',
+              text: data.reply,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }]);
           }
         }
       }
