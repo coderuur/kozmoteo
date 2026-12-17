@@ -307,7 +307,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
 
             <div style={{ marginTop: '16px', backgroundColor: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '8px', padding: '12px' }}>
               <p style={{ color: '#94a3b8', fontSize: '12px', lineHeight: '1.6', margin: 0 }}>
-                <strong style={{ color: '#FFE699' }}>Not:</strong> Rüyaların yalnızca kendi cihazında saklanır. Analiz, yazdığın somut imgeler ve arketip vektörüne göre üretilir.
+                <strong style={{ color: '#FFE699' }}>Not:</strong> Rüyaların yalnızca kendi cihazında saklanır. Analiz, yazdığın somut imgeler ve arketipine göre sana özel üretilir.
               </p>
             </div>
           </>

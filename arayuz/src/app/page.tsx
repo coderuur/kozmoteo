@@ -1066,7 +1066,7 @@ export default function Home() {
                     </span>
                     <MindSigil vector5d={vec5d} signature={personalSignature} archetype={result.archetype} />
                     <p style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.5, margin: '10px 0 0 0' }}>
-                      Bu geometrik mühür 5 boyutlu cevap vektöründen üretildi; yalnızca sana özgüdür.
+                      Bu geometrik mühür, verdiğin cevaplara göre yalnızca sana özel üretildi.
                     </p>
                   </div>
 
@@ -1822,7 +1822,7 @@ export default function Home() {
                 <div style={{ backgroundColor: '#07060b', padding: '30px', borderRadius: '8px', border: '1px dashed #D4AF37', textAlign: 'center' }}>
                   <div style={{ width: '40px', height: '40px', border: '3px solid #D4AF37', borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto 15px auto', animation: 'spin 1s linear infinite' }}></div>
                   <h4 style={{ color: '#FFE699', marginBottom: '5px' }}>Kozmik Frekanslar Taranıyor...</h4>
-                  <p style={{ color: '#9ca3af', fontSize: '12px' }}>Vektörüne uygun anonim bilinç aranıyor...</p>
+                  <p style={{ color: '#9ca3af', fontSize: '12px' }}>Frekansına uygun anonim bilinç aranıyor...</p>
                 </div>
               )}
 
