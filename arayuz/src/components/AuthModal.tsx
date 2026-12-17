@@ -1,14 +1,38 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { getApiUrl } from '../lib/api';
 import { playTone, playCosmicChime } from '../lib/audio';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential?: string }) => void;
+            auto_select?: boolean;
+            cancel_on_tap_outside?: boolean;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: Record<string, string | number | boolean>
+          ) => void;
+          prompt: () => void;
+        };
+      };
+    };
+  }
+}
 
 interface AuthModalProps {
   onClose: () => void;
   onSuccess: (user: any, token: string) => void;
   soundEnabled: boolean;
 }
+
+const GSI_SCRIPT_ID = 'kozmos-google-gsi-script';
 
 export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundEnabled }) => {
   const [tab, setTab] = useState<'google' | 'anonymous'>('google');
@@ -17,6 +41,143 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const [googleClientId, setGoogleClientId] = useState<string>(
+    (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim()
+  );
+  const [googleStatus, setGoogleStatus] = useState<'checking' | 'ready' | 'unconfigured' | 'error'>(
+    (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim() ? 'checking' : 'checking'
+  );
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+
+  const handleGoogleCredential = useCallback(async (response: { credential?: string }) => {
+    const idToken = response?.credential;
+    if (!idToken) {
+      setError('Google kimlik doğrulama belirteci alınamadı. Lütfen tekrar deneyin.');
+      return;
+    }
+
+    setError(null);
+    setIsLoading(true);
+    playTone(520, 'sine', 0.2, soundEnabled);
+
+    try {
+      const res = await fetch(`${getApiUrl()}/api/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: idToken }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || 'Google ile giriş tamamlanamadı.');
+      }
+
+      playCosmicChime(soundEnabled);
+      localStorage.setItem('kozmo_auth_token', data.token);
+      localStorage.setItem('kozmo_user', JSON.stringify(data.user));
+      onSuccess(data.user, data.token);
+      onClose();
+    } catch (err: any) {
+      setError(err?.message || 'Google oturumu sunucuda doğrulanamadı.');
+      playTone(280, 'sawtooth', 0.3, soundEnabled);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [onClose, onSuccess, soundEnabled]);
+
+  // 1. Client ID'yi NEXT_PUBLIC_GOOGLE_CLIENT_ID veya backend /api/auth/google-config üzerinden çöz
+  useEffect(() => {
+    let active = true;
+    const envClientId = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+    if (envClientId) {
+      setGoogleClientId(envClientId);
+      return;
+    }
+
+    const fetchConfig = async () => {
+      try {
+        const res = await fetch(`${getApiUrl()}/api/auth/google-config`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('config_unavailable');
+        const data = await res.json();
+        if (!active) return;
+        const cid = typeof data.client_id === 'string' ? data.client_id.trim() : '';
+        if (cid) {
+          setGoogleClientId(cid);
+        } else {
+          setGoogleStatus('unconfigured');
+        }
+      } catch {
+        if (active) setGoogleStatus('unconfigured');
+      }
+    };
+
+    fetchConfig();
+    return () => { active = false; };
+  }, []);
+
+  // 2. Google Identity Services (GIS) betiğini yükle ve resmi Google butonunu oluştur
+  useEffect(() => {
+    if (tab !== 'google' || !googleClientId) return;
+
+    let cancelled = false;
+
+    const initGoogleButton = () => {
+      if (cancelled || !googleBtnRef.current) return;
+      const gsi = window.google?.accounts?.id;
+      if (!gsi) {
+        setGoogleStatus('error');
+        return;
+      }
+
+      try {
+        gsi.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        googleBtnRef.current.innerHTML = '';
+        gsi.renderButton(googleBtnRef.current, {
+          theme: 'filled_black',
+          size: 'large',
+          shape: 'rectangular',
+          width: Math.min(340, Math.max(240, googleBtnRef.current.offsetWidth || 320)),
+          text: 'continue_with',
+          locale: 'tr',
+        });
+        setGoogleStatus('ready');
+      } catch {
+        setGoogleStatus('error');
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      initGoogleButton();
+      return () => { cancelled = true; };
+    }
+
+    let script = document.getElementById(GSI_SCRIPT_ID) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = GSI_SCRIPT_ID;
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+
+    const onLoad = () => initGoogleButton();
+    const onError = () => { if (!cancelled) setGoogleStatus('error'); };
+
+    script.addEventListener('load', onLoad);
+    script.addEventListener('error', onError);
+
+    return () => {
+      cancelled = true;
+      script?.removeEventListener('load', onLoad);
+      script?.removeEventListener('error', onError);
+    };
+  }, [tab, googleClientId, handleGoogleCredential]);
 
   // Anonim Kayıt / Giriş
   const handleAnonymousAuth = async (e: React.FormEvent) => {
@@ -52,12 +213,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
     }
   };
 
-  // Google OAuth yalnızca sunucu tarafında imzalı id_token ile doğrulanır
-  const handleGoogleLogin = async () => {
-    setError('Google ile giriş şu an bakımda. Güvenlik nedeniyle lütfen Kozmik Mahlas & Şifre ile giriş yapın veya kayıt olun.');
-    playTone(420, 'triangle', 0.25, soundEnabled);
-  };
-
   return (
     <div style={{
       position: 'fixed',
@@ -65,7 +220,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
       left: 0,
       width: '100%',
       height: '100%',
-      backgroundColor: '#07060b',
+      backgroundColor: 'rgba(7, 6, 11, 0.92)',
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
@@ -85,6 +240,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
         {/* Kapat Butonu */}
         <button
           onClick={onClose}
+          aria-label="Kapat"
           style={{
             position: 'absolute',
             top: '18px',
@@ -127,6 +283,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
           marginBottom: '25px'
         }}>
           <button
+            type="button"
             onClick={() => { setTab('google'); setError(null); }}
             style={{
               flex: 1,
@@ -141,9 +298,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
               transition: 'all 0.2s'
             }}
           >
-            ⚡ Google ile Giriş
+            Google ile Giriş
           </button>
           <button
+            type="button"
             onClick={() => { setTab('anonymous'); setError(null); }}
             style={{
               flex: 1,
@@ -158,7 +316,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
               transition: 'all 0.2s'
             }}
           >
-            🎭 %100 Anonim Mahlas
+            Anonim Mahlas
           </button>
         </div>
 
@@ -180,38 +338,54 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
         {/* 1. GOOGLE ILE GIRIS SEKMESI */}
         {tab === 'google' ? (
           <div style={{ textAlign: 'center' }}>
-            <p style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: '1.6', marginBottom: '22px' }}>
-              Şifre hatırlama derdi olmadan tek tıkla Kozmik Pasaportunu bağla ve tüm test sonuçlarını güvenceye al.
+            <p style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: '1.6', marginBottom: '20px' }}>
+              Şifre hatırlama derdi olmadan tek tıkla Kozmos hesabını bağla ve tüm test sonuçlarını güvenceye al.
             </p>
 
-            <button
-              onClick={handleGoogleLogin}
-              disabled={isLoading}
+            {/* Resmi Google Identity Services Butonu */}
+            <div
+              ref={googleBtnRef}
               style={{
-                width: '100%',
-                padding: '14px',
-                backgroundColor: '#ffffff',
-                color: '#1f2937',
-                border: 'none',
-                borderRadius: '8px',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                fontSize: '14px',
-                display: 'flex',
-                alignItems: 'center',
+                display: googleClientId ? 'flex' : 'none',
                 justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 4px 15px rgba(255, 255, 255, 0.15)'
+                alignItems: 'center',
+                minHeight: '44px',
+                opacity: isLoading ? 0.6 : 1,
+                pointerEvents: isLoading ? 'none' : 'auto'
               }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-              </svg>
-              {isLoading ? 'Bağlanıyor...' : 'Google ile Devam Et'}
-            </button>
+            />
+
+            {isLoading && (
+              <p style={{ fontSize: '12px', color: '#ead29c', marginTop: '12px' }}>
+                Google oturumu doğrulanıyor...
+              </p>
+            )}
+
+            {googleStatus === 'checking' && !googleClientId && (
+              <p style={{ fontSize: '12px', color: '#94a3b8', margin: '12px 0 0 0' }}>
+                Google bağlantısı hazırlanıyor...
+              </p>
+            )}
+
+            {googleStatus === 'error' && (
+              <p style={{ fontSize: '12px', color: '#fca5a5', marginTop: '12px', lineHeight: 1.5 }}>
+                Google giriş servisi yüklenemedi. Reklam engelleyici açıksa kapatıp tekrar deneyebilir veya Anonim Mahlas ile devam edebilirsin.
+              </p>
+            )}
+
+            {googleStatus === 'unconfigured' && !googleClientId && (
+              <div style={{
+                backgroundColor: 'rgba(214, 180, 108, 0.08)',
+                border: '1px solid rgba(214, 180, 108, 0.3)',
+                borderRadius: '8px',
+                padding: '12px',
+                fontSize: '12px',
+                color: '#cbd5e1',
+                lineHeight: 1.55
+              }}>
+                Google OAuth istemci kimliği (`GOOGLE_CLIENT_ID`) henüz sunucu ortam değişkenlerine eklenmemiş. Eklenir eklenmez Google ile giriş butonu burada otomatik aktifleşir.
+              </div>
+            )}
           </div>
         ) : (
           /* 2. ANONIM MAHLAS SEKMESI */
@@ -228,21 +402,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
                 required
                 style={{
                   width: '100%',
-                  padding: '11px 14px',
+                  padding: '12px',
                   backgroundColor: '#0a0912',
                   border: '1px solid #3d3558',
-                  color: '#f8fafc',
                   borderRadius: '6px',
-                  fontSize: '13px',
-                  outline: 'none',
-                  boxSizing: 'border-box'
+                  color: '#f8fafc',
+                  fontSize: '14px',
+                  outline: 'none'
                 }}
               />
             </div>
 
-            <div style={{ marginBottom: '20px' }}>
+            <div style={{ marginBottom: '22px' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', marginBottom: '6px' }}>
-                Gizli Şifre
+                Şifre
               </label>
               <input
                 type="password"
@@ -250,16 +423,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
+                minLength={6}
                 style={{
                   width: '100%',
-                  padding: '11px 14px',
+                  padding: '12px',
                   backgroundColor: '#0a0912',
                   border: '1px solid #3d3558',
-                  color: '#f8fafc',
                   borderRadius: '6px',
-                  fontSize: '13px',
-                  outline: 'none',
-                  boxSizing: 'border-box'
+                  color: '#f8fafc',
+                  fontSize: '14px',
+                  outline: 'none'
                 }}
               />
             </div>
@@ -269,34 +442,36 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
               disabled={isLoading}
               style={{
                 width: '100%',
-                padding: '13px',
+                padding: '14px',
                 backgroundColor: '#d6b46c',
-                color: '#07060c',
+                color: '#09080d',
                 border: 'none',
                 borderRadius: '8px',
                 fontWeight: 'bold',
-                cursor: 'pointer',
+                cursor: isLoading ? 'not-allowed' : 'pointer',
                 fontSize: '14px',
-                marginBottom: '15px'
+                marginBottom: '14px'
               }}
             >
-              {isLoading ? 'İşleniyor...' : (isRegister ? '✦ Anonim Pasaportumu Oluştur' : '✦ Anonim Giriş Yap')}
+              {isLoading ? 'İşleniyor...' : (isRegister ? 'Anonim Pasaport Oluştur' : 'Giriş Yap')}
             </button>
 
-            <div style={{ textAlign: 'center' }}>
+            <div style={{ textAlign: 'center', fontSize: '12px', color: '#9ca3af' }}>
+              {isRegister ? 'Zaten pasaportun var mı? ' : 'Henüz pasaportun yok mu? '}
               <button
                 type="button"
                 onClick={() => { setIsRegister(!isRegister); setError(null); }}
                 style={{
-                  background: 'transparent',
+                  background: 'none',
                   border: 'none',
-                  color: '#9ca3af',
-                  fontSize: '12px',
+                  color: '#FFE699',
+                  cursor: 'pointer',
                   textDecoration: 'underline',
-                  cursor: 'pointer'
+                  fontSize: '12px',
+                  fontWeight: 'bold'
                 }}
               >
-                {isRegister ? 'Zaten bir mahlasın var mı? Giriş Yap' : 'Henüz mahlasın yok mu? Hemen Kayıt Ol'}
+                {isRegister ? 'Giriş Yap' : 'Kayıt Ol'}
               </button>
             </div>
           </form>

@@ -861,6 +861,16 @@ def login_anonymous(data: LoginAnonymousInput, request: Request, db: Session = D
         }
     }
 
+@app.get("/api/auth/google-config")
+def google_auth_config():
+    """Frontend'in Google Identity Services butonunu başlatması için herkese açık Client ID bilgisini döner."""
+    client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    return {
+        "enabled": bool(client_id),
+        "client_id": client_id,
+    }
+
+
 @app.post("/api/auth/google")
 def google_auth(data: GoogleAuthInput, request: Request, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
