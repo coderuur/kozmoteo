@@ -6,4 +6,4 @@ google-generativeai
 python-multipart
 librosa
 websockets
-psycopg2-binary
+psycopg[binary]

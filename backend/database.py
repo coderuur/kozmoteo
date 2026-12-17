@@ -14,9 +14,13 @@ def _sanitize_database_url(raw: str) -> str:
     if not url:
         return "sqlite:///./inanc_app.db"
     if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql://", 1)
-    # Bazı libpq sürümleri channel_binding=require parametresinde hata verebiliyor
-    if url.startswith("postgresql://"):
+        url = url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    elif url.startswith("postgresql+psycopg2://"):
+        url = url.replace("postgresql+psycopg2://", "postgresql+psycopg://", 1)
+    # Bazı sürümlerde channel_binding=require parametresi sorun çıkarabiliyor
+    if url.startswith("postgresql+psycopg://"):
         parts = urlsplit(url)
         query_items = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k.lower() != "channel_binding"]
         if not any(k.lower() == "sslmode" for k, _ in query_items):
