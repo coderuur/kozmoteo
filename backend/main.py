@@ -1437,6 +1437,38 @@ def _generate_companion_reply(
             "Ne demek, ben de keyif alıyorum konuşmaktan.",
         ])
 
+    # Kısa günlük tepkiler, itirazlar, şaşkınlık ve "bot musun" soruları (asla tırnak içine alıp saçmalama!)
+    if any(k in lower for k in ["bot musun", "yapay zeka", "robot musun", "gerçek misin", "gercek misin"]):
+        return pick_fresh([
+            "Dürüst olayım: şu an çevrimiçi başka bir kullanıcı denk gelmediği için yapay sohbet arkadaşı olarak buradayım. Ama istersen normal insan gibi rahat rahat sohbet edebiliriz.",
+            "Şu an odada başka çevrimiçi kişi olmadığı için Kozmos'un sohbet arkadaşıyla konuşuyorsun. İstersen gündelik, istersen derin bir konudan devam edelim.",
+        ])
+
+    if any(k in lower for k in ["ne diyon", "ne diyorsun", "saçma", "sacma", "ne alaka", "anlamadım", "anlamadim", "mal", "salak", "boş yap", "bos yap"]):
+        return pick_fresh([
+            "Haklısın, biraz fazla felsefik kaçtı galiba, kusura bakma. Sade ve normal konuşalım — aklında ne var?",
+            "Pardon, biraz kopuk cevap verdim. Normal muhabbete dönelim; bugün günün nasıl geçiyor?",
+            "Doğru diyorsun, gereksiz süslü konuştum. Neyden bahsetmek istersen doğrudan ona geçelim.",
+        ])
+
+    if any(k in lower for k in ["istemiyorum", "istemem", "hayır", "hayir", "boşver", "bosver", "gerek yok", "konuşmak istem", "konusmak istem"]):
+        return pick_fresh([
+            "Tamamdır, hiç zorlamayayım. İstersen başka bir konu açabilirsin, istemezsen de sorun değil.",
+            "Anladım, üzerine gitmeyeyim. Farklı, daha hafif bir şeyden konuşmak istersen buradayım.",
+        ])
+
+    if re.search(r"\b(evet|aynen|doğru|dogru|haklısın|haklisin|tamam|olur|okey|ok|peki|tabii|katılıyorum)\b", lower) and len(clean.split()) <= 4:
+        return pick_fresh([
+            "Güzel, aynı yerdeyiz o zaman. Peki senin test sonucunda en çok şaşırdığın kısım hangisi oldu?",
+            "Sevindim. Bu arada buradaki felsefi buz kırıcılardan birini seçip onun üzerinden de gidebiliriz, ne dersin?",
+        ])
+
+    if any(k in lower for k in ["haha", "hahaha", "sjsj", "random", "komik", "güldüm", "guldum", "lol"]):
+        return pick_fresh([
+            "En azından biraz yüzünü güldürebildiysem ne mutlu. Ciddi moda mı geçelim yoksa böyle rahat mı gidelim?",
+            "İyi bari, ortam biraz yumuşadı. Aklından geçen başka bir şey var mı?",
+        ])
+
     # Felsefi buz kırıcılar ve derin konular
     if any(k in lower for k in ["simülasyon", "simulasyon", "matrix"]):
         return pick_fresh([
@@ -1474,18 +1506,26 @@ def _generate_companion_reply(
             "Kalabalığın içinde bile bazen insan kendini yalnız hissedebiliyor; o yüzden samimi tek bir sohbet bile çok şey değiştiriyor.",
         ])
 
-    # Genel bağlamsal yanıt — kullanıcının yazdığı cümleye doğrudan bağlan
-    quoted = clean[:75] + ("..." if len(clean) > 75 else "")
+    # Genel doğal yanıt — rastgele kelimeleri tırnak içine alıp yapay cümle kurma
+    word_count = len(clean.split())
     if "?" in clean:
         return pick_fresh([
-            f'"{quoted}" güzel bir soru, açıkçası tek cümlede kestirip atmak zor. Senin kendi içinde yakın durduğun cevap ne?',
-            f'Bunu bana sorman hoşuma gitti: "{quoted}" konusunda ben de zaman zaman iki arada kalıyorum. Sen hangi taraftasın?',
+            "Güzel soru ama tek cümlede net cevap vermek zor. Sen kendi içinde hangi cevaba daha yakınsın?",
+            "Bunu ben de zaman zaman düşünüyorum. Senin bu konudaki hissin ne yönde?",
+            "Açıkçası iki tarafın da haklı olduğu yerler var. Senin açından hangisi daha ağır basıyor?",
+        ])
+
+    if word_count <= 3:
+        return pick_fresh([
+            "Biraz daha açsana, tam olarak ne demek istediğini merak ettim.",
+            "Kısa kestin; arkasında ne var, biraz daha anlatır mısın?",
+            "Anladım — peki bununla ilgili aklından geçen başka bir şey var mı?",
         ])
 
     return pick_fresh([
-        f'"{quoted}" demen ilgimi çekti — bunu biraz daha açar mısın, seni bu düşünceye götüren ne oldu?',
-        f'Söylediğin "{quoted}" noktasına katıldığım taraflar var. Peki bu senin gündelik kararlarını nasıl etkiliyor?',
-        f'"{quoted}" üzerine biraz düşündüm; gerçekten de çoğu insan bunu pek sorgulamadan geçiyor. Senin için buradaki en önemli detay ne?',
+        "Anlattığın açıdan bakınca mantıklı geliyor. Peki bu düşünce günlük hayatında kararlarını nasıl etkiliyor?",
+        "İlginç bir bakış açısı, çoğu kişi bunu bu kadar net dile getirmiyor. Bu noktaya nasıl geldin?",
+        "Seni anlıyorum. Bu konuda en çok neyi sorgularken zorlanıyorsun?",
     ])
 
 
