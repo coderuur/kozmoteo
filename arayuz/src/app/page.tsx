@@ -693,16 +693,32 @@ export default function Home() {
             </button>
           )}
 
-          <span className="kozmo-serif" style={{
-            fontSize: '15px',
-            letterSpacing: '2px',
-            color: '#ead29c',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            whiteSpace: 'nowrap'
-          }}>
+          <button
+            type="button"
+            onClick={() => {
+              setTestType(null);
+              setResult(null);
+              setDuoResult(null);
+              setSocialStep('none');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            title="Ana Menüye Dön"
+            className="kozmo-serif"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              fontSize: '15px',
+              letterSpacing: '2px',
+              color: '#ead29c',
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap'
+            }}
+          >
             KOZMOS
-          </span>
+          </button>
           <span className="kozmo-header-subtitle" style={{ fontSize: '11px', color: '#9e99a8', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>
             Felsefi Pusula
           </span>
@@ -806,16 +822,37 @@ export default function Home() {
       {/* TEST ESNASINDA ÜST BİLGİ & KARARLILIK ÇUBUĞU */}
       {testType && !result && (
         <div style={{ maxWidth: '720px', margin: '0 auto 25px auto', position: 'sticky', top: '15px', zIndex: 50, backgroundColor: 'rgba(15, 13, 24, 0.97)', border: '1px solid rgba(212, 175, 55, 0.5)', borderRadius: '12px', padding: '14px 20px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#FFE699', marginBottom: '8px', fontWeight: 'bold' }}>
-            <span className="pulse">● Canlı Bilinçaltı Analizi</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '12px', color: '#FFE699', marginBottom: '10px', fontWeight: 'bold' }}>
+            <button
+              type="button"
+              onClick={() => {
+                playTone(420, 'sine', 0.14, soundEnabled);
+                setTestType(null);
+                setResult(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              style={{
+                background: 'rgba(242, 239, 233, 0.05)',
+                border: '1px solid rgba(214, 180, 108, 0.34)',
+                color: '#ead29c',
+                borderRadius: '8px',
+                padding: '5px 11px',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              Ana Menüye Dön
+            </button>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
               <span>İlerleme: %{Math.round(((currentStep + 1) / (totalQuestions || 1)) * 100)}</span>
               {/* Görünüm Modu Değiştirici */}
               <button
+                type="button"
                 onClick={() => setViewMode(viewMode === 'stepper' ? 'list' : 'stepper')}
-                style={{ background: 'transparent', border: '1px solid #4a3e68', color: '#D4AF37', borderRadius: '12px', padding: '2px 8px', fontSize: '10px', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: '1px solid #4a3e68', color: '#D4AF37', borderRadius: '12px', padding: '3px 9px', fontSize: '10.5px', cursor: 'pointer' }}
               >
-                {viewMode === 'stepper' ? '📜 Tümünü Listele' : '📱 Kart Modu'}
+                {viewMode === 'stepper' ? 'Tümünü Listele' : 'Kart Modu'}
               </button>
             </div>
           </div>
