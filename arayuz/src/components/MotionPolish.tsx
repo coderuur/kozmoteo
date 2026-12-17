@@ -47,8 +47,24 @@ export const MotionPolish = () => {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.35,
-      prevent: (node) => isInsideScrollableContainer(node as HTMLElement | null),
+      prevent: (node) =>
+        document.documentElement.dataset.modalOpen === 'true' ||
+        document.body.style.overflow === 'hidden' ||
+        isInsideScrollableContainer(node as HTMLElement | null),
     });
+
+    const syncModalScrollLock = () => {
+      const locked =
+        document.documentElement.dataset.modalOpen === 'true' ||
+        document.body.style.overflow === 'hidden';
+      if (locked) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+    window.addEventListener('kozmo-modal-toggle', syncModalScrollLock);
+    syncModalScrollLock();
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -126,6 +142,7 @@ export const MotionPolish = () => {
 
     return () => {
       if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      window.removeEventListener('kozmo-modal-toggle', syncModalScrollLock);
       observer.disconnect();
       gsap.ticker.remove(onTick);
       lenis.destroy();

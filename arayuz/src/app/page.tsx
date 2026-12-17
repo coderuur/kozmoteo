@@ -328,12 +328,20 @@ export default function Home() {
       showOppositeDuel || showZodiacModal
     );
     if (isAnyModalOpen) {
+      document.documentElement.dataset.modalOpen = 'true';
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
     } else {
+      delete document.documentElement.dataset.modalOpen;
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     }
+    window.dispatchEvent(new Event('kozmo-modal-toggle'));
     return () => {
+      delete document.documentElement.dataset.modalOpen;
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
+      window.dispatchEvent(new Event('kozmo-modal-toggle'));
     };
   }, [
     showArchetype, showModal, showAuth, showProfile, showPolicy,

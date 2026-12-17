@@ -35,6 +35,12 @@ body {
   -webkit-user-select: none;
 }
 
+html[data-modal-open='true'],
+html[data-modal-open='true'] body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
 input,
 textarea,
 [contenteditable='true'] {
