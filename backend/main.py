@@ -2142,11 +2142,10 @@ def _format_confession_row(row: models.Confession) -> dict:
 
 @app.get("/api/confessions")
 def list_confessions(db: Session = Depends(get_db)):
-    """Tüm kullanıcıların paylaştığı gerçek anonim fısıltıları listeler (sahte veri yok)."""
+    """Tüm kullanıcıların paylaştığı gerçek anonim fısıltıları kalıcı olarak listeler."""
     rows = (
         db.query(models.Confession)
         .order_by(models.Confession.id.desc())
-        .limit(100)
         .all()
     )
     return {"confessions": [_format_confession_row(r) for r in rows]}
@@ -2158,14 +2157,22 @@ def create_confession(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Yeni anonim fısıltı kaydeder ve herkesin görebileceği duvara ekler."""
+    """Yeni anonim fısıltı kaydeder (aynı metin zaten varsa çiftlemeden mevcut kaydı döner)."""
     client_ip = request.client.host if request.client else "unknown"
-    check_rate_limit(f"confession_post:{client_ip}", max_requests=10, window_seconds=60)
+    check_rate_limit(f"confession_post:{client_ip}", max_requests=20, window_seconds=60)
 
     clean_arch = re.sub(r"\s+", " ", data.archetype.strip())[:60]
     clean_text = re.sub(r"\s+", " ", data.text.strip())[:250]
     if len(clean_text) < 3:
         raise HTTPException(status_code=400, detail="Fısıltı en az 3 karakter olmalıdır.")
+
+    existing = (
+        db.query(models.Confession)
+        .filter(models.Confession.text == clean_text)
+        .first()
+    )
+    if existing:
+        return {"confession": _format_confession_row(existing)}
 
     row = models.Confession(
         archetype=clean_arch,

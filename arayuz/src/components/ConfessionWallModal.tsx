@@ -13,6 +13,34 @@ interface ConfessionWallModalProps {
 }
 
 const ECHOED_IDS_KEY = 'kozmo_echoed_confessions';
+const BACKUP_CONFESSIONS_KEY = 'kozmo_my_confessions_backup';
+
+interface LocalBackupWhisper {
+  archetype: string;
+  text: string;
+}
+
+const readBackupWhispers = (): LocalBackupWhisper[] => {
+  try {
+    const raw = localStorage.getItem(BACKUP_CONFESSIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveBackupWhisper = (archetype: string, text: string) => {
+  try {
+    const existing = readBackupWhispers();
+    if (existing.some((w) => w.text.trim() === text.trim())) return;
+    localStorage.setItem(
+      BACKUP_CONFESSIONS_KEY,
+      JSON.stringify([{ archetype, text }, ...existing].slice(0, 100))
+    );
+  } catch {}
+};
 
 const readEchoedIds = (): Set<string> => {
   try {
@@ -98,13 +126,44 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
       if (!res.ok) throw new Error('Sunucuya bağlanılamadı.');
       const data = await res.json();
       const echoedIds = readEchoedIds();
-      const list: ConfessionItem[] = Array.isArray(data.confessions)
+      let list: ConfessionItem[] = Array.isArray(data.confessions)
         ? data.confessions.map((item: ConfessionItem) => ({
             ...item,
             id: String(item.id),
             isUserEchoed: echoedIds.has(String(item.id)),
           }))
         : [];
+
+      // Sunucu yeniden başladıysa (ör. geçici disk) yerel yedekteki gerçek fısıltıları otomatik geri yükle
+      const backups = readBackupWhispers();
+      const serverTexts = new Set(list.map((c) => c.text.trim()));
+      const missingBackups = backups.filter((b) => b.text && !serverTexts.has(b.text.trim()));
+      if (missingBackups.length > 0) {
+        for (const item of missingBackups.slice().reverse()) {
+          try {
+            const postRes = await fetch(`${getApiUrl()}/api/confessions`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                archetype: item.archetype || 'ANONİM',
+                text: item.text.trim(),
+              }),
+            });
+            if (postRes.ok) {
+              const postData = await postRes.json();
+              if (postData.confession) {
+                const restored: ConfessionItem = {
+                  ...postData.confession,
+                  id: String(postData.confession.id),
+                  isUserEchoed: true,
+                };
+                list = [restored, ...list.filter((c) => c.id !== restored.id)];
+              }
+            }
+          } catch {}
+        }
+      }
+
       setConfessions(list);
       setErrorMsg('');
     } catch {
@@ -199,6 +258,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
           id: createdId,
           isUserEchoed: true,
         };
+        saveBackupWhisper(createdItem.archetype || userArchetype || 'ANONİM', createdItem.text);
         setConfessions((prev) => [createdItem, ...prev.filter((c) => c.id !== createdId)]);
         setNewText('');
         playCosmicChime(soundEnabled);
