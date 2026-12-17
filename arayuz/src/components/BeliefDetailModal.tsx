@@ -14,7 +14,7 @@ export const BeliefDetailModal: React.FC<BeliefDetailModalProps> = ({ result, on
   const deepDive = getPhilosophyDeepDive(result.belief_name, result.archetype);
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -29,7 +29,7 @@ export const BeliefDetailModal: React.FC<BeliefDetailModalProps> = ({ result, on
       padding: '16px',
       boxSizing: 'border-box'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         backgroundColor: '#0d0d12',
         borderRadius: '16px',
         border: '1px solid rgba(255, 230, 153, 0.2)',

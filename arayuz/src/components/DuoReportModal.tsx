@@ -53,7 +53,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -67,7 +67,7 @@ export const DuoReportModal: React.FC<DuoReportModalProps> = ({
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '560px',
         maxHeight: '90vh',

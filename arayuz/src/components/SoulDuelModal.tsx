@@ -92,7 +92,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -106,7 +106,7 @@ export const SoulDuelModal: React.FC<SoulDuelModalProps> = ({
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '540px',
         maxHeight: '90vh',

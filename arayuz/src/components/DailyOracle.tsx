@@ -85,7 +85,7 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -99,7 +99,7 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '520px',
         backgroundColor: '#12101a',

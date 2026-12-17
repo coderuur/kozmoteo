@@ -8,7 +8,7 @@ interface FooterPolicyModalProps {
 
 export const FooterPolicyModal: React.FC<FooterPolicyModalProps> = ({ onClose }) => {
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -22,7 +22,7 @@ export const FooterPolicyModal: React.FC<FooterPolicyModalProps> = ({ onClose })
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '520px',
         maxHeight: '85vh',

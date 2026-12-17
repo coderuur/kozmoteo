@@ -159,7 +159,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({ onClose,
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -173,7 +173,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({ onClose,
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '560px',
         backgroundColor: '#12101a',

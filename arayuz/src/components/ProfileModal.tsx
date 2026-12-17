@@ -130,7 +130,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -144,7 +144,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '560px',
         maxHeight: '90vh',

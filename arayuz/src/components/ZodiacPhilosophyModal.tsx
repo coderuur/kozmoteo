@@ -684,7 +684,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       inset: 0,
       backgroundColor: 'rgba(5, 5, 8, 0.88)',
@@ -695,7 +695,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
       padding: '16px',
       boxSizing: 'border-box'
     }}>
-      <div
+      <div onClick={(e) => e.stopPropagation()}
         data-lenis-prevent=""
         style={{
           width: '100%',

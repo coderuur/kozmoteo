@@ -214,7 +214,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
   };
 
   return (
-    <div style={{
+    <div onClick={onClose} style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -227,7 +227,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
       zIndex: 99999,
       padding: '20px'
     }}>
-      <div style={{
+      <div onClick={(e) => e.stopPropagation()} style={{
         width: '100%',
         maxWidth: '420px',
         backgroundColor: '#12101a',
