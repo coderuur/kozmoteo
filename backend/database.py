@@ -1,16 +1,31 @@
 import os
+import re
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 
+def _sanitize_database_url(raw: str) -> str:
+    url = (raw or "").strip()
+    # Eğer Neon'dan yanlışlıkla `psql 'postgresql://...'` şeklinde yapıştırıldıysa temizle
+    if url.lower().startswith("psql "):
+        url = url[5:].strip()
+    url = url.strip("'\"")
+    if not url:
+        return "sqlite:///./inanc_app.db"
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    # Bazı libpq sürümleri channel_binding=require parametresinde hata verebiliyor
+    if url.startswith("postgresql://"):
+        parts = urlsplit(url)
+        query_items = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k.lower() != "channel_binding"]
+        if not any(k.lower() == "sslmode" for k, _ in query_items):
+            query_items.append(("sslmode", "require"))
+        url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query_items), parts.fragment))
+    return url
+
 # PostgreSQL veya yerel SQLite desteği
-raw_db_url = os.environ.get("DATABASE_URL", "sqlite:///./inanc_app.db")
-
-# Render ve bazı bulut sağlayıcıları postgres:// verir, SQLAlchemy 1.4+ postgresql:// bekler
-if raw_db_url.startswith("postgres://"):
-    raw_db_url = raw_db_url.replace("postgres://", "postgresql://", 1)
-
-SQLALCHEMY_DATABASE_URL = raw_db_url
+SQLALCHEMY_DATABASE_URL = _sanitize_database_url(os.environ.get("DATABASE_URL", "sqlite:///./inanc_app.db"))
 
 if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
     engine = create_engine(
@@ -18,7 +33,9 @@ if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
     )
 else:
     engine = create_engine(
-        SQLALCHEMY_DATABASE_URL, pool_pre_ping=True
+        SQLALCHEMY_DATABASE_URL,
+        pool_pre_ping=True,
+        pool_recycle=300,
     )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
