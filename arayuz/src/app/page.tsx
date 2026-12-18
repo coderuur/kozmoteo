@@ -33,6 +33,8 @@ import { getPhilosophyDeepDive } from '../lib/philosophyData';
 import { MindSigil } from '../components/MindSigil';
 import { OppositeDuelModal } from '../components/OppositeDuelModal';
 import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
+import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
+import { TarotCardModal } from '../components/TarotCardModal';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
   getHistoricalPersona,
@@ -128,6 +130,8 @@ export default function Home() {
   const [showCosmicCourt, setShowCosmicCourt] = useState(false);
   const [showOppositeDuel, setShowOppositeDuel] = useState(false);
   const [showZodiacModal, setShowZodiacModal] = useState(false);
+  const [showCoffeeModal, setShowCoffeeModal] = useState(false);
+  const [showTarotModal, setShowTarotModal] = useState(false);
   const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
 
   // Test Ortası Sinyali (Test yarıda bırakılmasın diye nazik işaret)
@@ -341,7 +345,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
-      showOppositeDuel || showZodiacModal
+      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal
     );
     if (isAnyModalOpen) {
       document.documentElement.dataset.modalOpen = 'true';
@@ -363,7 +367,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
-    showOppositeDuel, showZodiacModal
+    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal
   ]);
 
   // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
@@ -2149,18 +2153,18 @@ export default function Home() {
               </SpotlightButton>
             </div>
 
-            {/* Test Öncesi Keşif Şeridi: Rüya Analizi & Felsefi Burç Okuması */}
+            {/* Test Öncesi Keşif Şeridi: Rüya, Burç, Kahve Falı & Tarot */}
             <div data-motion="reveal" className="kozmo-pretest-strip">
               <SpotlightButton
                 type="button"
                 className="kozmo-pretest-item"
                 onClick={() => setShowDreamArchive(true)}
               >
-                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
+                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
                   Rüya Analizi
                 </div>
-                <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
-                  Gördüğün rüyayı yaz, felsefi ve sembolik anlamını hemen öğren.
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
+                  Rüyanı yaz, sembolik ve felsefi anlamını çöz.
                 </div>
               </SpotlightButton>
 
@@ -2169,11 +2173,37 @@ export default function Home() {
                 className="kozmo-pretest-item"
                 onClick={() => setShowZodiacModal(true)}
               >
-                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
-                  Felsefi Burç Okuması
+                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
+                  Burç & Yükselen
                 </div>
-                <div style={{ color: '#9e99a8', fontSize: '11.5px', lineHeight: 1.4 }}>
-                  Burcunun klasik fal dışı kadim mizacını ve filozof eşleşmesini gör.
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
+                  Günlük burç okuması ve yükselen burç hesabı.
+                </div>
+              </SpotlightButton>
+
+              <SpotlightButton
+                type="button"
+                className="kozmo-pretest-item"
+                onClick={() => setShowCoffeeModal(true)}
+              >
+                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
+                  Kahve Falı
+                </div>
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
+                  Fincan fotoğrafını yükle veya niyet tutup baktır.
+                </div>
+              </SpotlightButton>
+
+              <SpotlightButton
+                type="button"
+                className="kozmo-pretest-item"
+                onClick={() => setShowTarotModal(true)}
+              >
+                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
+                  Tarot Kartı
+                </div>
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
+                  Günün kartını ya da 3 kartlık açılımını çek.
                 </div>
               </SpotlightButton>
             </div>
@@ -2658,6 +2688,32 @@ export default function Home() {
           onStartBlendTest={(signName) => {
             setSelectedZodiac(signName);
             setShowZodiacModal(false);
+            handleTestSelection('short');
+          }}
+        />
+      )}
+
+      {/* 20. KAHVE FALI (Fotoğraflı Görsel Analiz + Niyet Okuması) */}
+      {showCoffeeModal && (
+        <CoffeeFortuneModal
+          soundEnabled={soundEnabled}
+          onClose={() => setShowCoffeeModal(false)}
+          onStartBlendTest={(label) => {
+            setSelectedZodiac(label);
+            setShowCoffeeModal(false);
+            handleTestSelection('short');
+          }}
+        />
+      )}
+
+      {/* 21. TAROT & GÜNÜN KARTI (22 Büyük Arkana) */}
+      {showTarotModal && (
+        <TarotCardModal
+          soundEnabled={soundEnabled}
+          onClose={() => setShowTarotModal(false)}
+          onStartBlendTest={(label) => {
+            setSelectedZodiac(label);
+            setShowTarotModal(false);
             handleTestSelection('short');
           }}
         />
