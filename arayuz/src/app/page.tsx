@@ -168,6 +168,7 @@ export default function Home() {
     'none' | 'opt-in' | 'intent' | 'user-gender' | 'voice-verify' | 'target-gender' | 'belief-preference' | 'matching' | 'no-match' | 'matched' | 'chat' | 'revealed'
   >('none');
   const [intent, setIntent] = useState<'friend' | 'flirt' | null>(null);
+  const [excludedPartners, setExcludedPartners] = useState<string[]>([]);
   const [userGender, setUserGender] = useState<'male' | 'female' | null>(null);
   const [targetGender, setTargetGender] = useState<'male' | 'female' | 'any'>('any');
   const [matchPref, setMatchPref] = useState<'similar' | 'opposite'>('similar');
@@ -584,13 +585,14 @@ export default function Home() {
     } catch {}
   };
 
-  const startMatching = async (pref: 'similar' | 'opposite') => {
+  const startMatching = async (pref: 'similar' | 'opposite', excludeOverride?: string[]) => {
     setMatchPref(pref);
     setQueueSecondsLeft(25);
     setQueueCount(1);
     setSocialStep('matching');
     playTone(432, 'triangle', 1.4, soundEnabled);
 
+    const excludeList = excludeOverride ?? excludedPartners;
     const ticketId = `t_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     setQueueTicketId(ticketId);
 
@@ -605,7 +607,8 @@ export default function Home() {
           target_gender: targetGender,
           intent: intent || 'friend',
           preference: pref,
-          vector: compressVectorTo5D(vector, categoryMap)
+          vector: compressVectorTo5D(vector, categoryMap),
+          exclude_partners: excludeList.slice(-20)
         })
       });
       const data = await res.json();
@@ -687,7 +690,8 @@ export default function Home() {
           target_gender: targetGender,
           intent: intent || 'friend',
           preference: matchPref,
-          vector: compressVectorTo5D(vector, categoryMap)
+          vector: compressVectorTo5D(vector, categoryMap),
+          exclude_partners: excludedPartners.slice(-20)
         })
       });
       const data = await res.json();
@@ -2067,9 +2071,29 @@ export default function Home() {
 
               {(socialStep === 'chat' || socialStep === 'revealed') && matchSession && (
                 <ChatRoom
+                  key={matchSession.session_id}
                   session={matchSession}
                   initialMessages={initialMessages}
                   soundEnabled={soundEnabled}
+                  onFindNewMatch={(excludePartnerName) => {
+                    const nextExcluded = excludePartnerName
+                      ? Array.from(new Set([...excludedPartners, excludePartnerName])).slice(-20)
+                      : excludedPartners;
+                    setExcludedPartners(nextExcluded);
+                    setMatchSession(null);
+                    setInitialMessages([]);
+                    startMatching(matchPref, nextExcluded);
+                  }}
+                  onLeaveChat={() => {
+                    if (matchSession?.partner_name) {
+                      setExcludedPartners((prev) =>
+                        Array.from(new Set([...prev, matchSession.partner_name])).slice(-20)
+                      );
+                    }
+                    setMatchSession(null);
+                    setInitialMessages([]);
+                    setSocialStep('belief-preference');
+                  }}
                 />
               )}
             </div>

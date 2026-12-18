@@ -42,6 +42,8 @@ class MatchSession(Base):
     intent = Column(String)
     is_revealed = Column(Boolean, default=False)
     reveal_requested_by = Column(String, nullable=True)
+    is_closed = Column(Boolean, default=False)
+    closed_by = Column(String, nullable=True)
     is_ai_companion = Column(Boolean, default=True)
     room_secret = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -55,6 +57,19 @@ class ChatMessage(Base):
     sender_name = Column(String)
     text = Column(String)
     timestamp = Column(DateTime, default=datetime.utcnow)
+
+
+class ChatReport(Base):
+    __tablename__ = "chat_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(String, index=True, nullable=False)
+    reporter_client_id = Column(String, index=True, nullable=True)
+    reported_partner_name = Column(String, nullable=True)
+    reason = Column(String, nullable=False)
+    details = Column(Text, nullable=True)
+    evidence_excerpt = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
 class Confession(Base):

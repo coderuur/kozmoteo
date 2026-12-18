@@ -31,12 +31,26 @@ import models, security, matching
 
 models.Base.metadata.create_all(bind=engine)
 
-# Mevcut SQLite veritabanlarında eksikse room_secret sütununu güvenle ekle
+# Mevcut SQLite ve PostgreSQL (Neon) veritabanlarında eksik sütunları güvenle ekle
 try:
+    dialect_name = engine.dialect.name
     with engine.connect() as conn:
-        cols = [row[1] for row in conn.execute(text("PRAGMA table_info(match_sessions)")).fetchall()]
-        if "room_secret" not in cols:
-            conn.execute(text("ALTER TABLE match_sessions ADD COLUMN room_secret VARCHAR"))
+        if dialect_name == "sqlite":
+            cols = [row[1] for row in conn.execute(text("PRAGMA table_info(match_sessions)")).fetchall()]
+            if "room_secret" not in cols:
+                conn.execute(text("ALTER TABLE match_sessions ADD COLUMN room_secret VARCHAR"))
+            if "reveal_requested_by" not in cols:
+                conn.execute(text("ALTER TABLE match_sessions ADD COLUMN reveal_requested_by VARCHAR"))
+            if "is_closed" not in cols:
+                conn.execute(text("ALTER TABLE match_sessions ADD COLUMN is_closed BOOLEAN DEFAULT 0"))
+            if "closed_by" not in cols:
+                conn.execute(text("ALTER TABLE match_sessions ADD COLUMN closed_by VARCHAR"))
+            conn.commit()
+        else:
+            conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS room_secret VARCHAR"))
+            conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS reveal_requested_by VARCHAR"))
+            conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS is_closed BOOLEAN DEFAULT FALSE"))
+            conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS closed_by VARCHAR"))
             conn.commit()
 except Exception:
     pass
@@ -187,6 +201,7 @@ class AnonymousMatchRequest(BaseModel):
     intent: str = Field(default="friend", pattern="^(friend|flirt)$")
     preference: str = Field(default="similar", pattern="^(similar|opposite)$")
     vector: list[float] = Field(..., min_length=1, max_length=10)
+    exclude_partners: list[str] = Field(default_factory=list, max_length=25)
 
     @field_validator("vector")
     @classmethod
@@ -199,6 +214,14 @@ class SendMessageRequest(BaseModel):
     sender_name: str = Field(..., min_length=1, max_length=40)
     sender_client_id: str | None = Field(default=None, max_length=64)
     text: str = Field(..., min_length=1, max_length=500)
+
+
+class ReportChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reporter_client_id: str | None = Field(default=None, max_length=64)
+    reason: str = Field(..., pattern="^(hakaret|taciz|spam|uygunsuz|diger)$")
+    details: str | None = Field(default="", max_length=400)
+    close_chat: bool = Field(default=True)
 
 MOCK_RELIGIONS = {
     "İslam / Geleneksel Tektanrıcılık": {
@@ -1222,6 +1245,7 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
     ticket_id = (req.ticket_id or f"t_{uuid.uuid4().hex[:12]}").strip()[:64]
     clean_username = html.escape(req.username.strip()[:30]) or "Anonim Yolcu"
     user_5d = _normalize_5d(req.vector)
+    excluded_set = {html.escape(str(n).strip()[:40]).lower() for n in (req.exclude_partners or []) if str(n).strip()}
 
     # Aynı ticket zaten kuyruktaysa önce çıkar (çift kayıt önle)
     global MATCHMAKING_QUEUE
@@ -1230,6 +1254,10 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
     matched_waiter = None
     for idx, waiter in enumerate(MATCHMAKING_QUEUE):
         if waiter.get("ticket_id") == ticket_id:
+            continue
+        waiter_name_lc = str(waiter.get("username") or "").strip().lower()
+        waiter_excluded = waiter.get("excluded_set") or set()
+        if waiter_name_lc in excluded_set or clean_username.lower() in waiter_excluded:
             continue
         gender_ok = (req.target_gender == "any" or req.target_gender == waiter["gender"]) and (
             waiter["target_gender"] == "any" or waiter["target_gender"] == req.gender
@@ -1312,6 +1340,7 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
         "intent": req.intent,
         "preference": req.preference,
         "vector": user_5d,
+        "excluded_set": excluded_set,
         "joined_at": now,
         "last_seen": now,
     })
@@ -1437,6 +1466,7 @@ def match_anonymous(req: AnonymousMatchRequest, request: Request, db: Session = 
         }
 
     # 2. Kuyrukta gerçek kullanıcı yoksa, anında akıllı arketip yolcu ata
+    excluded_set = {html.escape(str(n).strip()[:40]).lower() for n in (req.exclude_partners or []) if str(n).strip()}
     candidates = list(COSMIC_TRAVELERS)
     if req.target_gender in ["male", "erkek"]:
         filtered = [c for c in candidates if c["gender"] == "male"]
@@ -1444,6 +1474,10 @@ def match_anonymous(req: AnonymousMatchRequest, request: Request, db: Session = 
     elif req.target_gender in ["female", "kadin", "kadın"]:
         filtered = [c for c in candidates if c["gender"] == "female"]
         if filtered: candidates = filtered
+
+    non_excluded = [c for c in candidates if c["name"].strip().lower() not in excluded_set]
+    if non_excluded:
+        candidates = non_excluded
 
     scored_candidates = []
     for c in candidates:
@@ -1515,7 +1549,9 @@ def get_chat_messages(
             } for m in msgs
         ],
         "is_revealed": session.is_revealed if session else False,
-        "reveal_requested_by": session.reveal_requested_by if session else None
+        "reveal_requested_by": session.reveal_requested_by if session else None,
+        "is_closed": bool(session.is_closed) if session else False,
+        "closed_by": session.closed_by if session else None,
     }
 
 def _format_tr_time(dt: datetime | None) -> str:
@@ -1705,11 +1741,100 @@ def _generate_companion_reply(
     ])
 
 
-async def _persist_and_broadcast_chat(req: SendMessageRequest, session: models.MatchSession, db: Session):
+# ============================================================
+# CANLI SOHBET ANTI-SPAM KORUMASI (HTTP + WEBSOCKET ORTAK)
+# ============================================================
+CHAT_SPAM_STATE: dict[str, dict] = {}
+
+
+def _check_chat_spam(session_id: str, sender_key: str, text: str) -> tuple[bool, str, int]:
+    """
+    Sohbet odası spam koruması.
+    Dönüş: (izinli_mi, uyari_metni, bekleme_saniyesi)
+    """
+    now = time.time()
+    key = f"{session_id}:{sender_key or 'anon'}"
+
+    # Bellek şişmesini önlemek için arada eski kayıtları temizle
+    if len(CHAT_SPAM_STATE) > 2000:
+        stale = [k for k, v in CHAT_SPAM_STATE.items() if now - v.get("last_ts", 0) > 300]
+        for k in stale:
+            CHAT_SPAM_STATE.pop(k, None)
+
+    state = CHAT_SPAM_STATE.setdefault(key, {
+        "timestamps": [],
+        "recent_texts": [],
+        "muted_until": 0.0,
+        "last_ts": 0.0,
+    })
+
+    # 1. Aktif geçici susturma (mute) kontrolü
+    if now < state["muted_until"]:
+        wait_sec = max(1, math.ceil(state["muted_until"] - now))
+        return False, f"Spam koruması aktif. Yeni mesaj göndermek için {wait_sec} saniye bekle.", wait_sec
+
+    # 2. Aşırı tekrarlı karakter kontrolü (ör. 'aaaaaaaaaaaa')
+    if re.search(r"(.)\1{11,}", text):
+        return False, "Aşırı tekrarlı karakter içeren spam mesaj gönderilemez.", 2
+
+    # 3. Minimum mesaj aralığı (1.1 saniye)
+    timestamps = [ts for ts in state["timestamps"] if now - ts < 60.0]
+    state["timestamps"] = timestamps
+    if timestamps and (now - timestamps[-1]) < 1.1:
+        return False, "Çok hızlı mesaj gönderiyorsun. Lütfen 2 saniye bekle.", 2
+
+    # 4. Kısa sürede patlama (10 saniyede en fazla 5 mesaj)
+    last_10s = [ts for ts in timestamps if now - ts < 10.0]
+    if len(last_10s) >= 5:
+        state["muted_until"] = now + 10.0
+        state["last_ts"] = now
+        return False, "Kısa sürede çok fazla mesaj gönderdin. Spam koruması nedeniyle 10 saniye bekle.", 10
+
+    # 5. Dakikalık akış limiti (60 saniyede en fazla 18 mesaj)
+    if len(timestamps) >= 18:
+        state["muted_until"] = now + 12.0
+        state["last_ts"] = now
+        return False, "Çok sık mesaj gönderiyorsun. Sohbet akışını korumak için 12 saniye bekle.", 12
+
+    # 6. Aynı mesajı art arda tekrarlama kontrolü (20 saniyede 2 tekrardan fazlası engellenir)
+    norm_text = re.sub(r"\s+", " ", text.lower()).strip()
+    recent_texts = [(ts, t) for ts, t in state["recent_texts"] if now - ts < 20.0]
+    same_count = sum(1 for _, t in recent_texts if t == norm_text)
+    if norm_text and same_count >= 2:
+        state["muted_until"] = now + 6.0
+        state["last_ts"] = now
+        return False, "Aynı mesajı art arda tekrar gönderemezsin. 6 saniye bekle.", 6
+
+    timestamps.append(now)
+    recent_texts.append((now, norm_text))
+    state["timestamps"] = timestamps
+    state["recent_texts"] = recent_texts
+    state["last_ts"] = now
+    return True, "", 0
+
+
+async def _persist_and_broadcast_chat(
+    req: SendMessageRequest,
+    session: models.MatchSession,
+    db: Session,
+    sender_identity_key: str = "",
+):
+    if session.is_closed:
+        raise HTTPException(status_code=400, detail="Bu sohbet sonlandırıldığı için yeni mesaj gönderilemez.")
+
     clean_sender = sanitize_prompt_input(req.sender_name or "Anonim", 40) or "Anonim"
     clean_text = sanitize_prompt_input(req.text, 500)
     if not clean_text:
         raise HTTPException(status_code=400, detail="Mesaj boş olamaz.")
+
+    spam_key = (req.sender_client_id or sender_identity_key or clean_sender).strip()[:64]
+    allowed, spam_msg, retry_after = _check_chat_spam(req.session_id, spam_key, clean_text)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=spam_msg,
+            headers={"Retry-After": str(retry_after)},
+        )
 
     user_msg = models.ChatMessage(
         session_id=req.session_id,
@@ -1793,7 +1918,143 @@ async def send_chat_message(
     check_rate_limit(f"chat:{client_ip}", max_requests=60, window_seconds=60)
     session = db.query(models.MatchSession).filter(models.MatchSession.id == req.session_id).first()
     verify_room_access(session, x_room_token)
-    return await _persist_and_broadcast_chat(req, session, db)
+    return await _persist_and_broadcast_chat(req, session, db, sender_identity_key=client_ip)
+
+
+async def _handle_close_chat_action(
+    session: models.MatchSession,
+    requester_id: str,
+    db: Session,
+    system_notice: str = "✦ Sohbet sonlandırıldı. Dilersen yeni bir kişiyle eşleşebilirsin.",
+):
+    if session.is_closed:
+        return {"status": "closed", "closed_by": session.closed_by}
+
+    session.is_closed = True
+    session.closed_by = (requester_id or "user")[:64]
+    system_msg = models.ChatMessage(
+        session_id=session.id,
+        sender="system",
+        sender_name="Kozmos Ağı",
+        text=system_notice,
+        timestamp=datetime.utcnow(),
+    )
+    db.add(system_msg)
+    db.commit()
+    db.refresh(system_msg)
+
+    await manager.broadcast(session.id, {
+        "type": "message",
+        "id": system_msg.id,
+        "sender": "system",
+        "sender_name": "Kozmos Ağı",
+        "text": system_msg.text,
+        "time": _format_tr_time(system_msg.timestamp),
+    })
+
+    await manager.broadcast(session.id, {
+        "type": "closed",
+        "closed_by": session.closed_by,
+        "message": system_notice,
+    })
+
+    return {"status": "closed", "closed_by": session.closed_by}
+
+
+@app.post("/api/chat/close/{session_id}")
+async def close_chat_session(
+    session_id: str,
+    request: Request,
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
+    verify_room_access(session, x_room_token)
+
+    requester_id = ""
+    try:
+        body = await request.json()
+        if isinstance(body, dict):
+            requester_id = str(body.get("sender_client_id") or "")[:64]
+    except Exception:
+        pass
+
+    return await _handle_close_chat_action(session, requester_id, db)
+
+
+@app.post("/api/chat/report/{session_id}")
+async def report_chat_partner(
+    session_id: str,
+    req: ReportChatRequest,
+    request: Request,
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"chat_report:{client_ip}", max_requests=6, window_seconds=300)
+
+    session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
+    verify_room_access(session, x_room_token)
+
+    reporter_id = (req.reporter_client_id or client_ip or "anon")[:64]
+    existing = (
+        db.query(models.ChatReport)
+        .filter(
+            models.ChatReport.session_id == session_id,
+            models.ChatReport.reporter_client_id == reporter_id,
+        )
+        .first()
+    )
+    if existing:
+        if req.close_chat and not session.is_closed:
+            await _handle_close_chat_action(session, reporter_id, db)
+        return {
+            "status": "already_reported",
+            "report_id": existing.id,
+            "closed": bool(session.is_closed),
+            "message": "Bu sohbet için şikayetin zaten kayda alındı.",
+        }
+
+    recent_msgs = (
+        db.query(models.ChatMessage)
+        .filter(models.ChatMessage.session_id == session_id)
+        .order_by(models.ChatMessage.id.desc())
+        .limit(8)
+        .all()
+    )
+    evidence_list = [
+        {"sender": m.sender, "name": m.sender_name, "text": (m.text or "")[:240]}
+        for m in reversed(recent_msgs)
+    ]
+
+    clean_details = sanitize_prompt_input(req.details or "", 400)
+    report = models.ChatReport(
+        session_id=session_id,
+        reporter_client_id=reporter_id,
+        reported_partner_name=(session.user2_name or "Anonim Yolcu")[:60],
+        reason=req.reason,
+        details=clean_details or None,
+        evidence_excerpt=json.dumps(evidence_list, ensure_ascii=False)[:2000],
+        created_at=datetime.utcnow(),
+    )
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+
+    if req.close_chat and not session.is_closed:
+        await _handle_close_chat_action(
+            session,
+            reporter_id,
+            db,
+            system_notice="✦ Bu sohbet sonlandırıldı. Dilersen yeni bir kişiyle eşleşebilirsin.",
+        )
+
+    return {
+        "status": "reported",
+        "report_id": report.id,
+        "closed": bool(session.is_closed),
+        "message": "Şikayetin kaydedildi ve sohbet güvenli biçimde kapatıldı.",
+    }
 
 async def _handle_reveal_action(
     session: models.MatchSession,
@@ -1909,24 +2170,59 @@ async def websocket_chat_endpoint(
                 action = str(data.get("action") or "message").strip().lower()
                 if action == "reveal":
                     db.refresh(session)
+                    if session.is_closed:
+                        await websocket.send_json({
+                            "type": "closed",
+                            "closed_by": session.closed_by,
+                            "message": "Bu sohbet sonlandırıldı.",
+                        })
+                        continue
                     requester_id = str(data.get("sender_client_id") or "")[:64]
                     await _handle_reveal_action(session, requester_id, db)
+                    continue
+
+                if action == "close":
+                    db.refresh(session)
+                    requester_id = str(data.get("sender_client_id") or "")[:64]
+                    await _handle_close_chat_action(session, requester_id, db)
                     continue
 
                 text_val = data.get("text", "")
                 sender_name = data.get("sender_name", "Anonim")
                 sender_client_id = data.get("sender_client_id")
                 if text_val.strip():
-                    await _persist_and_broadcast_chat(
-                        SendMessageRequest(
-                            session_id=session_id,
-                            sender_name=str(sender_name)[:40],
-                            sender_client_id=str(sender_client_id)[:64] if sender_client_id else None,
-                            text=str(text_val)[:500]
-                        ),
-                        session,
-                        db
-                    )
+                    db.refresh(session)
+                    try:
+                        await _persist_and_broadcast_chat(
+                            SendMessageRequest(
+                                session_id=session_id,
+                                sender_name=str(sender_name)[:40],
+                                sender_client_id=str(sender_client_id)[:64] if sender_client_id else None,
+                                text=str(text_val)[:500]
+                            ),
+                            session,
+                            db,
+                            sender_identity_key=str(sender_client_id or (websocket.client.host if websocket.client else "ws"))
+                        )
+                    except HTTPException as http_exc:
+                        if http_exc.status_code == 429:
+                            retry_val = 5
+                            try:
+                                retry_val = int((http_exc.headers or {}).get("Retry-After", 5))
+                            except Exception:
+                                retry_val = 5
+                            await websocket.send_json({
+                                "type": "spam_warning",
+                                "message": str(http_exc.detail),
+                                "retry_after": retry_val,
+                                "sender_client_id": sender_client_id,
+                            })
+                        elif http_exc.status_code == 400 and session.is_closed:
+                            await websocket.send_json({
+                                "type": "closed",
+                                "closed_by": session.closed_by,
+                                "message": str(http_exc.detail),
+                            })
             except Exception:
                 pass
     except WebSocketDisconnect:
