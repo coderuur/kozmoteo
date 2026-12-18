@@ -1165,21 +1165,29 @@ async def verify_user(
             detail=f"Ses doğrulaması başarısız: {result['message']}"
         )
 
-    clean_username = html.escape(username.strip()[:30]) or "Anonim"
-    new_user = models.User(
-        username=clean_username,
-        gender=clean_gender,
-        belief_vector=safe_vector,
-        is_verified=True
-    )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
+    base_name = html.escape(username.strip()[:24]) or "Anonim"
+    unique_verify_name = f"{base_name}_{secrets.token_hex(3)}"
+    user_id = None
+    try:
+        new_user = models.User(
+            username=unique_verify_name,
+            gender=clean_gender,
+            belief_vector=safe_vector,
+            is_verified=True
+        )
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+        user_id = new_user.id
+    except Exception:
+        db.rollback()
 
     return {
         "status": "success",
-        "user_id": new_user.id,
+        "user_id": user_id,
         "pitch_hz": result["pitch_hz"],
+        "duration_sec": result.get("duration_sec", 0.0),
+        "voiced_ratio": result.get("voiced_ratio", 0.0),
         "detected_gender": result["detected_gender"],
         "message": result["message"]
     }
@@ -1785,31 +1793,68 @@ async def send_chat_message(
     verify_room_access(session, x_room_token)
     return await _persist_and_broadcast_chat(req, session, db)
 
-@app.post("/api/chat/reveal/{session_id}")
-async def reveal_identity(
-    session_id: str,
-    x_room_token: str | None = Header(default=None),
-    db: Session = Depends(get_db)
+async def _handle_reveal_action(
+    session: models.MatchSession,
+    requester_id: str,
+    db: Session,
 ):
-    session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
-    verify_room_access(session, x_room_token)
+    """Yapay yolcuda anında, iki gerçek insanda karşılıklı onayla anonimliği kaldırır."""
+    if session.is_revealed:
+        return {
+            "status": "revealed",
+            "partner_name": session.user2_name,
+            "partner_archetype": session.user2_archetype,
+            "partner_gender": session.user2_gender,
+            "compatibility": session.compatibility,
+        }
 
+    # İki gerçek insan odasında karşılıklı onay akışı
+    if not session.is_ai_companion and requester_id:
+        existing_req = (session.reveal_requested_by or "").strip()
+        if not existing_req:
+            session.reveal_requested_by = requester_id
+            db.commit()
+            await manager.broadcast(session.id, {
+                "type": "reveal_request",
+                "requested_by": requester_id,
+            })
+            return {"status": "requested", "requested_by": requester_id}
+        if existing_req == requester_id:
+            await manager.broadcast(session.id, {
+                "type": "reveal_request",
+                "requested_by": requester_id,
+            })
+            return {"status": "requested", "requested_by": requester_id}
+
+    # Karşı taraf onayladı (veya AI yolcu) -> anonimliği tamamen kaldır
     session.is_revealed = True
     system_msg = models.ChatMessage(
-        session_id=session_id,
+        session_id=session.id,
         sender="system",
-        sender_name="Kozmik Sistem",
-        text="✦ Anonimlik kaldırıldı! Karşılıklı felsefi profiller açığa çıktı.",
+        sender_name="Kozmos Ağı",
+        text="✦ Anonimlik karşılıklı kaldırıldı! Profilleriniz artık görünür.",
         timestamp=datetime.utcnow()
     )
     db.add(system_msg)
     db.commit()
+    db.refresh(system_msg)
 
-    await manager.broadcast(session_id, {
+    await manager.broadcast(session.id, {
+        "type": "message",
+        "id": system_msg.id,
+        "sender": "system",
+        "sender_name": "Kozmos Ağı",
+        "text": system_msg.text,
+        "time": _format_tr_time(system_msg.timestamp),
+    })
+
+    await manager.broadcast(session.id, {
         "type": "reveal",
+        "user1_name": session.user1_name,
+        "user2_name": session.user2_name,
         "partner_name": session.user2_name,
         "partner_archetype": session.user2_archetype,
-        "compatibility": session.compatibility
+        "compatibility": session.compatibility,
     })
 
     return {
@@ -1817,8 +1862,29 @@ async def reveal_identity(
         "partner_name": session.user2_name,
         "partner_archetype": session.user2_archetype,
         "partner_gender": session.user2_gender,
-        "compatibility": session.compatibility
+        "compatibility": session.compatibility,
     }
+
+
+@app.post("/api/chat/reveal/{session_id}")
+async def reveal_identity(
+    session_id: str,
+    request: Request,
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db)
+):
+    session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
+    verify_room_access(session, x_room_token)
+
+    requester_id = ""
+    try:
+        body = await request.json()
+        if isinstance(body, dict):
+            requester_id = str(body.get("sender_client_id") or "")[:64]
+    except Exception:
+        pass
+
+    return await _handle_reveal_action(session, requester_id, db)
 
 # WEBSOCKET ENDPOINT
 @app.websocket("/ws/chat/{session_id}")
@@ -1838,6 +1904,13 @@ async def websocket_chat_endpoint(
             raw_data = await websocket.receive_text()
             try:
                 data = json.loads(raw_data)
+                action = str(data.get("action") or "message").strip().lower()
+                if action == "reveal":
+                    db.refresh(session)
+                    requester_id = str(data.get("sender_client_id") or "")[:64]
+                    await _handle_reveal_action(session, requester_id, db)
+                    continue
+
                 text_val = data.get("text", "")
                 sender_name = data.get("sender_name", "Anonim")
                 sender_client_id = data.get("sender_client_id")

@@ -15,7 +15,7 @@ import { ChatRoom } from '../components/ChatRoom';
 import { AuthModal } from '../components/AuthModal';
 import { ProfileModal } from '../components/ProfileModal';
 import { FooterPolicyModal } from '../components/FooterPolicyModal';
-import { analyzeShadowParadox, computeShadowSelf, computeBlindSpot } from '../lib/shadow';
+import { analyzeShadowParadox, computeShadowSelf, computeBlindSpot, computeLocalBeliefMatch } from '../lib/shadow';
 import { saveEvolutionEntry } from '../lib/evolution';
 import { DailyOracle } from '../components/DailyOracle';
 import { ConstellationModal } from '../components/ConstellationModal';
@@ -175,9 +175,10 @@ export default function Home() {
   const [partnerCode, setPartnerCode] = useState("");
   const [duoResult, setDuoResult] = useState<number[] | null>(null);
 
-  // Yapay Zeka Kozmik Okuma
+  // Yapay Zeka Kozmik Okuma & Eşleşme Yükleme Durumu
   const [aiReading, setAiReading] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
+  const [isCalculatingMatch, setIsCalculatingMatch] = useState(false);
 
   // Toplam Soru Sayısı
   const totalQuestions = (currentQuestions.length || 0) + (currentDilemmas.length || 0);
@@ -416,17 +417,48 @@ export default function Home() {
   };
 
   const calculateMatch = async () => {
+    if (isCalculatingMatch) return;
+    setIsCalculatingMatch(true);
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       playTone(528, 'sine', 1.5, soundEnabled);
       const vector5D = compressVectorTo5D(vector, categoryMap);
-      const response = await fetch(`${getApiUrl()}/api/match/religion`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_vector: vector5D, test_type: testType })
-      });
-      if (!response.ok) throw new Error("Ağ hatası");
-      const data = await response.json();
+
+      let data: MatchResult | null = null;
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 2800);
+
+      try {
+        const response = await fetch(`${getApiUrl()}/api/match/religion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_vector: vector5D, test_type: testType }),
+          signal: controller.signal
+        });
+        if (response.ok) {
+          data = await response.json();
+        }
+      } catch {
+        // Render uykudaysa veya geciktiyse anında yerel 5D motora düş
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+
+      if (!data) {
+        const local = computeLocalBeliefMatch(vector5D);
+        const deep = getPhilosophyDeepDive(local.belief_name);
+        data = {
+          ...local,
+          description: deep?.motto || local.description,
+          details: deep?.extended_essay?.[0] || local.details,
+          quotes: deep?.quotes?.map((q) => `"${q.quote}" — ${q.author}`) || [],
+          figures: deep?.quotes?.map((q) => q.author).filter((v, i, a) => a.indexOf(v) === i) || [],
+          books: deep?.books || [],
+          movies: deep?.movies || [],
+          extended_essay: deep?.extended_essay || [],
+        };
+      }
+
       setResult(data);
       playCosmicChime(soundEnabled);
       localStorage.setItem('kozmo_past_vector', JSON.stringify(vector5D));
@@ -448,8 +480,8 @@ export default function Home() {
           setDuoResult(decoded);
         }
       }
-    } catch (error) {
-      alert(`Sunucu bağlantısı kurulamadı. Backend servisinin açık olduğundan emin olun: ${getApiUrl()}`);
+    } finally {
+      setIsCalculatingMatch(false);
     }
   };
 
@@ -749,17 +781,17 @@ export default function Home() {
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
       `}} />
 
-      {/* Üst Bar - Sade, Editoryal Tasarım */}
+      {/* Üst Bar - 3 Sütunlu Editoryal Tasarım (Ortada Büyük KOZMOS) */}
       <header className="kozmo-header" style={{
         position: 'relative',
         zIndex: 20,
         width: '100%',
         flexShrink: 0,
         maxWidth: '960px',
-        margin: '0 auto 8px auto'
+        margin: '0 auto 10px auto'
       }}>
-        {/* Sol: Giriş/Profil + Logo & Başlık */}
-        <div className="kozmo-header-left" style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+        {/* Sol: Giriş/Profil */}
+        <div className="kozmo-header-left" style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           {currentUser ? (
             <button
               type="button"
@@ -768,13 +800,16 @@ export default function Home() {
                 backgroundColor: 'rgba(214, 180, 108, 0.12)',
                 border: '1px solid rgba(214, 180, 108, 0.4)',
                 color: '#ead29c',
-                padding: '6px 14px',
+                padding: '6px 12px',
                 borderRadius: '8px',
                 fontSize: '11.5px',
                 fontWeight: 600,
                 letterSpacing: '0.2px',
                 cursor: 'pointer',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
               }}
             >
               Profilim · @{currentUser.username}
@@ -798,7 +833,10 @@ export default function Home() {
               Giriş Yap
             </button>
           )}
+        </div>
 
+        {/* Orta: Büyük KOZMOS Başlığı */}
+        <div className="kozmo-header-brand">
           <button
             type="button"
             onClick={() => {
@@ -813,21 +851,19 @@ export default function Home() {
             style={{
               background: 'transparent',
               border: 'none',
-              padding: 0,
+              padding: '2px 6px',
               cursor: 'pointer',
-              fontSize: '15px',
-              letterSpacing: '2px',
+              fontSize: 'clamp(22px, 5.4vw, 27px)',
+              letterSpacing: '5.5px',
               color: '#ead29c',
               fontWeight: 600,
               textTransform: 'uppercase',
-              whiteSpace: 'nowrap'
+              whiteSpace: 'nowrap',
+              lineHeight: 1.1
             }}
           >
             KOZMOS
           </button>
-          <span className="kozmo-header-subtitle" style={{ fontSize: '11px', color: '#9e99a8', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>
-            Felsefi Pusula
-          </span>
         </div>
 
         {/* Sağ: Fısıltılar + Günün İkilemi */}
@@ -1023,29 +1059,10 @@ export default function Home() {
                 &ldquo;{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}&rdquo;
               </p>
             </FadeSlideContent>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
               <span style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1px', fontWeight: 600 }}>
                 — {PHILOSOPHY_FRAGMENTS[fragmentIndex].author}
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setFragmentIndex((prev) => (prev + 1) % PHILOSOPHY_FRAGMENTS.length);
-                  playTone(540, 'sine', 0.14, soundEnabled);
-                }}
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(214, 180, 108, 0.28)',
-                  color: '#9e99a8',
-                  padding: '3px 10px',
-                  borderRadius: '6px',
-                  fontSize: '10.5px',
-                  cursor: 'pointer',
-                  letterSpacing: '0.2px'
-                }}
-              >
-                Yeni düşünce
-              </button>
             </div>
           </div>
         )}
@@ -1434,7 +1451,7 @@ export default function Home() {
               <p style={{ color: '#cbd5e1', fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 12px 0' }}>
                 Şu anki {result.archetype} halinden gelecekteki kendine tek cümlelik bir not bırak.
               </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px', width: '100%' }}>
                 <input
                   type="text"
                   maxLength={280}
@@ -1442,13 +1459,16 @@ export default function Home() {
                   onChange={(e) => setCapsuleText(e.target.value)}
                   placeholder="Örn: Bugün sorgulamaktan korkma, 6 ay sonra hâlâ aynı yerde misin?"
                   style={{
-                    flex: '1 1 240px',
+                    flex: '1 1 200px',
+                    minWidth: 0,
+                    maxWidth: '100%',
                     padding: '10px 14px',
                     backgroundColor: '#09080f',
                     border: '1px solid rgba(255, 255, 255, 0.12)',
                     borderRadius: '10px',
                     color: '#f8fafc',
-                    fontSize: '13px'
+                    fontSize: '13px',
+                    boxSizing: 'border-box'
                   }}
                 />
                 <select
@@ -1461,7 +1481,8 @@ export default function Home() {
                     borderRadius: '10px',
                     color: '#FFE699',
                     fontSize: '12px',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    flexShrink: 0
                   }}
                 >
                   <option value={30}>30 Gün Sonra</option>
@@ -1480,14 +1501,15 @@ export default function Home() {
                     setTimeout(() => setCapsuleSavedToast(false), 3000);
                   }}
                   style={{
-                    padding: '10px 18px',
+                    padding: '10px 16px',
                     backgroundColor: capsuleText.trim() ? '#D4AF37' : '#1e1c26',
                     border: 'none',
                     borderRadius: '10px',
                     color: capsuleText.trim() ? '#07060c' : '#64748b',
                     fontWeight: 700,
                     fontSize: '12px',
-                    cursor: capsuleText.trim() ? 'pointer' : 'not-allowed'
+                    cursor: capsuleText.trim() ? 'pointer' : 'not-allowed',
+                    flexShrink: 0
                   }}
                 >
                   Mühürle
@@ -1788,16 +1810,16 @@ export default function Home() {
               </div>
 
               {!duoResult ? (
-                <div style={{ display: 'flex', gap: '10px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
                   <input
                     type="text"
                     maxLength={10}
                     placeholder="Arkadaşının 10 Haneli Kodunu Gir"
                     value={partnerCode}
                     onChange={e => setPartnerCode(e.target.value.replace(/\D/g, ''))}
-                    style={{ flex: 1, padding: '12px', backgroundColor: '#171426', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '6px', fontSize: '15px', letterSpacing: '2px', textAlign: 'center' }}
+                    style={{ flex: '1 1 180px', minWidth: 0, maxWidth: '100%', padding: '12px', backgroundColor: '#171426', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '6px', fontSize: '14px', letterSpacing: '1.5px', textAlign: 'center', boxSizing: 'border-box' }}
                   />
-                  <button onClick={handleDuoSync} style={{ padding: '0 24px', backgroundColor: '#D4AF37', border: 'none', color: '#07060c', fontWeight: 'bold', cursor: 'pointer', borderRadius: '6px' }}>
+                  <button onClick={handleDuoSync} style={{ padding: '12px 20px', backgroundColor: '#D4AF37', border: 'none', color: '#07060c', fontWeight: 'bold', cursor: 'pointer', borderRadius: '6px', flexShrink: 0 }}>
                     Eşleştir
                   </button>
                 </div>
@@ -2237,7 +2259,7 @@ export default function Home() {
                 )}
 
                 {/* Gezinme Butonları (Önceki / Sonraki / Tamamla) */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '35px', gap: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', marginTop: '30px', gap: '10px' }}>
                   <button
                     onClick={() => {
                       if (currentStep > 0) {
@@ -2247,13 +2269,14 @@ export default function Home() {
                     }}
                     disabled={currentStep === 0}
                     style={{
-                      padding: '12px 20px',
+                      padding: '12px 16px',
                       backgroundColor: currentStep === 0 ? '#12101a' : '#181523',
                       border: '1px solid rgba(242, 239, 233, 0.12)',
                       color: currentStep === 0 ? '#6e6a78' : '#f2efe9',
                       borderRadius: '8px',
                       cursor: currentStep === 0 ? 'not-allowed' : 'pointer',
-                      fontSize: '13px'
+                      fontSize: '13px',
+                      flexShrink: 0
                     }}
                   >
                     Önceki Soru
@@ -2267,7 +2290,7 @@ export default function Home() {
                         playTone(520, 'sine', 0.2, soundEnabled);
                       }}
                       style={{
-                        padding: '12px 26px',
+                        padding: '12px 20px',
                         backgroundColor: '#d6b46c',
                         border: 'none',
                         color: '#09080d',
@@ -2275,6 +2298,8 @@ export default function Home() {
                         cursor: 'pointer',
                         fontWeight: 700,
                         fontSize: '13px',
+                        flexShrink: 0,
+                        maxWidth: '100%'
                       }}
                     >
                       Sonraki Soru
@@ -2282,19 +2307,22 @@ export default function Home() {
                   ) : (
                     <MagneticButton
                       type="button"
+                      disabled={isCalculatingMatch}
                       onClick={calculateMatch}
                       style={{
-                        padding: '12px 30px',
-                        backgroundColor: '#d6b46c',
+                        padding: '12px 22px',
+                        backgroundColor: isCalculatingMatch ? '#8b7644' : '#d6b46c',
                         border: 'none',
                         color: '#09080d',
                         borderRadius: '8px',
-                        cursor: 'pointer',
+                        cursor: isCalculatingMatch ? 'wait' : 'pointer',
                         fontWeight: 700,
-                        fontSize: '14px',
+                        fontSize: '13.5px',
+                        flexShrink: 0,
+                        maxWidth: '100%'
                       }}
                     >
-                      Analizimi Başlat
+                      {isCalculatingMatch ? 'Analiz Hesaplanıyor...' : 'Analizimi Başlat'}
                     </MagneticButton>
                   )}
                 </div>
@@ -2348,8 +2376,8 @@ export default function Home() {
                   </div>
                 ))}
 
-                <button onClick={calculateMatch} style={{ width: '100%', padding: '16px', backgroundColor: '#d6b46c', color: '#09080d', border: 'none', borderRadius: '8px', fontSize: '16px', cursor: 'pointer', fontWeight: 700 }}>
-                  RUHSAL UYUMUMU HESAPLA
+                <button disabled={isCalculatingMatch} onClick={calculateMatch} style={{ width: '100%', padding: '16px', backgroundColor: isCalculatingMatch ? '#8b7644' : '#d6b46c', color: '#09080d', border: 'none', borderRadius: '8px', fontSize: '16px', cursor: isCalculatingMatch ? 'wait' : 'pointer', fontWeight: 700 }}>
+                  {isCalculatingMatch ? 'ANALİZ HESAPLANIYOR...' : 'RUHSAL UYUMUMU HESAPLA'}
                 </button>
               </div>
             )}

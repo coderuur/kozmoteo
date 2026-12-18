@@ -659,6 +659,254 @@ function getDailyReadingForSign(sign: ZodiacSignProfile, daySeed: number): Daily
   return sign.dailyReadings[idx];
 }
 
+interface RisingSignProfile {
+  name: string;
+  ruler: string;
+  element: string;
+  firstImpression: string;
+  socialMask: string;
+  strength: string;
+  watchOut: string;
+  philosophicalNote: string;
+}
+
+const RISING_SIGN_PROFILES: RisingSignProfile[] = [
+  {
+    name: 'Koç',
+    ruler: 'Mars',
+    element: 'Ateş',
+    firstImpression: 'İçeri girdiğin anda enerjin hissedilir; doğrudan, canlı ve tereddütsüz bir duruş sergilersin.',
+    socialMask: 'İnsanlar seni ilk bakışta cesur, öncü ve kolay kolay geri adım atmayan biri olarak tanır.',
+    strength: 'Kriz anlarında hızla karar alıp harekete geçebilmen ve samimi, maskesiz tavrın.',
+    watchOut: 'İlk tepkini biraz yavaşlatırsan, dinlemeden verdiğin keskin yanıtların önüne geçersin.',
+    philosophicalNote: 'Hayata yaklaşımın eylem odaklıdır; anlamı masada düşünerek değil, yola çıkarak kurarsın.'
+  },
+  {
+    name: 'Boğa',
+    ruler: 'Venüs',
+    element: 'Toprak',
+    firstImpression: 'Sakin, güven veren ve acele etmeyen bir aura yayarsın; çevrendekiler yanında rahatlar.',
+    socialMask: 'İnsanlar seni dengeli, zevkli, sözünün eri ve ayağı yere sağlam basan biri olarak görür.',
+    strength: 'Fırtınanın ortasında bile soğukkanlı kalabilmen ve yarım bıraktığın işlerin azlığı.',
+    watchOut: 'Yeni durumlara alışmak için fazla direndiğinde sana iyi gelecek fırsatları geciktirebilirsin.',
+    philosophicalNote: 'Güzel olanı ve kalıcı olanı sezgisel olarak ayırt edersin; huzur senin için felsefi bir ölçüdür.'
+  },
+  {
+    name: 'İkizler',
+    ruler: 'Merkür',
+    element: 'Hava',
+    firstImpression: 'Meraklı bakışların, hızlı zekân ve kolay sohbet başlatan sıcak tavrınla hemen dikkat çekersin.',
+    socialMask: 'İnsanlar seni genç ruhlu, bilgili, esprili ve her ortama çabuk uyum sağlayan biri olarak okur.',
+    strength: 'Farklı dünyalar arasında köprü kurabilmen ve karmaşık konuları sade dille anlatabilmen.',
+    watchOut: 'Aynı anda çok fazla şeye ilgi duymak, dışarıdan kararsız veya dağınık görünmene yol açabilir.',
+    philosophicalNote: 'Hayatı bitmeyen bir soru-cevap sohbeti gibi yaşarsın; merakın söndüğü yerde daralırsın.'
+  },
+  {
+    name: 'Yengeç',
+    ruler: 'Ay',
+    element: 'Su',
+    firstImpression: 'Yumuşak, incelikli ve karşısındakinin halini hemen fark eden koruyucu bir izlenim bırakırsın.',
+    socialMask: 'İlk tanışmada biraz temkinli olsan da güvendiğin anda son derece içten ve sahiplenici olursun.',
+    strength: 'İnsanların söylemediklerini bile sezmen ve bulunduğun ortama sıcaklık katman.',
+    watchOut: 'Kırılma ihtimaline karşı kabuğuna çekildiğinde, dışarıdan soğuk veya mesafeli algılanabilirsin.',
+    philosophicalNote: 'Aidiyet ve duygusal samimiyet senin pusulandır; kalbinin ısınmadığı bir fikre kolay bağlanmazsın.'
+  },
+  {
+    name: 'Aslan',
+    ruler: 'Güneş',
+    element: 'Ateş',
+    firstImpression: 'Doğal bir özgüven, sıcak bir tebessüm ve fark edilmemesi zor bir sahne ışığı taşırsın.',
+    socialMask: 'İnsanlar seni cömert, gururlu, lider ruhlu ve sözü dinlenen karizmatik biri olarak tanır.',
+    strength: 'Çevrendekilere moral ve cesaret vermen, kendi çizgini net bir şekilde ortaya koyman.',
+    watchOut: 'Her zaman güçlü ve kusursuz görünme baskısı, yorulduğun anlarda yardım istemeni zorlaştırabilir.',
+    philosophicalNote: 'Yaşamı yalnızca geçip gidilecek bir süre değil, iz bırakılacak yaratıcı bir sahne olarak görürsün.'
+  },
+  {
+    name: 'Başak',
+    ruler: 'Merkür',
+    element: 'Toprak',
+    firstImpression: 'Özenli, gözlemci, sade ve detayları kaçırmayan zarif bir ciddiyetin vardır.',
+    socialMask: 'İnsanlar seni güvenilir, aklı başında, düzenli ve zor işlerin altından kalkan biri olarak görür.',
+    strength: 'Karmaşayı hızla sadeleştirmen ve başkalarının atladığı ince ayrıntıları yakalaman.',
+    watchOut: 'Kendini fazla sorguladığında, aslında çok iyi yaptığın işlerin tadını çıkarmayı unutabilirsin.',
+    philosophicalNote: 'Anlam senin için büyük sözlerde değil, gündelik hayattaki dürüst emek ve inceliktedir.'
+  },
+  {
+    name: 'Terazi',
+    ruler: 'Venüs',
+    element: 'Hava',
+    firstImpression: 'Kibar, uyumlu, estetik algısı güçlü ve karşısındakini dinleyen davetkâr bir duruşun vardır.',
+    socialMask: 'İnsanlar seni zarif, adil, diplomatik ve sohbeti keyifli biri olarak hatırlar.',
+    strength: 'Gergin ortamlarda denge kurabilmen ve her olayın iki tarafını da görebilmen.',
+    watchOut: 'Kimseyi üzmemek için kendi fikrini ertelediğinde zamanla içsel yorgunluk hissedebilirsin.',
+    philosophicalNote: 'Adalet ve estetik senin için aynı şeyin iki yüzüdür; ölçüsüzlük ve kabalık seni hızla yorar.'
+  },
+  {
+    name: 'Akrep',
+    ruler: 'Plüton / Mars',
+    element: 'Su',
+    firstImpression: 'Az konuşsan bile yoğun bakışların ve derin, gizemli enerjinle ortamda ağırlık oluşturursun.',
+    socialMask: 'İnsanlar seni güçlü iradeli, kolay çözülemeyen, sezgileri keskin ve ciddi biri olarak görür.',
+    strength: 'Yüzeydeki gösterişe kanmaman, zor dönemlerde küllerinden yeniden doğabilmen.',
+    watchOut: 'Her şeyi kontrol altında tutma refleksi, sana gerçekten yaklaşmak isteyen insanları yorabilir.',
+    philosophicalNote: 'Yarım gerçeklerle yetinmezsin; bir şeyin özünü ve karanlık yüzünü görmeden rahat etmezsin.'
+  },
+  {
+    name: 'Yay',
+    ruler: 'Jüpiter',
+    element: 'Ateş',
+    firstImpression: 'Açık sözlü, neşeli, ufku geniş ve insanlara ferahlık veren özgür bir havan vardır.',
+    socialMask: 'İnsanlar seni iyimser, maceracı, felsefi sohbetlere açık ve dobra biri olarak tanır.',
+    strength: 'En zorlu günlerde bile büyük resmi görüp umudunu koruyabilmen.',
+    watchOut: 'Dobra sözlerin bazen karşındakinin hassasiyetine hızla dokunabilir; biraz yumuşatma iyi gelir.',
+    philosophicalNote: 'Özgürlük ve anlam arayışı senin nefesindir; sınırları dar kalıplar içinde uzun süre kalamazsın.'
+  },
+  {
+    name: 'Oğlak',
+    ruler: 'Satürn',
+    element: 'Toprak',
+    firstImpression: 'Yaşından olgun, ağırbaşlı, net sınırları olan ve ciddiye alınan bir duruş sergilersin.',
+    socialMask: 'İnsanlar seni disiplinli, stratejik, sorumluluk sahibi ve kolay sarsılmayan biri olarak görür.',
+    strength: 'Uzun vadeli düşünebilmen ve adım adım kalıcı bir temel inşa edebilmen.',
+    watchOut: 'Duygularını hep arka planda tutarsan, seni gerçekten tanımak isteyenlere fazla mesafeli gelebilirsin.',
+    philosophicalNote: 'Senin için değer, zaman testinden geçen şeydir; geçici hevesler yerine kalıcı erdemi seçersin.'
+  },
+  {
+    name: 'Kova',
+    ruler: 'Uranüs / Satürn',
+    element: 'Hava',
+    firstImpression: 'Özgün, kalıplara sığmayan, modern ve mesafeli ama dostane bir izlenim bırakırsın.',
+    socialMask: 'İnsanlar seni bağımsız, zeki, farklı açılardan düşünen ve sürüye uymayan biri olarak okur.',
+    strength: 'Önyargısız bakış açın, geleceği sezme yeteneğin ve zihinsel bağımsızlığın.',
+    watchOut: 'Duygusal bağları fazla akılla analiz etmek, sıcak yakınlık anlarında araya mesafe koyabilir.',
+    philosophicalNote: 'Kendi zihninin efendisi olmak istersin; gelenek yerine akıl, eşitlik ve özgünlük peşindesin.'
+  },
+  {
+    name: 'Balık',
+    ruler: 'Neptün / Jüpiter',
+    element: 'Su',
+    firstImpression: 'Yumuşak, hayal gücü zengin, yargılamayan ve dinginlik veren sezgisel bir enerjin vardır.',
+    socialMask: 'İnsanlar seni ince ruhlu, empatik, sanata ve derin duygulara yakın biri olarak tanır.',
+    strength: 'Başkalarının acısını ve sevincini kelimesiz anlayabilmen ve yüksek yaratıcı sezgin.',
+    watchOut: 'Başkalarının enerjisini sünger gibi çektiğinde kendi sınırlarını korumak için yalnız kalmaya ihtiyaç duyarsın.',
+    philosophicalNote: 'Görünen dünyanın ardında daha derin bir bağ olduğunu hissedersin; merhamet senin temel ahlakındır.'
+  }
+];
+
+interface CityOption {
+  name: string;
+  lat: number;
+  lon: number;
+  tzType: 'TR' | 'EU' | 'UK' | 'AZ';
+}
+
+const CITY_OPTIONS: CityOption[] = [
+  { name: 'İstanbul', lat: 41.0082, lon: 28.9784, tzType: 'TR' },
+  { name: 'Ankara', lat: 39.9334, lon: 32.8597, tzType: 'TR' },
+  { name: 'İzmir', lat: 38.4237, lon: 27.1428, tzType: 'TR' },
+  { name: 'Bursa', lat: 40.1885, lon: 29.061, tzType: 'TR' },
+  { name: 'Antalya', lat: 36.8969, lon: 30.7133, tzType: 'TR' },
+  { name: 'Adana', lat: 37.0, lon: 35.3213, tzType: 'TR' },
+  { name: 'Konya', lat: 37.8746, lon: 32.4932, tzType: 'TR' },
+  { name: 'Gaziantep', lat: 37.0662, lon: 37.3833, tzType: 'TR' },
+  { name: 'Kayseri', lat: 38.7312, lon: 35.4787, tzType: 'TR' },
+  { name: 'Mersin', lat: 36.8121, lon: 34.6415, tzType: 'TR' },
+  { name: 'Eskişehir', lat: 39.7767, lon: 30.5206, tzType: 'TR' },
+  { name: 'Diyarbakır', lat: 37.9144, lon: 40.2306, tzType: 'TR' },
+  { name: 'Samsun', lat: 41.2867, lon: 36.33, tzType: 'TR' },
+  { name: 'Trabzon', lat: 41.0027, lon: 39.7168, tzType: 'TR' },
+  { name: 'Erzurum', lat: 39.9055, lon: 41.2658, tzType: 'TR' },
+  { name: 'Kocaeli', lat: 40.7654, lon: 29.9408, tzType: 'TR' },
+  { name: 'Sakarya', lat: 40.7569, lon: 30.3781, tzType: 'TR' },
+  { name: 'Muğla', lat: 37.2153, lon: 28.3636, tzType: 'TR' },
+  { name: 'Denizli', lat: 37.7765, lon: 29.0864, tzType: 'TR' },
+  { name: 'Malatya', lat: 38.3552, lon: 38.3095, tzType: 'TR' },
+  { name: 'Van', lat: 38.4891, lon: 43.4089, tzType: 'TR' },
+  { name: 'Çanakkale', lat: 40.1553, lon: 26.4142, tzType: 'TR' },
+  { name: 'Lefkoşa (KKTC)', lat: 35.1856, lon: 33.3823, tzType: 'TR' },
+  { name: 'Bakü (Azerbaycan)', lat: 40.4093, lon: 49.8671, tzType: 'AZ' },
+  { name: 'Berlin (Almanya)', lat: 52.52, lon: 13.405, tzType: 'EU' },
+  { name: 'Londra (İngiltere)', lat: 51.5072, lon: -0.1276, tzType: 'UK' },
+];
+
+function getTimezoneOffsetHours(year: number, month: number, day: number, tzType: CityOption['tzType']): number {
+  const isSummerApprox =
+    (month > 3 && month < 10) ||
+    (month === 3 && day >= 26) ||
+    (month === 10 && day <= 25);
+
+  if (tzType === 'TR') {
+    // Türkiye Eylül 2016'dan beri kalıcı UTC+3; öncesinde yazın UTC+3, kışın UTC+2
+    if (year > 2016 || (year === 2016 && month >= 9)) return 3;
+    return isSummerApprox ? 3 : 2;
+  }
+  if (tzType === 'AZ') return 4;
+  if (tzType === 'EU') return isSummerApprox ? 2 : 1;
+  return isSummerApprox ? 1 : 0;
+}
+
+function getSunSignName(month: number, day: number): string {
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Koç';
+  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Boğa';
+  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'İkizler';
+  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'Yengeç';
+  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'Aslan';
+  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'Başak';
+  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'Terazi';
+  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'Akrep';
+  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'Yay';
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'Oğlak';
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'Kova';
+  return 'Balık';
+}
+
+function calculateAstronomicalAscendant(
+  birthDate: string,
+  birthTime: string,
+  city: CityOption
+): { signIndex: number; degreeInSign: number; sunSign: string } | null {
+  const dateParts = birthDate.split('-').map(Number);
+  const timeParts = birthTime.split(':').map(Number);
+  if (dateParts.length !== 3 || timeParts.length < 2) return null;
+
+  const [year, month, day] = dateParts;
+  const [hour, minute] = timeParts;
+  if (!year || !month || !day || Number.isNaN(hour) || Number.isNaN(minute)) return null;
+
+  const tzOffset = getTimezoneOffsetHours(year, month, day, city.tzType);
+  const utcMs = Date.UTC(year, month - 1, day, hour, minute, 0) - tzOffset * 3600 * 1000;
+  const jd = utcMs / 86400000 + 2440587.5;
+  const T = (jd - 2451545.0) / 36525.0;
+
+  let gmstDeg =
+    280.46061837 +
+    360.98564736629 * (jd - 2451545.0) +
+    0.000387933 * T * T -
+    (T * T * T) / 38710000.0;
+  gmstDeg = ((gmstDeg % 360) + 360) % 360;
+
+  const lstDeg = ((gmstDeg + city.lon) % 360 + 360) % 360;
+  const lstRad = (lstDeg * Math.PI) / 180;
+  const epsDeg = 23.4392911 - 0.0130042 * T;
+  const epsRad = (epsDeg * Math.PI) / 180;
+  const latRad = (city.lat * Math.PI) / 180;
+
+  // Standart ekliptik yükselen (Ascendant) formülü
+  const ascRad = Math.atan2(
+    Math.cos(lstRad),
+    -(Math.sin(lstRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad))
+  );
+  const ascDeg = (((ascRad * 180) / Math.PI) % 360 + 360) % 360;
+  const signIndex = Math.floor(ascDeg / 30) % 12;
+  const degreeInSign = Math.floor(ascDeg % 30);
+
+  return {
+    signIndex,
+    degreeInSign,
+    sunSign: getSunSignName(month, day),
+  };
+}
+
 interface ZodiacPhilosophyModalProps {
   soundEnabled: boolean;
   onClose: () => void;
@@ -670,7 +918,19 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
   onClose,
   onStartBlendTest
 }) => {
+  const [activeTab, setActiveTab] = useState<'daily' | 'rising'>('daily');
   const [selectedSign, setSelectedSign] = useState<ZodiacSignProfile | null>(null);
+  const [birthDate, setBirthDate] = useState('2000-05-15');
+  const [birthTime, setBirthTime] = useState('12:00');
+  const [selectedCityName, setSelectedCityName] = useState('İstanbul');
+  const [calculatedRising, setCalculatedRising] = useState<{
+    profile: RisingSignProfile;
+    degreeInSign: number;
+    sunSign: string;
+    cityName: string;
+  } | null>(null);
+  const [manualRisingIndex, setManualRisingIndex] = useState<number | null>(null);
+
   const today = useMemo(() => getTodayKey(), []);
 
   const selectedDaily = useMemo(() => {
@@ -682,6 +942,31 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
     setSelectedSign(sign);
     playCosmicChime(soundEnabled);
   };
+
+  const handleCalculateRising = (e: React.FormEvent) => {
+    e.preventDefault();
+    const city = CITY_OPTIONS.find((c) => c.name === selectedCityName) || CITY_OPTIONS[0];
+    const calc = calculateAstronomicalAscendant(birthDate, birthTime, city);
+    if (!calc) return;
+    setManualRisingIndex(null);
+    setCalculatedRising({
+      profile: RISING_SIGN_PROFILES[calc.signIndex],
+      degreeInSign: calc.degreeInSign,
+      sunSign: calc.sunSign,
+      cityName: city.name,
+    });
+    playCosmicChime(soundEnabled);
+  };
+
+  const displayedRising =
+    manualRisingIndex !== null
+      ? {
+          profile: RISING_SIGN_PROFILES[manualRisingIndex],
+          degreeInSign: null as number | null,
+          sunSign: null as string | null,
+          cityName: null as string | null,
+        }
+      : calculatedRising;
 
   return (
     <div onClick={onClose} style={{
@@ -699,13 +984,13 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
         data-lenis-prevent=""
         style={{
           width: '100%',
-          maxWidth: '640px',
+          maxWidth: '660px',
           maxHeight: '90vh',
           overflowY: 'auto',
           backgroundColor: '#0d0d12',
           border: '1px solid rgba(212, 175, 55, 0.45)',
           borderRadius: '16px',
-          padding: '26px 22px',
+          padding: '24px 18px',
           boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
           position: 'relative',
           boxSizing: 'border-box'
@@ -720,8 +1005,8 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
           aria-label="Kapat"
           style={{
             position: 'absolute',
-            top: '16px',
-            right: '18px',
+            top: '14px',
+            right: '16px',
             background: 'transparent',
             border: 'none',
             color: '#94a3b8',
@@ -734,126 +1019,413 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
           ✕
         </button>
 
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600 }}>
-            ✦ GÜNLÜK FELSEFİ BURÇ OKUMASI · {today.displayDate}
+        <div style={{ textAlign: 'center', marginBottom: '16px', paddingRight: '20px' }}>
+          <span style={{ fontSize: '10.5px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
+            ✦ BURÇ OKUMASI & YÜKSELEN · {today.displayDate}
           </span>
-          <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '24px', margin: '6px 0 4px 0', fontWeight: 500 }}>
-            Bugünün Burç Yorumu & Mizacı
+          <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: 'clamp(20px, 5vw, 24px)', margin: '6px 0 4px 0', fontWeight: 500 }}>
+            {activeTab === 'daily' ? 'Bugünün Burç Yorumu & Mizacı' : 'Yükselen Burç Bul & Özellikleri'}
           </h3>
           <p style={{ color: '#94a3b8', fontSize: '12.5px', margin: 0, lineHeight: 1.5 }}>
-            Her gün gece yarısı yenilenen felsefi burç yorumunu ve eşleşen düşünürünü gör.
+            {activeTab === 'daily'
+              ? 'Her gün gece yarısı yenilenen felsefi burç yorumunu ve eşleşen düşünürünü gör.'
+              : 'Doğum tarih, saat ve şehrine göre gerçek gökyüzü hesabıyla yükselen burcunu öğren.'}
           </p>
         </div>
 
-        {/* 12 Burç Seçim Izgarası */}
+        {/* Sekme Geçişi */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, 100%), 1fr))',
+          gridTemplateColumns: '1fr 1fr',
           gap: '8px',
-          marginBottom: '20px'
+          marginBottom: '18px',
+          backgroundColor: 'rgba(255, 255, 255, 0.03)',
+          padding: '4px',
+          borderRadius: '10px',
+          border: '1px solid rgba(255, 255, 255, 0.08)'
         }}>
-          {ZODIAC_PROFILES.map((sign) => {
-            const isSelected = selectedSign?.name === sign.name;
-            return (
-              <button
-                key={sign.name}
-                type="button"
-                onClick={() => handleSelect(sign)}
-                style={{
-                  padding: '10px 10px',
-                  borderRadius: '10px',
-                  border: isSelected ? '1.5px solid #D4AF37' : '1px solid rgba(255, 255, 255, 0.08)',
-                  backgroundColor: isSelected ? 'rgba(212, 175, 55, 0.14)' : 'rgba(255, 255, 255, 0.025)',
-                  color: isSelected ? '#FFE699' : '#e2e8f0',
-                  cursor: 'pointer',
-                  textAlign: 'left'
-                }}
-              >
-                <div style={{ fontSize: '13.5px', fontWeight: 600 }}>{sign.name}</div>
-                <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '2px' }}>{sign.element} · {sign.dates.split('–')[0].trim()}</div>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('daily');
+              playTone(480, 'sine', 0.12, soundEnabled);
+            }}
+            style={{
+              padding: '9px 10px',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: activeTab === 'daily' ? '#d6b46c' : 'transparent',
+              color: activeTab === 'daily' ? '#09080d' : '#cbd5e1',
+              fontWeight: activeTab === 'daily' ? 700 : 500,
+              fontSize: '12.5px',
+              cursor: 'pointer'
+            }}
+          >
+            Günlük Burç Yorumu
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('rising');
+              playTone(540, 'sine', 0.12, soundEnabled);
+            }}
+            style={{
+              padding: '9px 10px',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: activeTab === 'rising' ? '#d6b46c' : 'transparent',
+              color: activeTab === 'rising' ? '#09080d' : '#cbd5e1',
+              fontWeight: activeTab === 'rising' ? 700 : 500,
+              fontSize: '12.5px',
+              cursor: 'pointer'
+            }}
+          >
+            Yükselen Burç Bul
+          </button>
         </div>
 
-        {/* Seçili Burcun Günlük Yorumu + İnancınla Harmanla CTA */}
-        {selectedSign && selectedDaily && (
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(212, 175, 55, 0.35)',
-            borderRadius: '14px',
-            padding: '18px'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-              <h4 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '21px', margin: 0 }}>
-                {selectedSign.name} · {selectedDaily.theme}
-              </h4>
-              <span style={{ fontSize: '11px', color: '#D4AF37', border: '1px solid rgba(212, 175, 55, 0.35)', padding: '3px 10px', borderRadius: '999px' }}>
-                {selectedSign.philosopher}
-              </span>
-            </div>
-
-            <div style={{ fontSize: '11px', color: '#9e99a8', marginBottom: '10px', letterSpacing: '0.4px' }}>
-              {today.displayDate} · {selectedSign.school}
-            </div>
-
-            <p style={{ color: '#e2e8f0', fontSize: '13.5px', lineHeight: 1.65, margin: '0 0 12px 0' }}>
-              {selectedDaily.insight}
-            </p>
-
-            <p style={{ color: '#94a3b8', fontSize: '12px', lineHeight: 1.55, margin: '0 0 12px 0', fontStyle: 'italic' }}>
-              Aklında Tut: {selectedDaily.shadow}
-            </p>
-
+        {activeTab === 'daily' ? (
+          <>
+            {/* 12 Burç Seçim Izgarası (Tam Tarih Aralığıyla) */}
             <div style={{
-              backgroundColor: 'rgba(242, 239, 233, 0.03)',
-              borderLeft: '2px solid #d6b46c',
-              padding: '10px 12px',
-              marginBottom: '16px',
-              borderRadius: '0 8px 8px 0'
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(148px, 100%), 1fr))',
+              gap: '8px',
+              marginBottom: '20px'
             }}>
-              <div style={{ fontSize: '10px', color: '#d6b46c', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '4px', fontWeight: 600 }}>
-                Günün İçsel Sorusu
+              {ZODIAC_PROFILES.map((sign) => {
+                const isSelected = selectedSign?.name === sign.name;
+                return (
+                  <button
+                    key={sign.name}
+                    type="button"
+                    onClick={() => handleSelect(sign)}
+                    style={{
+                      padding: '10px 11px',
+                      borderRadius: '10px',
+                      border: isSelected ? '1.5px solid #D4AF37' : '1px solid rgba(255, 255, 255, 0.08)',
+                      backgroundColor: isSelected ? 'rgba(212, 175, 55, 0.14)' : 'rgba(255, 255, 255, 0.025)',
+                      color: isSelected ? '#FFE699' : '#e2e8f0',
+                      cursor: 'pointer',
+                      textAlign: 'left'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontSize: '13.5px', fontWeight: 600 }}>{sign.name}</span>
+                      <span style={{ fontSize: '9.5px', color: '#d6b46c', opacity: 0.85 }}>{sign.element}</span>
+                    </div>
+                    <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '3px', lineHeight: 1.3 }}>
+                      {sign.dates}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Seçili Burcun Günlük Yorumu + İnancınla Harmanla CTA */}
+            {selectedSign && selectedDaily && (
+              <div style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(212, 175, 55, 0.35)',
+                borderRadius: '14px',
+                padding: '18px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <h4 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '21px', margin: 0 }}>
+                    {selectedSign.name} · {selectedDaily.theme}
+                  </h4>
+                  <span style={{ fontSize: '11px', color: '#D4AF37', border: '1px solid rgba(212, 175, 55, 0.35)', padding: '3px 10px', borderRadius: '999px' }}>
+                    {selectedSign.philosopher}
+                  </span>
+                </div>
+
+                <div style={{ fontSize: '11px', color: '#9e99a8', marginBottom: '10px', letterSpacing: '0.4px' }}>
+                  {selectedSign.dates} · {today.displayDate} · {selectedSign.school}
+                </div>
+
+                <p style={{ color: '#e2e8f0', fontSize: '13.5px', lineHeight: 1.65, margin: '0 0 12px 0' }}>
+                  {selectedDaily.insight}
+                </p>
+
+                <p style={{ color: '#94a3b8', fontSize: '12px', lineHeight: 1.55, margin: '0 0 12px 0', fontStyle: 'italic' }}>
+                  Aklında Tut: {selectedDaily.shadow}
+                </p>
+
+                <div style={{
+                  backgroundColor: 'rgba(242, 239, 233, 0.03)',
+                  borderLeft: '2px solid #d6b46c',
+                  padding: '10px 12px',
+                  marginBottom: '16px',
+                  borderRadius: '0 8px 8px 0'
+                }}>
+                  <div style={{ fontSize: '10px', color: '#d6b46c', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '4px', fontWeight: 600 }}>
+                    Günün İçsel Sorusu
+                  </div>
+                  <p style={{ color: '#f2efe9', fontSize: '12.5px', lineHeight: 1.5, margin: 0 }}>
+                    {selectedDaily.question}
+                  </p>
+                </div>
+
+                {/* Çekici Dönüşüm Köprüsü */}
+                <div style={{
+                  backgroundColor: 'rgba(212, 175, 55, 0.08)',
+                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  borderRadius: '12px',
+                  padding: '14px',
+                  textAlign: 'center'
+                }}>
+                  <p style={{ color: '#FFE699', fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 12px 0' }}>
+                    {selectedSign.name} burcunun bugünkü yorumunu gördün. Şimdi kendi inanç ve dünya görüşünü de öğrenip bu ikisini harmanlamak ister misin?
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTone(580, 'triangle', 0.25, soundEnabled);
+                      onStartBlendTest(selectedSign.name);
+                      onClose();
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      backgroundColor: '#d6b46c',
+                      border: 'none',
+                      borderRadius: '999px',
+                      color: '#07060c',
+                      fontWeight: 700,
+                      fontSize: '13px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Burcunun Mizacını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
+                  </button>
+                </div>
               </div>
-              <p style={{ color: '#f2efe9', fontSize: '12.5px', lineHeight: 1.5, margin: 0 }}>
-                {selectedDaily.question}
-              </p>
-            </div>
+            )}
+          </>
+        ) : (
+          /* YÜKSELEN BURÇ HESAPLAYICI + ÖZELLİKLERİ */
+          <div>
+            <form
+              onSubmit={handleCalculateRising}
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.025)',
+                border: '1px solid rgba(212, 175, 55, 0.25)',
+                borderRadius: '12px',
+                padding: '16px',
+                marginBottom: '16px'
+              }}
+            >
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(165px, 100%), 1fr))',
+                gap: '10px',
+                marginBottom: '12px'
+              }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '5px' }}>
+                    Doğum Tarihi
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={birthDate}
+                    onChange={(e) => setBirthDate(e.target.value)}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      padding: '10px',
+                      backgroundColor: '#09080f',
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      borderRadius: '8px',
+                      color: '#f2efe9',
+                      fontSize: '13px',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '5px' }}>
+                    Doğum Saati
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    value={birthTime}
+                    onChange={(e) => setBirthTime(e.target.value)}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      padding: '10px',
+                      backgroundColor: '#09080f',
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      borderRadius: '8px',
+                      color: '#f2efe9',
+                      fontSize: '13px',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '5px' }}>
+                    Doğum Şehri
+                  </label>
+                  <select
+                    value={selectedCityName}
+                    onChange={(e) => setSelectedCityName(e.target.value)}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      padding: '10px',
+                      backgroundColor: '#09080f',
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      borderRadius: '8px',
+                      color: '#f2efe9',
+                      fontSize: '13px',
+                      boxSizing: 'border-box'
+                    }}
+                  >
+                    {CITY_OPTIONS.map((c) => (
+                      <option key={c.name} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-            {/* Çekici Dönüşüm Köprüsü */}
-            <div style={{
-              backgroundColor: 'rgba(212, 175, 55, 0.08)',
-              border: '1px solid rgba(212, 175, 55, 0.3)',
-              borderRadius: '12px',
-              padding: '14px',
-              textAlign: 'center'
-            }}>
-              <p style={{ color: '#FFE699', fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 12px 0' }}>
-                {selectedSign.name} burcunun bugünkü yorumunu gördün. Şimdi kendi inanç ve dünya görüşünü de öğrenip bu ikisini harmanlamak ister misin?
-              </p>
               <button
-                type="button"
-                onClick={() => {
-                  playTone(580, 'triangle', 0.25, soundEnabled);
-                  onStartBlendTest(selectedSign.name);
-                  onClose();
-                }}
+                type="submit"
                 style={{
                   width: '100%',
                   padding: '12px 16px',
                   backgroundColor: '#d6b46c',
                   border: 'none',
-                  borderRadius: '999px',
-                  color: '#07060c',
+                  borderRadius: '10px',
+                  color: '#09080d',
                   fontWeight: 700,
                   fontSize: '13px',
                   cursor: 'pointer'
                 }}
               >
-                Burcunun Mizacını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
+                Yükselen Burcumu Hesapla
               </button>
+            </form>
+
+            {/* Yükselenini Zaten Bilenler İçin Hızlı Seçim */}
+            <div style={{ marginBottom: '16px' }}>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '8px' }}>
+                Yükselenini zaten biliyorsan doğrudan seçip özelliklerini okuyabilirsin:
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {RISING_SIGN_PROFILES.map((item, idx) => {
+                  const active = displayedRising?.profile.name === item.name;
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() => {
+                        setManualRisingIndex(idx);
+                        playTone(500, 'sine', 0.12, soundEnabled);
+                      }}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: '999px',
+                        border: active ? '1px solid #d6b46c' : '1px solid rgba(255, 255, 255, 0.1)',
+                        backgroundColor: active ? 'rgba(214, 180, 108, 0.16)' : 'rgba(255, 255, 255, 0.025)',
+                        color: active ? '#FFE699' : '#cbd5e1',
+                        fontSize: '11.5px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {item.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {displayedRising && (
+              <div style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(212, 175, 55, 0.35)',
+                borderRadius: '14px',
+                padding: '18px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <h4 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '21px', margin: 0 }}>
+                    Yükselen {displayedRising.profile.name}
+                    {displayedRising.degreeInSign !== null ? ` (${displayedRising.degreeInSign}°)` : ''}
+                  </h4>
+                  <span style={{ fontSize: '11px', color: '#D4AF37', border: '1px solid rgba(212, 175, 55, 0.35)', padding: '3px 10px', borderRadius: '999px' }}>
+                    {displayedRising.profile.element} · Yönetici: {displayedRising.profile.ruler}
+                  </span>
+                </div>
+
+                {displayedRising.sunSign && (
+                  <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginBottom: '12px', padding: '8px 10px', backgroundColor: 'rgba(214, 180, 108, 0.08)', borderRadius: '8px' }}>
+                    Güneş Burcun: <strong style={{ color: '#FFE699' }}>{displayedRising.sunSign}</strong> · Yükselenin: <strong style={{ color: '#FFE699' }}>{displayedRising.profile.name}</strong> ({displayedRising.cityName})
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '13px', color: '#e2e8f0', lineHeight: 1.6 }}>
+                    <strong style={{ color: '#ead29c' }}>İlk İzlenim: </strong>
+                    {displayedRising.profile.firstImpression}
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#e2e8f0', lineHeight: 1.6 }}>
+                    <strong style={{ color: '#ead29c' }}>Sosyal Duruşun: </strong>
+                    {displayedRising.profile.socialMask}
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#e2e8f0', lineHeight: 1.6 }}>
+                    <strong style={{ color: '#ead29c' }}>Güçlü Yanın: </strong>
+                    {displayedRising.profile.strength}
+                  </div>
+                  <div style={{ fontSize: '12.5px', color: '#94a3b8', lineHeight: 1.55, fontStyle: 'italic' }}>
+                    <strong style={{ color: '#cbd5e1', fontStyle: 'normal' }}>Aklında Tut: </strong>
+                    {displayedRising.profile.watchOut}
+                  </div>
+                  <div style={{
+                    backgroundColor: 'rgba(242, 239, 233, 0.03)',
+                    borderLeft: '2px solid #d6b46c',
+                    padding: '10px 12px',
+                    borderRadius: '0 8px 8px 0',
+                    fontSize: '12.5px',
+                    color: '#f2efe9',
+                    lineHeight: 1.55
+                  }}>
+                    <div style={{ fontSize: '10px', color: '#d6b46c', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '4px', fontWeight: 600 }}>
+                      Felsefi Dengen
+                    </div>
+                    {displayedRising.profile.philosophicalNote}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const label = displayedRising.sunSign
+                      ? `${displayedRising.sunSign} / Yükselen ${displayedRising.profile.name}`
+                      : `Yükselen ${displayedRising.profile.name}`;
+                    playTone(580, 'triangle', 0.25, soundEnabled);
+                    onStartBlendTest(label);
+                    onClose();
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    backgroundColor: '#d6b46c',
+                    border: 'none',
+                    borderRadius: '999px',
+                    color: '#07060c',
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Yükselen Mizacını Kendi İnancınla Harmanla · 12 Soruluk Keşif
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -522,7 +522,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', width: '100%', boxSizing: 'border-box' }}>
             <input
               type="text"
               value={newText}
@@ -530,10 +530,11 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
               placeholder="Gece evrene fısıldamak istediğin bir düşünce yaz..."
               style={{
                 flex: 1,
+                minWidth: 0,
                 backgroundColor: 'rgba(255, 255, 255, 0.03)',
                 border: '1px solid rgba(255, 255, 255, 0.12)',
                 borderRadius: '8px',
-                padding: '10px 14px',
+                padding: '10px 12px',
                 color: '#f8fafc',
                 fontSize: '12px',
                 outline: 'none'
@@ -544,7 +545,7 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
               type="submit"
               disabled={newText.trim().length < 3 || isSubmitting}
               style={{
-                padding: '10px 18px',
+                padding: '10px 14px',
                 background: newText.trim().length >= 3 && !isSubmitting
                   ? '#d6b46c'
                   : 'rgba(255, 255, 255, 0.06)',
@@ -555,10 +556,11 @@ export const ConfessionWallModal: React.FC<ConfessionWallModalProps> = ({
                 fontWeight: 600,
                 cursor: newText.trim().length >= 3 && !isSubmitting ? 'pointer' : 'default',
                 transition: 'all 0.2s ease',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                flexShrink: 0
               }}
             >
-              {isSubmitting ? 'Gönderiliyor...' : 'Fısılda'}
+              {isSubmitting ? '...' : 'Fısılda'}
             </button>
           </div>
         </form>

@@ -258,7 +258,7 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
           <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', marginBottom: '6px' }}>
             Filozofa Kendi Felsefi Savunmanı Yaz:
           </label>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', width: '100%', boxSizing: 'border-box' }}>
             <input
               type="text"
               placeholder="Cevabını tek bir cümleyle felsefeye haykır..."
@@ -268,6 +268,7 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
               maxLength={500}
               style={{
                 flex: 1,
+                minWidth: 0,
                 padding: '12px 14px',
                 backgroundColor: '#0a0912',
                 border: '1px solid #3d3558',
@@ -282,7 +283,7 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
               onClick={handleDefend}
               disabled={!response.trim() || isEvaluating}
               style={{
-                padding: '0 20px',
+                padding: '0 16px',
                 background: response.trim() && !isEvaluating ? '#d6b46c' : '#221f33',
                 color: response.trim() && !isEvaluating ? '#07060c' : '#6b7280',
                 border: 'none',
@@ -290,7 +291,8 @@ export const SocraticTrial: React.FC<SocraticTrialProps> = ({ archetype, beliefN
                 fontWeight: 'bold',
                 cursor: response.trim() && !isEvaluating ? 'pointer' : 'default',
                 fontSize: '13px',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                flexShrink: 0
               }}
             >
               {isEvaluating ? 'Okuyor...' : 'Yüzleş'}

@@ -289,3 +289,51 @@ export const analyzeShadowParadox = (v: number[]): ShadowParadox => {
       'Kendini tek bir kalıba sokmaya zorlama. Sen sabit bir nokta değil, sürekli genişleyen bir kozmik nehirsin.',
   };
 };
+
+/**
+ * Backend uyurken veya geciktiğinde 5D vektörden anında yerel inanç eşleştirmesi hesaplar.
+ */
+export const computeLocalBeliefMatch = (vector5d: number[]) => {
+  const safe = [0, 1, 2, 3, 4].map((i) =>
+    typeof vector5d?.[i] === 'number' && !Number.isNaN(vector5d[i])
+      ? Math.max(0, Math.min(1, vector5d[i]))
+      : 0.5
+  );
+
+  const scored = Object.entries(BELIEF_VECTORS).map(([name, base]) => {
+    const dist = Math.sqrt(
+      safe.reduce((acc, v, idx) => acc + Math.pow(v - base[idx], 2), 0)
+    );
+    const maxDist = Math.sqrt(5);
+    const similarity = Math.max(0, 1 - dist / maxDist);
+    return {
+      name,
+      base,
+      percentage: Math.round(similarity * 10000) / 100,
+      archetype: BELIEF_ARCHETYPES[name] || 'KOZMİK YOLCU',
+    };
+  });
+
+  scored.sort((a, b) => b.percentage - a.percentage);
+  const top = scored[0];
+  const secondary_matches = scored.slice(1, 11).map((s) => ({
+    name: s.name,
+    percentage: s.percentage,
+  }));
+
+  return {
+    similarity_percentage: top.percentage,
+    belief_name: top.name,
+    description: `${top.archetype} frekansında, 5 boyutlu zihin haritanla yüksek uyum gösteren felsefi yönelim.`,
+    belief_base_vector: top.base,
+    secondary_matches,
+    details: `${top.name}, verdiğin yanıtların 5 boyutlu ağırlık merkeziyle en yakın örtüşen düşünsel yaklaşımdır.`,
+    figures: [],
+    quotes: [],
+    daily_reflection: 'Bugün karar verirken alışkanlıklarınla kendi öz değerlerin arasındaki farkı sakinlikle gözlemle.',
+    archetype: top.archetype,
+    books: [],
+    movies: [],
+    extended_essay: [],
+  };
+};

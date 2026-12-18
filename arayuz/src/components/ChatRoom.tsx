@@ -28,6 +28,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
   const [isSending, setIsSending] = useState(false);
   const [isPartnerTyping, setIsPartnerTyping] = useState(false);
   const [revealRequested, setRevealRequested] = useState(false);
+  const [incomingRevealRequest, setIncomingRevealRequest] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -91,7 +92,13 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
             if (normalizedMsg.sender === 'partner') {
               playTone(480, 'sine', 0.5, soundEnabled);
             }
+          } else if (data.type === 'reveal_request') {
+            if (data.requested_by && data.requested_by !== myClientIdRef.current) {
+              setIncomingRevealRequest(true);
+              playTone(620, 'sine', 0.35, soundEnabled);
+            }
           } else if (data.type === 'reveal') {
+            setIncomingRevealRequest(false);
             setIsRevealed(true);
             playCosmicChime(soundEnabled);
             if (onRevealSuccess) onRevealSuccess();
@@ -132,7 +139,10 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
                 });
               }
               if (data.is_revealed) {
+                setIncomingRevealRequest(false);
                 setIsRevealed(true);
+              } else if (data.reveal_requested_by && data.reveal_requested_by !== myClientIdRef.current) {
+                setIncomingRevealRequest(true);
               }
             }
           } catch (e) {
@@ -233,10 +243,11 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
         wsRef.current.send(JSON.stringify({
           action: 'reveal',
           session_id: session.session_id,
-          sender: 'user'
+          sender: 'user',
+          sender_client_id: myClientIdRef.current
         }));
       } else {
-        await fetch(`${getApiUrl()}/api/chat/reveal/${session.session_id}`, {
+        const res = await fetch(`${getApiUrl()}/api/chat/reveal/${session.session_id}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -244,12 +255,23 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           },
           body: JSON.stringify({
             session_id: session.session_id,
-            sender: 'user'
+            sender: 'user',
+            sender_client_id: myClientIdRef.current
           })
         });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === 'revealed') {
+            setIncomingRevealRequest(false);
+            setIsRevealed(true);
+            playCosmicChime(soundEnabled);
+            if (onRevealSuccess) onRevealSuccess();
+          }
+        }
       }
     } catch (e) {
       console.error('Anonimlik kaldırma talebi iletilemedi:', e);
+      setRevealRequested(false);
     }
   };
 
@@ -385,7 +407,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
       </div>
 
       {/* Mesaj Girişi */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '14px' }}>
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', width: '100%', boxSizing: 'border-box' }}>
         <input
           type="text"
           placeholder="Felsefi bir mesaj veya soru yaz..."
@@ -394,7 +416,8 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           onKeyDown={e => { if (e.key === 'Enter') handleSend(); }}
           style={{
             flex: 1,
-            padding: '11px 16px',
+            minWidth: 0,
+            padding: '11px 14px',
             backgroundColor: '#111018',
             border: '1px solid #3d3558',
             color: '#f8fafc',
@@ -407,14 +430,16 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           onClick={handleSend}
           disabled={isSending}
           style={{
-            padding: '0 22px',
-            backgroundColor: '#D4AF37',
-            color: '#0a0a0c',
+            padding: '0 16px',
+            backgroundColor: '#d6b46c',
+            color: '#09080d',
             border: 'none',
             borderRadius: '6px',
             fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            flexShrink: 0,
+            whiteSpace: 'nowrap'
           }}
         >
           {isSending ? '...' : 'Gönder'}
@@ -423,24 +448,56 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
 
       {/* Anonimlik Butonu veya Açık İletişim Bilgisi */}
       {!isRevealed ? (
-        <button
-          onClick={handleReveal}
-          disabled={revealRequested}
-          style={{
-            padding: '11px',
-            backgroundColor: revealRequested ? '#222030' : 'transparent',
-            border: '1px solid #D4AF37',
-            color: revealRequested ? '#9ca3af' : '#D4AF37',
-            cursor: revealRequested ? 'not-allowed' : 'pointer',
-            width: '100%',
-            borderRadius: '6px',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            transition: 'background-color 0.2s'
-          }}
-        >
-          {revealRequested ? 'Karşı Tarafın Onayı Bekleniyor...' : '👁 Anonimliği Bozmayı Teklif Et'}
-        </button>
+        incomingRevealRequest ? (
+          <div style={{
+            padding: '12px',
+            backgroundColor: 'rgba(214, 180, 108, 0.12)',
+            border: '1px solid #d6b46c',
+            borderRadius: '8px',
+            textAlign: 'center'
+          }}>
+            <p style={{ margin: '0 0 10px 0', fontSize: '12.5px', color: '#ead29c' }}>
+              Karşı taraf anonimliği karşılıklı kaldırmayı teklif etti. Onaylıyor musun?
+            </p>
+            <button
+              type="button"
+              onClick={handleReveal}
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                backgroundColor: '#d6b46c',
+                color: '#09080d',
+                border: 'none',
+                borderRadius: '6px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              Onayla ve Kimlikleri Aç
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleReveal}
+            disabled={revealRequested}
+            style={{
+              padding: '11px',
+              backgroundColor: revealRequested ? '#222030' : 'transparent',
+              border: '1px solid #d6b46c',
+              color: revealRequested ? '#9ca3af' : '#ead29c',
+              cursor: revealRequested ? 'not-allowed' : 'pointer',
+              width: '100%',
+              borderRadius: '6px',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              transition: 'background-color 0.2s'
+            }}
+          >
+            {revealRequested ? 'Karşı Tarafın Onayı Bekleniyor...' : 'Anonimliği Bozmayı Teklif Et'}
+          </button>
+        )
       ) : (
         <div style={{
           padding: '10px 14px',

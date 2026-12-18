@@ -173,16 +173,16 @@ export const CosmicCourtModal: React.FC<CosmicCourtModalProps> = ({
               ))}
             </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '8px', width: '100%', boxSizing: 'border-box' }}>
               <input
                 value={customTopic}
                 onChange={e => setCustomTopic(e.target.value)}
                 placeholder="Kendi tartışma konunu yaz..."
-                style={{ flex: 1, padding: '11px 14px', backgroundColor: '#13111f', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                style={{ flex: 1, minWidth: 0, padding: '11px 14px', backgroundColor: '#13111f', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
               />
               <button
                 onClick={() => customTopic.trim() && selectTopic(customTopic.trim())}
-                style={{ padding: '0 20px', backgroundColor: GOLD, border: 'none', color: '#07060c', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                style={{ padding: '0 16px', backgroundColor: GOLD, border: 'none', color: '#07060c', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px', flexShrink: 0, whiteSpace: 'nowrap' }}
               >
                 Seç
               </button>
