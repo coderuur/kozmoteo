@@ -33,7 +33,9 @@ import { getPhilosophyDeepDive } from '../lib/philosophyData';
 import { MindSigil } from '../components/MindSigil';
 import { OppositeDuelModal } from '../components/OppositeDuelModal';
 import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
+import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
 import { TarotCardModal } from '../components/TarotCardModal';
+import { SidePortalCard } from '../components/SidePortalCards';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
   getHistoricalPersona,
@@ -129,6 +131,7 @@ export default function Home() {
   const [showCosmicCourt, setShowCosmicCourt] = useState(false);
   const [showOppositeDuel, setShowOppositeDuel] = useState(false);
   const [showZodiacModal, setShowZodiacModal] = useState(false);
+  const [showCoffeeModal, setShowCoffeeModal] = useState(false);
   const [showTarotModal, setShowTarotModal] = useState(false);
   const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
 
@@ -343,7 +346,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
-      showOppositeDuel || showZodiacModal || showTarotModal
+      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal
     );
     if (isAnyModalOpen) {
       document.documentElement.dataset.modalOpen = 'true';
@@ -365,7 +368,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
-    showOppositeDuel, showZodiacModal, showTarotModal
+    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal
   ]);
 
   // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
@@ -835,7 +838,7 @@ export default function Home() {
         zIndex: 20,
         width: '100%',
         flexShrink: 0,
-        maxWidth: '960px',
+        maxWidth: !testType && !result ? '1220px' : '960px',
         margin: '0 auto 10px auto'
       }}>
         {/* Sol: Giriş/Profil */}
@@ -1053,7 +1056,32 @@ export default function Home() {
         </div>
       )}
 
-      <div style={{ maxWidth: '760px', width: '100%', margin: !testType && !result ? 'auto' : '0 auto', position: 'relative', zIndex: 10 }}>
+      <div className={!testType && !result ? 'kozmo-landing-stage' : undefined} style={!testType && !result ? undefined : { maxWidth: '760px', width: '100%', margin: '0 auto', position: 'relative', zIndex: 10 }}>
+        {/* SOL YAN PANEL: RÜYA ANALİZİ & BURÇ YÜKSELEN (Yalnızca Ana Menüde) */}
+        {!testType && !result && (
+          <aside className="kozmo-side-rail kozmo-side-rail-left" aria-label="Rüya ve Burç Keşifleri">
+            <SidePortalCard
+              kind="dream"
+              title="Rüya Analizi"
+              subtitle="Sembolik & felsefi rüya çözümü"
+              onClick={() => {
+                playTone(460, 'sine', 0.14, soundEnabled);
+                setShowDreamArchive(true);
+              }}
+            />
+            <SidePortalCard
+              kind="zodiac"
+              title="Burç & Yükselen"
+              subtitle="Günlük yorum & yükselen hesabı"
+              onClick={() => {
+                playTone(500, 'sine', 0.14, soundEnabled);
+                setShowZodiacModal(true);
+              }}
+            />
+          </aside>
+        )}
+
+        <div className={!testType && !result ? 'kozmo-landing-center' : undefined}>
         {/* Minimal Geometrik Astrolab Pusula Amblemi */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }} aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
@@ -2130,48 +2158,6 @@ export default function Home() {
               </SpotlightButton>
             </div>
 
-            {/* Test Öncesi Keşif Şeridi: Rüya Analizi, Burç & Yükselen ve Tarot Falı */}
-            <div data-motion="reveal" className="kozmo-pretest-strip">
-              <SpotlightButton
-                type="button"
-                className="kozmo-pretest-item"
-                onClick={() => setShowDreamArchive(true)}
-              >
-                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
-                  Rüya Analizi
-                </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.4 }}>
-                  Rüyanı yaz, sembolik ve felsefi anlamını çöz.
-                </div>
-              </SpotlightButton>
-
-              <SpotlightButton
-                type="button"
-                className="kozmo-pretest-item"
-                onClick={() => setShowZodiacModal(true)}
-              >
-                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
-                  Burç & Yükselen
-                </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.4 }}>
-                  Günlük burç okuması ve yükselen burç hesabı.
-                </div>
-              </SpotlightButton>
-
-              <SpotlightButton
-                type="button"
-                className="kozmo-pretest-item"
-                onClick={() => setShowTarotModal(true)}
-              >
-                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
-                  Tarot Falı
-                </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.4 }}>
-                  Tamamen rastgele kart çek, yorumunu oku.
-                </div>
-              </SpotlightButton>
-            </div>
-
             {/* En Çok Yankılanan Fısıltı Altyazı Şeridi */}
             {topWhisper && (
               <button
@@ -2454,23 +2440,50 @@ export default function Home() {
         ) : null}
 
         {/* ALT BİLGİ (FOOTER) */}
-        <footer style={{ marginTop: '70px', padding: '30px 10px', textAlign: 'center', borderTop: '1px solid rgba(255, 230, 153, 0.1)' }}>
-          <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px 0', letterSpacing: '1px' }}>
-            ✦ KOZMOS · Bilinçaltı Felsefi Harita Platformu
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
-            <a href="https://kozmoss.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
-              kozmoss.vercel.app
-            </a>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowPolicy(true)}
-            style={{ background: 'transparent', border: 'none', color: '#64748b', fontSize: '11px', textDecoration: 'underline', cursor: 'pointer' }}
-          >
-            Felsefi Gizlilik ve Güvenlik İlkeleri · KVKK
-          </button>
-        </footer>
+        {(testType || result) && (
+          <footer style={{ marginTop: '70px', padding: '30px 10px', textAlign: 'center', borderTop: '1px solid rgba(255, 230, 153, 0.1)' }}>
+            <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px 0', letterSpacing: '1px' }}>
+              ✦ KOZMOS · Bilinçaltı Felsefi Harita Platformu
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
+              <a href="https://kozmoss.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
+                kozmoss.vercel.app
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPolicy(true)}
+              style={{ background: 'transparent', border: 'none', color: '#64748b', fontSize: '11px', textDecoration: 'underline', cursor: 'pointer' }}
+            >
+              Felsefi Gizlilik ve Güvenlik İlkeleri · KVKK
+            </button>
+          </footer>
+        )}
+        </div>
+
+        {/* SAĞ YAN PANEL: TAROT FALI & KAHVE FALI (Yalnızca Ana Menüde) */}
+        {!testType && !result && (
+          <aside className="kozmo-side-rail kozmo-side-rail-right" aria-label="Tarot ve Kahve Falı">
+            <SidePortalCard
+              kind="tarot"
+              title="Tarot Falı"
+              subtitle="Tamamen rastgele kart açılımı"
+              onClick={() => {
+                playTone(540, 'sine', 0.14, soundEnabled);
+                setShowTarotModal(true);
+              }}
+            />
+            <SidePortalCard
+              kind="coffee"
+              title="Kahve Falı"
+              subtitle="Fincan fotoğrafı telve analizi"
+              onClick={() => {
+                playTone(480, 'sine', 0.14, soundEnabled);
+                setShowCoffeeModal(true);
+              }}
+            />
+          </aside>
+        )}
       </div>
 
       {/* EVRENSEL MODALLAR (Stacking context bağımsız - Z-Index 99999) */}
@@ -2665,6 +2678,19 @@ export default function Home() {
           onStartBlendTest={(label) => {
             setSelectedZodiac(label);
             setShowTarotModal(false);
+            handleTestSelection('short');
+          }}
+        />
+      )}
+
+      {/* 21. KAHVE FALI (Sıkı Fincan Doğrulamalı Gerçek Görsel Analiz) */}
+      {showCoffeeModal && (
+        <CoffeeFortuneModal
+          soundEnabled={soundEnabled}
+          onClose={() => setShowCoffeeModal(false)}
+          onStartBlendTest={(label) => {
+            setSelectedZodiac(label);
+            setShowCoffeeModal(false);
             handleTestSelection('short');
           }}
         />

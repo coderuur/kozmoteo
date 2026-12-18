@@ -7,3 +7,4 @@ python-multipart
 librosa
 websockets
 psycopg[binary]
+pillow
