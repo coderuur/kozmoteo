@@ -1054,27 +1054,6 @@ export default function Home() {
       )}
 
       <div style={{ maxWidth: '760px', width: '100%', margin: !testType && !result ? 'auto' : '0 auto', position: 'relative', zIndex: 10 }}>
-        {/* Gerçek Zaman Bazlı Gece Nöbeti Etiketi */}
-        {timeMood?.isNightWatch && (
-          <div style={{ textAlign: 'center', marginBottom: '8px', display: 'flex', justifyContent: 'center' }}>
-            <span style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: 'rgba(214, 180, 108, 0.10)',
-              border: '1px solid rgba(214, 180, 108, 0.34)',
-              color: '#ead29c',
-              padding: '5px 14px',
-              borderRadius: '8px',
-              fontSize: '11px',
-              fontWeight: 600,
-              letterSpacing: '0.8px'
-            }}>
-              Gece Nöbeti · 00:00–05:00
-            </span>
-          </div>
-        )}
-
         {/* Minimal Geometrik Astrolab Pusula Amblemi */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }} aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
