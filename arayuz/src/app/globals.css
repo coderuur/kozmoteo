@@ -1070,6 +1070,33 @@ h3,
   animation: kozmoTarotReadingFloat 1.8s ease-in-out infinite;
 }
 
+/* Tüm modal içlerinde görsel kaydırma çubuğunu gizle (mouse/dokunma kaydırması akıcı devam eder) */
+[data-lenis-prevent] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+[data-lenis-prevent]::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Yükselen burç hızlı seçim 6x2 dengeli ızgara (mobilde 4x3) */
+.kozmo-rising-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+}
+
+@media (max-width: 540px) {
+  .kozmo-rising-pill-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
 /* Tactile micro-interactions & reduced-motion guard */
 button,
 a {

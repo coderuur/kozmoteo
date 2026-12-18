@@ -1317,12 +1317,12 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
               </button>
             </form>
 
-            {/* Yükselenini Zaten Bilenler İçin Hızlı Seçim */}
+            {/* Yükselenini Zaten Bilenler İçin Dengeli 6x2 Hızlı Seçim */}
             <div style={{ marginBottom: '16px' }}>
               <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '8px' }}>
                 Yükselenini zaten biliyorsan doğrudan seçip özelliklerini okuyabilirsin:
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              <div className="kozmo-rising-pill-grid">
                 {RISING_SIGN_PROFILES.map((item, idx) => {
                   const active = displayedRising?.profile.name === item.name;
                   return (
@@ -1334,13 +1334,17 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                         playTone(500, 'sine', 0.12, soundEnabled);
                       }}
                       style={{
-                        padding: '5px 10px',
+                        width: '100%',
+                        padding: '7px 6px',
                         borderRadius: '999px',
                         border: active ? '1px solid #d6b46c' : '1px solid rgba(255, 255, 255, 0.1)',
                         backgroundColor: active ? 'rgba(214, 180, 108, 0.16)' : 'rgba(255, 255, 255, 0.025)',
                         color: active ? '#FFE699' : '#cbd5e1',
                         fontSize: '11.5px',
-                        cursor: 'pointer'
+                        fontWeight: active ? 600 : 400,
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {item.name}
