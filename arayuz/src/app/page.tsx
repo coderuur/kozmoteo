@@ -2190,7 +2190,7 @@ export default function Home() {
                   Kahve Falı
                 </div>
                 <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
-                  Fincan fotoğrafını yükle veya niyet tutup baktır.
+                  Fincan fotoğrafını yükle, telve izlerini okuyalım.
                 </div>
               </SpotlightButton>
 

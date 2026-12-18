@@ -18,7 +18,7 @@ interface CoffeeReadingResult {
   career: string;
   near_future: string;
   philosophical_note: string;
-  analyzed_with_photo: boolean;
+  vision_verified?: boolean;
   focus_label: string;
   intention?: string;
 }
@@ -29,7 +29,7 @@ interface CoffeeFortuneModalProps {
   onStartBlendTest: (contextLabel: string) => void;
 }
 
-const COFFEE_HISTORY_KEY = 'kozmo_coffee_history_v1';
+const COFFEE_HISTORY_KEY = 'kozmo_coffee_history_v2';
 
 const FOCUS_OPTIONS = [
   { id: 'genel', label: 'Genel Akış' },
@@ -37,82 +37,6 @@ const FOCUS_OPTIONS = [
   { id: 'kariyer', label: 'Kariyer & Yol' },
   { id: 'huzur', label: 'İç Huzur' },
 ] as const;
-
-const SYMBOLIC_CUPS = [
-  { id: '1', name: 'Sakin Fincan', hint: 'Durulma ve netlik arayanlar için' },
-  { id: '2', name: 'Yolcu Fincanı', hint: 'Değişim ve yeni kapılar için' },
-  { id: '3', name: 'Gece Fincanı', hint: 'Sezgi ve derin hisler için' },
-];
-
-const LOCAL_SYMBOLS: CoffeeSymbol[] = [
-  {
-    name: 'Açık Yol ve Çatal',
-    meaning: 'Fincanın orta hattında ikiye ayrılan ama ucu ferah bir yol çizgisi beliriyor. Yakın zamanda önünde duran iki seçenekten biri sandığından daha rahat bir kapı açacak.',
-  },
-  {
-    name: 'Kanatlı Kuş',
-    meaning: 'Kenara yakın bir yerde kanat açmış bir kuş silueti göze çarpıyor. Beklediğin bir haber, kısa bir mesaj ya da aklında dönen bir konudan gelecek net dönüş yakında.',
-  },
-  {
-    name: 'Anahtar ve Eşik',
-    meaning: 'Fincan tabanına yakın yoğun telvenin yanında ince bir anahtar izi seçiliyor. Uzun süredir kilitli sandığın bir konu tek bir samimi konuşmayla çözülecek.',
-  },
-  {
-    name: 'Yarım Ay',
-    meaning: 'İçinde biriken yorgunluk yavaş yavaş duruluyor. Kontrol etmeye çalıştığın bir detayı akışına bıraktığında zihnin belirgin biçimde rahatlayacak.',
-  },
-  {
-    name: 'Köprü',
-    meaning: 'İki ayrı telve kümesini birleştiren ince bir hat var. Mesafe girmiş bir bağın yeniden ısınması ya da ayrı duran iki planının birleşmesi gündeme gelebilir.',
-  },
-  {
-    name: 'Fener Işığı',
-    meaning: 'Koyu telvenin ortasında küçük ama berrak bir açıklık seçiliyor. Kafa karışıklığı yaşadığın bir meselede ufak bir ipucu her şeyi yerli yerine oturtacak.',
-  },
-  {
-    name: 'Merdiven Basamakları',
-    meaning: 'Yukarı doğru çıkan üç basamaklı iz, büyük bir sıçramadan çok peş peşe atılacak üç küçük ve kararlı adımın seni hedefine taşıyacağını söylüyor.',
-  },
-  {
-    name: 'Zarf',
-    meaning: 'Ağız kenarına yakın köşeli bir zarf izi belirmiş. Yazılı bir dönüş, davet ya da resmî bir onay çok uzak görünmüyor.',
-  },
-];
-
-function buildLocalCoffeeReading(
-  intention: string,
-  focus: string,
-  cupChoice: string,
-  hasPhoto: boolean
-): CoffeeReadingResult {
-  const seedStr = `${intention}|${focus}|${cupChoice}|${new Date().toISOString().slice(0, 13)}|${hasPhoto ? 'p' : 'n'}`;
-  let hash = 0;
-  for (let i = 0; i < seedStr.length; i++) {
-    hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
-  }
-
-  const i1 = hash % LOCAL_SYMBOLS.length;
-  const i2 = (i1 + 2 + (hash % 3)) % LOCAL_SYMBOLS.length;
-  const i3 = (i2 + 2) % LOCAL_SYMBOLS.length;
-  const symbols = [LOCAL_SYMBOLS[i1], LOCAL_SYMBOLS[i2], LOCAL_SYMBOLS[i3]];
-
-  const focusLabel = FOCUS_OPTIONS.find((f) => f.id === focus)?.label || 'Genel Akış';
-  const cleanIntent = intention.trim();
-
-  return {
-    id: `cf_${Date.now().toString(36)}`,
-    createdAt: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }),
-    summary: `${hasPhoto ? 'Yüklediğin fincanın telve yoğunluğu tabandan kenara doğru açılarak ferah bir geçişe işaret ediyor.' : 'Tuttuğun niyetin fincandaki sembolik izdüşümü, biriken yükün yavaşça hafiflediğine işaret ediyor.'} ${cleanIntent ? `"${cleanIntent.slice(0, 80)}" niyetin ekseninde ` : ''}${symbols[0].name.toLowerCase()} ve ${symbols[1].name.toLowerCase()} izleri yan yana duruyor.`,
-    symbols,
-    love: 'Gönül tarafında adı tam konmamış bir his netleşmeye başlıyor. Sözlerden çok sakin tavırlara ve istikrara baktığında içindeki soru işareti kendiliğinden azalacak.',
-    career: 'Üretim, iş veya eğitim tarafında ertelediğin tek bir adımı somutlaştırmak için çok doğru bir aralık. Sabırla büyüttüğün bir emeğin küçük ama net bir karşılığını görebilirsin.',
-    near_future: 'Önümüzdeki birkaç gün içinde beklemediğin bir mesaj ya da kısa bir buluşma gününün havasını belirgin şekilde açabilir.',
-    philosophical_note: 'Fincandaki telve kaderi zorla yazmaz; zaten içinde sezdiğin ihtimallere ayna tutar. Yönü her zaman senin seçimin belirler.',
-    analyzed_with_photo: hasPhoto,
-    focus_label: focusLabel,
-    intention: cleanIntent || undefined,
-  };
-}
 
 async function compressImageFile(file: File): Promise<File> {
   if (file.size <= 1.2 * 1024 * 1024) return file;
@@ -148,7 +72,7 @@ async function compressImageFile(file: File): Promise<File> {
             resolve(new File([blob], 'fincan.jpg', { type: 'image/jpeg' }));
           },
           'image/jpeg',
-          0.82
+          0.84
         );
       } catch {
         URL.revokeObjectURL(url);
@@ -168,13 +92,13 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
   onClose,
   onStartBlendTest,
 }) => {
-  const [mode, setMode] = useState<'photo' | 'intention' | 'history'>('photo');
+  const [tab, setTab] = useState<'upload' | 'history'>('upload');
   const [focus, setFocus] = useState<'genel' | 'ask' | 'kariyer' | 'huzur'>('genel');
   const [intention, setIntention] = useState('');
-  const [cupChoice, setCupChoice] = useState('1');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isReading, setIsReading] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [reading, setReading] = useState<CoffeeReadingResult | null>(null);
   const [history, setHistory] = useState<CoffeeReadingResult[]>([]);
@@ -214,10 +138,12 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg('');
+    setRejectReason('');
+    setReading(null);
     const file = e.target.files?.[0];
     if (!file) return;
     if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type)) {
-      setErrorMsg('Yalnızca JPG, PNG veya WEBP fotoğrafı seçebilirsin.');
+      setErrorMsg('Yalnızca JPG, PNG veya WEBP fincan fotoğrafı yükleyebilirsin.');
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
@@ -233,30 +159,24 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
   const handleReadFortune = async () => {
     if (isReading) return;
     setErrorMsg('');
+    setRejectReason('');
 
-    if (mode === 'photo' && !photoFile) {
-      setErrorMsg('Fincan fotoğrafı yükle veya "Niyet Tut & Hızlı Bak" sekmesine geç.');
+    if (!photoFile) {
+      setErrorMsg('Lütfen önce içtiğin Türk kahvesi fincanının fotoğrafını yükle.');
       return;
     }
 
     setIsReading(true);
-    playTone(432, 'triangle', 0.4, soundEnabled);
+    playTone(432, 'triangle', 0.35, soundEnabled);
 
+    const prepared = await compressImageFile(photoFile);
     const formData = new FormData();
     formData.append('intention', intention.trim());
     formData.append('focus', focus);
-    formData.append('cup_choice', cupChoice);
+    formData.append('file', prepared, prepared.name || 'fincan.jpg');
 
-    const hasPhoto = mode === 'photo' && !!photoFile;
-    if (hasPhoto && photoFile) {
-      const prepared = await compressImageFile(photoFile);
-      formData.append('file', prepared, prepared.name || 'fincan.jpg');
-    }
-
-    let finalReading: CoffeeReadingResult | null = null;
     const controller = new AbortController();
-    const timeoutMs = hasPhoto ? 12000 : 4500;
-    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    const timer = window.setTimeout(() => controller.abort(), 35000);
 
     try {
       const res = await fetch(`${getApiUrl()}/api/coffee-reading`, {
@@ -264,46 +184,60 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
         body: formData,
         signal: controller.signal,
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.summary && Array.isArray(data.symbols)) {
-          finalReading = {
-            id: `cf_${Date.now().toString(36)}`,
-            createdAt: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }),
-            summary: data.summary,
-            symbols: data.symbols,
-            love: data.love || '',
-            career: data.career || '',
-            near_future: data.near_future || '',
-            philosophical_note: data.philosophical_note || '',
-            analyzed_with_photo: !!data.analyzed_with_photo,
-            focus_label: data.focus_label || 'Genel Akış',
-            intention: intention.trim() || undefined,
-          };
-        }
-      } else {
-        const err = await res.json().catch(() => null);
-        if (err?.detail && res.status === 400) {
-          setErrorMsg(String(err.detail));
-          setIsReading(false);
-          window.clearTimeout(timer);
-          return;
-        }
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        setErrorMsg(
+          String(data?.detail || 'Fotoğraf incelenirken sunucu hatası oluştu. Lütfen tekrar dene.')
+        );
+        setIsReading(false);
+        return;
       }
+
+      // SIKI DOĞRULAMA: Kahve fincanı değilse ASLA fal yorumu üretme!
+      if (!data || data.is_coffee_cup !== true) {
+        setRejectReason(
+          String(
+            data?.reject_reason ||
+              'Bu bir kahve falı fotoğrafı değil. Lütfen yalnızca içtiğin Türk kahvesi fincanının içini çekip yükle.'
+          )
+        );
+        playTone(260, 'sawtooth', 0.2, soundEnabled);
+        setIsReading(false);
+        return;
+      }
+
+      const finalReading: CoffeeReadingResult = {
+        id: `cf_${Date.now().toString(36)}`,
+        createdAt: new Date().toLocaleDateString('tr-TR', {
+          day: 'numeric',
+          month: 'long',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        summary: String(data.summary || ''),
+        symbols: Array.isArray(data.symbols) ? data.symbols : [],
+        love: String(data.love || ''),
+        career: String(data.career || ''),
+        near_future: String(data.near_future || ''),
+        philosophical_note: String(data.philosophical_note || ''),
+        vision_verified: Boolean(data.vision_verified),
+        focus_label: String(data.focus_label || 'Genel Akış'),
+        intention: intention.trim() || undefined,
+      };
+
+      setReading(finalReading);
+      saveHistory(finalReading);
+      playCosmicChime(soundEnabled);
     } catch {
-      // Sunucu uykudaysa veya geciktiyse anında yerel sembolik yoruma geç
+      // Uydurma fal üretmek yerine dürüstçe bağlantı hatasını bildir
+      setErrorMsg(
+        'Sunucuya şu an ulaşılamadı (uyku modundan uyanıyor olabilir). Uydurma yorum yapmamak için bekledik — birkaç saniye sonra tekrar dene.'
+      );
     } finally {
       window.clearTimeout(timer);
+      setIsReading(false);
     }
-
-    if (!finalReading) {
-      finalReading = buildLocalCoffeeReading(intention, focus, cupChoice, hasPhoto);
-    }
-
-    setReading(finalReading);
-    saveHistory(finalReading);
-    playCosmicChime(soundEnabled);
-    setIsReading(false);
   };
 
   return (
@@ -363,70 +297,66 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
 
         <div style={{ textAlign: 'center', marginBottom: '16px', paddingRight: '20px' }}>
           <span style={{ fontSize: '10.5px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
-            GELENEKSEL TELVE OKUMASI
+            GERÇEK TELVE DOĞRULAMALI OKUMA
           </span>
           <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: 'clamp(20px, 5vw, 24px)', margin: '6px 0 4px 0', fontWeight: 500 }}>
             Kozmos Kahve Falı
           </h3>
           <p style={{ color: '#94a3b8', fontSize: '12.5px', margin: 0, lineHeight: 1.5 }}>
-            Fincanının fotoğrafını yükle ya da niyetini tutup fincanını seç; telvedeki izleri birlikte okuyalım.
+            Yalnızca gerçek Türk kahvesi fincanı veya tabağı fotoğrafları incelenir; fincanda gerçekten görülen izler yorumlanır.
           </p>
         </div>
 
         {/* Sekmeler */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr auto',
-          gap: '6px',
-          marginBottom: '16px',
-          backgroundColor: 'rgba(255, 255, 255, 0.03)',
-          padding: '4px',
-          borderRadius: '10px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-        }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr auto',
+            gap: '6px',
+            marginBottom: '16px',
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
+            padding: '4px',
+            borderRadius: '10px',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+          }}
+        >
           <button
             type="button"
-            onClick={() => { setMode('photo'); setReading(null); setErrorMsg(''); }}
+            onClick={() => {
+              setTab('upload');
+              setReading(null);
+              setErrorMsg('');
+              setRejectReason('');
+            }}
             style={{
-              padding: '8px 10px',
+              padding: '8px 12px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: mode === 'photo' ? '#d6b46c' : 'transparent',
-              color: mode === 'photo' ? '#09080d' : '#cbd5e1',
-              fontWeight: mode === 'photo' ? 700 : 500,
-              fontSize: '12px',
+              backgroundColor: tab === 'upload' ? '#d6b46c' : 'transparent',
+              color: tab === 'upload' ? '#09080d' : '#cbd5e1',
+              fontWeight: tab === 'upload' ? 700 : 500,
+              fontSize: '12.5px',
               cursor: 'pointer',
             }}
           >
-            Fincan Fotoğrafı
+            Fincan Fotoğrafı Yükle
           </button>
           <button
             type="button"
-            onClick={() => { setMode('intention'); setReading(null); setErrorMsg(''); }}
-            style={{
-              padding: '8px 10px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: mode === 'intention' ? '#d6b46c' : 'transparent',
-              color: mode === 'intention' ? '#09080d' : '#cbd5e1',
-              fontWeight: mode === 'intention' ? 700 : 500,
-              fontSize: '12px',
-              cursor: 'pointer',
+            onClick={() => {
+              setTab('history');
+              setReading(null);
+              setErrorMsg('');
+              setRejectReason('');
             }}
-          >
-            Niyet Tut & Hızlı Bak
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode('history'); setReading(null); setErrorMsg(''); }}
             style={{
-              padding: '8px 10px',
+              padding: '8px 14px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: mode === 'history' ? '#d6b46c' : 'transparent',
-              color: mode === 'history' ? '#09080d' : '#94a3b8',
-              fontWeight: mode === 'history' ? 700 : 500,
-              fontSize: '11.5px',
+              backgroundColor: tab === 'history' ? '#d6b46c' : 'transparent',
+              color: tab === 'history' ? '#09080d' : '#94a3b8',
+              fontWeight: tab === 'history' ? 700 : 500,
+              fontSize: '12px',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
@@ -435,11 +365,20 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
           </button>
         </div>
 
-        {mode === 'history' ? (
+        {tab === 'history' ? (
           <div>
             {history.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '28px 14px', color: '#94a3b8', fontSize: '13px', border: '1px dashed rgba(255,255,255,0.12)', borderRadius: '12px' }}>
-                Henüz bu cihazda kayıtlı bir kahve falın yok. İlk fincanını şimdi baktırabilirsin.
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '28px 14px',
+                  color: '#94a3b8',
+                  fontSize: '13px',
+                  border: '1px dashed rgba(255,255,255,0.12)',
+                  borderRadius: '12px',
+                }}
+              >
+                Henüz bu cihazda kayıtlı bir kahve falın yok. İlk fincanının fotoğrafını yükleyebilirsin.
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -449,7 +388,7 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                     type="button"
                     onClick={() => {
                       setReading(item);
-                      setMode(item.analyzed_with_photo ? 'photo' : 'intention');
+                      setTab('upload');
                     }}
                     style={{
                       textAlign: 'left',
@@ -462,11 +401,11 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#d6b46c', marginBottom: '4px' }}>
-                      <span>{item.focus_label} · {item.analyzed_with_photo ? 'Fotoğraflı' : 'Niyetli'}</span>
+                      <span>{item.focus_label}</span>
                       <span>{item.createdAt}</span>
                     </div>
                     <div style={{ fontSize: '12.5px', color: '#e2e8f0', lineHeight: 1.45 }}>
-                      {item.summary.slice(0, 120)}...
+                      {item.summary.slice(0, 130)}...
                     </div>
                   </button>
                 ))}
@@ -477,7 +416,7 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
           <div>
             {/* Odak Alanı Seçimi */}
             <div style={{ marginBottom: '14px' }}>
-              <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginBottom: '7px' }}>Hangi konuda işaret arıyorsun?</div>
+              <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginBottom: '7px' }}>Hangi konuda odaklanalım?</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {FOCUS_OPTIONS.map((opt) => (
                   <button
@@ -500,85 +439,92 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
               </div>
             </div>
 
-            {mode === 'photo' ? (
-              <div style={{ marginBottom: '14px' }}>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFileChange}
-                  style={{ display: 'none' }}
-                />
-                <div
+            {/* Fotoğraf Yükleme Alanı */}
+            <div style={{ marginBottom: '14px' }}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                style={{ display: 'none' }}
+              />
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                style={{
+                  border: rejectReason
+                    ? '1.5px solid rgba(244, 63, 94, 0.65)'
+                    : '1.5px dashed rgba(214, 180, 108, 0.45)',
+                  borderRadius: '12px',
+                  padding: photoPreview ? '12px' : '26px 16px',
+                  textAlign: 'center',
+                  cursor: 'pointer',
+                  backgroundColor: rejectReason ? 'rgba(244, 63, 94, 0.05)' : 'rgba(214, 180, 108, 0.04)',
+                }}
+              >
+                {photoPreview ? (
+                  <div>
+                    <img
+                      src={photoPreview}
+                      alt="Yüklenen fotoğraf"
+                      style={{
+                        maxHeight: '200px',
+                        maxWidth: '100%',
+                        borderRadius: '10px',
+                        objectFit: 'cover',
+                        marginBottom: '8px',
+                        border: '1px solid rgba(214, 180, 108, 0.3)',
+                      }}
+                    />
+                    <div style={{ fontSize: '11.5px', color: '#ead29c' }}>
+                      Fotoğraf seçildi · Değiştirmek için dokun
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div style={{ fontSize: '14px', color: '#ead29c', fontWeight: 600, marginBottom: '4px' }}>
+                      Türk Kahvesi Fincanının İçini Çek veya Seç
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
+                      JPG, PNG veya WEBP · Fincan içi aydınlık ve net görünmelidir. Kahve fincanı dışındaki fotoğraflar kabul edilmez.
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* KAHVE FALI DEĞİL REDDİ */}
+            {rejectReason && (
+              <div
+                style={{
+                  backgroundColor: 'rgba(244, 63, 94, 0.12)',
+                  border: '1px solid rgba(244, 63, 94, 0.45)',
+                  borderRadius: '12px',
+                  padding: '14px',
+                  marginBottom: '14px',
+                }}
+              >
+                <div style={{ color: '#fda4af', fontSize: '13.5px', fontWeight: 700, marginBottom: '5px' }}>
+                  Bu kahve falı değil
+                </div>
+                <p style={{ margin: '0 0 10px 0', color: '#ffe4e6', fontSize: '12.5px', lineHeight: 1.55 }}>
+                  {rejectReason}
+                </p>
+                <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
                   style={{
-                    border: '1.5px dashed rgba(214, 180, 108, 0.45)',
-                    borderRadius: '12px',
-                    padding: photoPreview ? '12px' : '24px 16px',
-                    textAlign: 'center',
+                    padding: '8px 14px',
+                    backgroundColor: 'rgba(255,255,255,0.08)',
+                    border: '1px solid rgba(253, 164, 175, 0.4)',
+                    borderRadius: '8px',
+                    color: '#fff1f2',
+                    fontSize: '12px',
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    backgroundColor: 'rgba(214, 180, 108, 0.04)',
                   }}
                 >
-                  {photoPreview ? (
-                    <div>
-                      <img
-                        src={photoPreview}
-                        alt="Yüklenen kahve fincanı"
-                        style={{
-                          maxHeight: '190px',
-                          maxWidth: '100%',
-                          borderRadius: '10px',
-                          objectFit: 'cover',
-                          marginBottom: '8px',
-                          border: '1px solid rgba(214, 180, 108, 0.3)',
-                        }}
-                      />
-                      <div style={{ fontSize: '11.5px', color: '#ead29c' }}>
-                        Fincan hazır · Değiştirmek için dokun
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div style={{ fontSize: '14px', color: '#ead29c', fontWeight: 600, marginBottom: '4px' }}>
-                        Fincanının İçini Çek veya Galeriden Seç
-                      </div>
-                      <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
-                        JPG, PNG veya WEBP · Işıklı bir açıdan çekersen telve izleri çok daha net okunur.
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div style={{ marginBottom: '14px' }}>
-                <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginBottom: '7px' }}>
-                  İçinden bir fincan seç (kapatıp niyet tutar gibi):
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
-                  {SYMBOLIC_CUPS.map((cup) => (
-                    <button
-                      key={cup.id}
-                      type="button"
-                      onClick={() => {
-                        setCupChoice(cup.id);
-                        playTone(460 + Number(cup.id) * 40, 'sine', 0.12, soundEnabled);
-                      }}
-                      style={{
-                        padding: '12px 8px',
-                        borderRadius: '10px',
-                        border: cupChoice === cup.id ? '1.5px solid #d6b46c' : '1px solid rgba(255,255,255,0.1)',
-                        backgroundColor: cupChoice === cup.id ? 'rgba(214, 180, 108, 0.14)' : 'rgba(255,255,255,0.025)',
-                        color: cupChoice === cup.id ? '#FFE699' : '#e2e8f0',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div style={{ fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>{cup.name}</div>
-                      <div style={{ fontSize: '10px', color: '#94a3b8', lineHeight: 1.35 }}>{cup.hint}</div>
-                    </button>
-                  ))}
-                </div>
+                  Türk Kahvesi Fincanı Fotoğrafı Yükle
+                </button>
               </div>
             )}
 
@@ -608,7 +554,17 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
             </div>
 
             {errorMsg && (
-              <div style={{ color: '#fda4af', fontSize: '12px', marginBottom: '12px', backgroundColor: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.3)', padding: '9px 12px', borderRadius: '8px' }}>
+              <div
+                style={{
+                  color: '#fda4af',
+                  fontSize: '12px',
+                  marginBottom: '12px',
+                  backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                  border: '1px solid rgba(244, 63, 94, 0.3)',
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                }}
+              >
                 {errorMsg}
               </div>
             )}
@@ -629,20 +585,24 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                 cursor: isReading ? 'wait' : 'pointer',
               }}
             >
-              {isReading ? 'Fincandaki Telve İzleri Okunuyor...' : 'Kahve Falıma Bak'}
+              {isReading ? 'Fincan Doğrulanıyor ve Telve İzleri İnceleniyor...' : 'Fincanımı İncele ve Yorumla'}
             </button>
           </div>
         ) : (
-          /* FAL SONUCU */
+          /* GERÇEK DOĞRULANMIŞ FAL SONUCU */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{
-              backgroundColor: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(214, 180, 108, 0.35)',
-              borderRadius: '12px',
-              padding: '16px',
-            }}>
+            <div
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.03)',
+                border: '1px solid rgba(214, 180, 108, 0.35)',
+                borderRadius: '12px',
+                padding: '16px',
+              }}
+            >
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '11px', color: '#d6b46c', marginBottom: '8px' }}>
-                <span>{reading.focus_label} · {reading.analyzed_with_photo ? 'Fincan Görseli İncelendi' : 'Niyet Okuması'}</span>
+                <span>
+                  {reading.focus_label} · {reading.vision_verified ? 'Türk Kahvesi Doğrulandı · Görsel Okuma' : 'Türk Kahvesi Doğrulandı · Yoğunluk Analizi'}
+                </span>
                 <span style={{ color: '#94a3b8' }}>{reading.createdAt}</span>
               </div>
               <p style={{ margin: 0, fontSize: '13.5px', color: '#f2efe9', lineHeight: 1.65 }}>
@@ -650,34 +610,35 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
               </p>
             </div>
 
-            {/* Görünen 3 Sembol */}
-            <div>
-              <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1.2px', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600 }}>
-                Fincanda Beliren Semboller
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {reading.symbols.map((sym, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      backgroundColor: 'rgba(255,255,255,0.025)',
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      borderRadius: '10px',
-                      padding: '11px 13px',
-                    }}
-                  >
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#FFE699', marginBottom: '3px' }}>
-                      {sym.name}
+            {/* Fincanda Gerçekte Görülen İzler */}
+            {reading.symbols.length > 0 && (
+              <div>
+                <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1.2px', textTransform: 'uppercase', marginBottom: '8px', fontWeight: 600 }}>
+                  Fincanda Görülen Gerçek İzler
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {reading.symbols.map((sym, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        backgroundColor: 'rgba(255,255,255,0.025)',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: '10px',
+                        padding: '11px 13px',
+                      }}
+                    >
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#FFE699', marginBottom: '3px' }}>
+                        {sym.name}
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>
+                        {sym.meaning}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>
-                      {sym.meaning}
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Aşk / Kariyer / Yakın Zaman */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '10px' }}>
               {reading.love && (
                 <div style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '12px' }}>
@@ -730,7 +691,10 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setReading(null)}
+                onClick={() => {
+                  setReading(null);
+                  setRejectReason('');
+                }}
                 style={{
                   width: '100%',
                   padding: '9px',
@@ -742,7 +706,7 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                Yeni Fincan Baktır
+                Yeni Fincan Yükle
               </button>
             </div>
           </div>
