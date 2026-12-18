@@ -336,6 +336,111 @@ h3,
   opacity: 1;
 }
 
+/* Ana Menü En Çok Yankılanan Söz Altyazı Şeridi */
+@keyframes kozmoWhisperTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kozmo-whisper-ticker {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background-color: rgba(18, 16, 26, 0.78);
+  border: 1px solid rgba(214, 180, 108, 0.24);
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  color: var(--ink-primary);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.kozmo-whisper-ticker:hover {
+  border-color: rgba(214, 180, 108, 0.5);
+  background-color: rgba(24, 21, 35, 0.92);
+}
+
+.kozmo-whisper-ticker-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: rgba(214, 180, 108, 0.12);
+  border: 1px solid rgba(214, 180, 108, 0.3);
+  color: #ead29c;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kozmo-whisper-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.kozmo-whisper-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  animation: kozmoWhisperTicker 26s linear infinite;
+  will-change: transform;
+}
+
+.kozmo-whisper-ticker:hover .kozmo-whisper-ticker-track {
+  animation-play-state: paused;
+}
+
+.kozmo-whisper-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 48px;
+  font-size: 12.5px;
+  font-style: italic;
+  color: #f2efe9;
+  letter-spacing: 0.15px;
+}
+
+.kozmo-whisper-ticker-meta {
+  font-style: normal;
+  font-size: 11px;
+  color: #d6b46c;
+  opacity: 0.9;
+}
+
+@media (max-width: 640px) {
+  .kozmo-whisper-ticker {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .kozmo-whisper-ticker-badge {
+    font-size: 9px;
+    padding: 2px 7px;
+    letter-spacing: 0.4px;
+  }
+
+  .kozmo-whisper-ticker-item {
+    font-size: 12px;
+  }
+}
+
 /* Tactile micro-interactions & reduced-motion guard */
 button,
 a {

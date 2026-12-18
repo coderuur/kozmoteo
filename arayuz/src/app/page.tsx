@@ -118,6 +118,7 @@ export default function Home() {
   const [showDuelModal, setShowDuelModal] = useState(false);
   const [activeDuel, setActiveDuel] = useState<SoulDuelData | null>(null);
   const [showConfessionWall, setShowConfessionWall] = useState(false);
+  const [topWhisper, setTopWhisper] = useState<{ text: string; echoCount: number } | null>(null);
 
   // v2.0 Yeni Kompleks Katmanlar
   const [showEvolution, setShowEvolution] = useState(false);
@@ -241,12 +242,22 @@ export default function Home() {
       }
     } catch (e) {}
 
-    // 4. Render Cold Start sessiz ping
+    // 4. Render Cold Start sessiz ping + En çok yankılanan fısıltıyı çek
     try {
       fetch(`${getApiUrl()}/health`).catch(() => {});
     } catch {
       // sessiz geç
     }
+
+    try {
+      const cachedTop = localStorage.getItem('kozmo_top_whisper');
+      if (cachedTop) {
+        const parsed = JSON.parse(cachedTop);
+        if (parsed && typeof parsed.text === 'string' && parsed.text.trim()) {
+          setTopWhisper({ text: parsed.text.trim(), echoCount: Number(parsed.echoCount || 0) });
+        }
+      }
+    } catch {}
 
     // 5. Rahatlatıcı arka plan müziğini başlat (otomatik veya ilk kullanıcı etkileşiminde açılır)
     let audioDisposed = false;
@@ -374,6 +385,41 @@ export default function Home() {
       return () => clearTimeout(t);
     }
   }, [testType, result, currentStep, currentQuestions.length, hasShownMidSignal, vector, categoryMap]);
+
+  // En çok yankılanan fısıltıyı sunucudan canlı çek (ilk açılışta ve Fısıltılar kapandığında güncellenir)
+  useEffect(() => {
+    if (showConfessionWall) return;
+    let active = true;
+    const loadTopWhisper = async () => {
+      try {
+        const res = await fetch(`${getApiUrl()}/api/confessions`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data?.confessions) ? data.confessions : [];
+        if (!active) return;
+        if (list.length === 0) {
+          setTopWhisper(null);
+          localStorage.removeItem('kozmo_top_whisper');
+          return;
+        }
+        const sorted = [...list].sort((a: any, b: any) => Number(b.echoCount || 0) - Number(a.echoCount || 0));
+        const best = sorted[0];
+        if (best && typeof best.text === 'string' && best.text.trim()) {
+          const payload = { text: best.text.trim(), echoCount: Number(best.echoCount || 0) };
+          setTopWhisper(payload);
+          try {
+            localStorage.setItem('kozmo_top_whisper', JSON.stringify(payload));
+          } catch {}
+        }
+      } catch {
+        // Ağ geçici kapalıysa önbellekteki en çok yankılanan söz kalır
+      }
+    };
+    loadTopWhisper();
+    return () => {
+      active = false;
+    };
+  }, [showConfessionWall]);
 
   // Test Seçimi ve Soru Üretimi (Tekrarsız Fisher-Yates)
   const handleTestSelection = (type: 'short' | 'medium' | 'long') => {
@@ -2131,6 +2177,35 @@ export default function Home() {
                 </div>
               </SpotlightButton>
             </div>
+
+            {/* En Çok Yankılanan Fısıltı Altyazı Şeridi */}
+            {topWhisper && (
+              <button
+                type="button"
+                className="kozmo-whisper-ticker"
+                onClick={() => {
+                  playTone(480, 'sine', 0.14, soundEnabled);
+                  setShowConfessionWall(true);
+                }}
+                title="Tüm fısıltıları görmek için tıkla"
+              >
+                <span className="kozmo-whisper-ticker-badge">
+                  En Çok Yankılanan
+                </span>
+                <div className="kozmo-whisper-ticker-viewport">
+                  <div className="kozmo-whisper-ticker-track">
+                    {[0, 1, 2, 3].map((dup) => (
+                      <span key={dup} className="kozmo-whisper-ticker-item">
+                        <span>&ldquo;{topWhisper.text}&rdquo;</span>
+                        <span className="kozmo-whisper-ticker-meta">
+                          · {topWhisper.echoCount} yankı · Fısıltılar
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </button>
+            )}
           </div>
         ) : null}
 
