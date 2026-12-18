@@ -821,7 +821,16 @@ export default function Home() {
   }, [result, vector]);
 
   return (
-    <div className={!testType && !result ? 'kozmo-page kozmo-page-landing' : 'kozmo-page'} style={{ minHeight: '100vh', backgroundColor: '#09080d', color: '#f2efe9', position: 'relative' }}>
+    <div
+      className={
+        !testType && !result
+          ? 'kozmo-page kozmo-page-landing'
+          : testType && !result && viewMode === 'stepper'
+          ? 'kozmo-page kozmo-page-quiz'
+          : 'kozmo-page'
+      }
+      style={{ minHeight: '100vh', backgroundColor: '#09080d', color: '#f2efe9', position: 'relative' }}
+    >
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 
@@ -1016,7 +1025,7 @@ export default function Home() {
 
       {/* TEST ESNASINDA ÜST BİLGİ & KARARLILIK ÇUBUĞU */}
       {testType && !result && (
-        <div style={{ maxWidth: '720px', margin: '0 auto 25px auto', position: 'sticky', top: '15px', zIndex: 50, backgroundColor: 'rgba(15, 13, 24, 0.97)', border: '1px solid rgba(212, 175, 55, 0.5)', borderRadius: '12px', padding: '14px 20px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' }}>
+        <div style={{ maxWidth: '720px', width: '100%', flexShrink: 0, margin: '0 auto 12px auto', position: viewMode === 'list' ? 'sticky' : 'relative', top: viewMode === 'list' ? '12px' : undefined, zIndex: 50, backgroundColor: 'rgba(15, 13, 24, 0.97)', border: '1px solid rgba(212, 175, 55, 0.5)', borderRadius: '12px', padding: '11px 16px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '12px', color: '#FFE699', marginBottom: '10px', fontWeight: 'bold' }}>
             <button
               type="button"
@@ -1058,7 +1067,22 @@ export default function Home() {
         </div>
       )}
 
-      <div className={!testType && !result ? 'kozmo-landing-stage' : undefined} style={!testType && !result ? undefined : { maxWidth: '760px', width: '100%', margin: '0 auto', position: 'relative', zIndex: 10 }}>
+      <div
+        className={
+          !testType && !result
+            ? 'kozmo-landing-stage'
+            : testType && !result && viewMode === 'stepper'
+            ? 'kozmo-quiz-stage'
+            : undefined
+        }
+        style={
+          !testType && !result
+            ? undefined
+            : testType && !result && viewMode === 'stepper'
+            ? undefined
+            : { maxWidth: '760px', width: '100%', margin: '0 auto', position: 'relative', zIndex: 10 }
+        }
+      >
         {/* SOL YAN PANEL: RÜYA ANALİZİ & BURÇ YÜKSELEN (Yalnızca Ana Menüde) */}
         {!testType && !result && (
           <aside className="kozmo-side-rail kozmo-side-rail-left" aria-label="Rüya ve Burç Keşifleri">
@@ -1078,44 +1102,47 @@ export default function Home() {
         )}
 
         <div className={!testType && !result ? 'kozmo-landing-center' : undefined}>
-        {/* Minimal Geometrik Astrolab Pusula Amblemi */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }} aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
-            <g className="kozmo-astrolabe-ring">
-              <circle cx="20" cy="20" r="17" stroke="rgba(214, 180, 108, 0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
-              <line x1="20" y1="2" x2="20" y2="7" stroke="#d6b46c" strokeWidth="1" />
-              <line x1="20" y1="33" x2="20" y2="38" stroke="#d6b46c" strokeWidth="1" />
-              <line x1="2" y1="20" x2="7" y2="20" stroke="#d6b46c" strokeWidth="1" />
-              <line x1="33" y1="20" x2="38" y2="20" stroke="#d6b46c" strokeWidth="1" />
-            </g>
-            <circle cx="20" cy="20" r="10" stroke="rgba(234, 210, 156, 0.45)" strokeWidth="0.8" />
-            <polygon points="20,12 22.4,20 20,28 17.6,20" fill="rgba(234, 210, 156, 0.8)" />
-          </svg>
-        </div>
-
-        <BlurText
-          as="h1"
-          text="Aslında Neye İnanıyorsun?"
-          style={{ textAlign: 'center', color: '#ead29c', fontSize: 'clamp(1.75rem, 4.6vw, 2.4rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '0.8px', lineHeight: 1.15 }}
-        />
-        <p data-motion="reveal" style={{ textAlign: 'center', color: '#9e99a8', fontSize: 'clamp(13px, 3.2vw, 14px)', letterSpacing: '0.2px', maxWidth: '560px', margin: '0 auto 12px auto', lineHeight: '1.5', padding: '0 4px' }}>
-          {timeMood ? timeMood.subtitle : 'Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?'}
-        </p>
-
-        {/* Etkileşimli Editoryal Günün Fragmanı (Yalnızca Giriş Ekranında) */}
+        {/* Ana Menü Başlığı ve Günün Fragmanı (Yalnızca Ana Menüde görünür, test/sonuçta kalkar) */}
         {!testType && !result && (
-          <div data-motion="reveal" className="kozmo-fragment-card" style={{ maxWidth: '620px', margin: '0 auto 14px auto', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center' }}>
-            <FadeSlideContent transitionKey={fragmentIndex}>
-              <p className="kozmo-serif" style={{ margin: 0, fontSize: 'clamp(15px, 4vw, 17.5px)', fontStyle: 'italic', color: '#f2efe9', lineHeight: 1.45 }}>
-                &ldquo;{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}&rdquo;
-              </p>
-            </FadeSlideContent>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <span style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1px', fontWeight: 600 }}>
-                — {PHILOSOPHY_FRAGMENTS[fragmentIndex].author}
-              </span>
+          <>
+            {/* Minimal Geometrik Astrolab Pusula Amblemi */}
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }} aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
+                <g className="kozmo-astrolabe-ring">
+                  <circle cx="20" cy="20" r="17" stroke="rgba(214, 180, 108, 0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
+                  <line x1="20" y1="2" x2="20" y2="7" stroke="#d6b46c" strokeWidth="1" />
+                  <line x1="20" y1="33" x2="20" y2="38" stroke="#d6b46c" strokeWidth="1" />
+                  <line x1="2" y1="20" x2="7" y2="20" stroke="#d6b46c" strokeWidth="1" />
+                  <line x1="33" y1="20" x2="38" y2="20" stroke="#d6b46c" strokeWidth="1" />
+                </g>
+                <circle cx="20" cy="20" r="10" stroke="rgba(234, 210, 156, 0.45)" strokeWidth="0.8" />
+                <polygon points="20,12 22.4,20 20,28 17.6,20" fill="rgba(234, 210, 156, 0.8)" />
+              </svg>
             </div>
-          </div>
+
+            <BlurText
+              as="h1"
+              text="Aslında Neye İnanıyorsun?"
+              style={{ textAlign: 'center', color: '#ead29c', fontSize: 'clamp(1.75rem, 4.6vw, 2.4rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '0.8px', lineHeight: 1.15 }}
+            />
+            <p data-motion="reveal" style={{ textAlign: 'center', color: '#9e99a8', fontSize: 'clamp(13px, 3.2vw, 14px)', letterSpacing: '0.2px', maxWidth: '560px', margin: '0 auto 12px auto', lineHeight: '1.5', padding: '0 4px' }}>
+              {timeMood ? timeMood.subtitle : 'Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?'}
+            </p>
+
+            {/* Etkileşimli Editoryal Günün Fragmanı */}
+            <div data-motion="reveal" className="kozmo-fragment-card" style={{ maxWidth: '620px', margin: '0 auto 14px auto', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'center' }}>
+              <FadeSlideContent transitionKey={fragmentIndex}>
+                <p className="kozmo-serif" style={{ margin: 0, fontSize: 'clamp(15px, 4vw, 17.5px)', fontStyle: 'italic', color: '#f2efe9', lineHeight: 1.45 }}>
+                  &ldquo;{PHILOSOPHY_FRAGMENTS[fragmentIndex].text}&rdquo;
+                </p>
+              </FadeSlideContent>
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <span style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1px', fontWeight: 600 }}>
+                  — {PHILOSOPHY_FRAGMENTS[fragmentIndex].author}
+                </span>
+              </div>
+            </div>
+          </>
         )}
 
         {/* SONUÇ EKRANI */}
@@ -2269,43 +2296,51 @@ export default function Home() {
                     </div>
                   </FadeSlideContent>
                 ) : (
-                  /* İkilem Senaryosu */
+                  /* İkilem Senaryosu (Adım başına 1 ikilem — tek ekrana sığar) */
                   <FadeSlideContent transitionKey={`dilemma-${currentStep}`}>
-                    {currentDilemmas.map((d, dIdx) => (
-                      <div key={dIdx}>
-                        <p style={{ fontSize: '18px', lineHeight: '1.6', marginBottom: '25px', color: '#f8fafc' }}>
-                          {d.text}
-                        </p>
-                        {d.options.map((opt: any, optIndex: number) => (
-                          <label
-                            key={optIndex}
-                            style={{
-                              display: 'block',
-                              padding: '16px',
-                              border: `1px solid ${dilemmaVector[dIdx] === opt.val ? '#D4AF37' : '#332d4a'}`,
-                              borderRadius: '8px',
-                              marginBottom: '12px',
-                              cursor: 'pointer',
-                              backgroundColor: dilemmaVector[dIdx] === opt.val ? 'rgba(212, 175, 55, 0.15)' : '#0e0c18',
-                              transition: 'all 0.2s'
-                            }}
-                          >
-                            <input
-                              type="radio"
-                              name={`dilemma-${dIdx}`}
-                              value={opt.val}
-                              checked={dilemmaVector[dIdx] === opt.val}
-                              onChange={() => {
-                                handleDilemmaChange(dIdx, opt.val);
-                                playTone(540, 'triangle', 0.3, soundEnabled);
+                    {(() => {
+                      const dIdx = Math.min(
+                        Math.max(0, currentDilemmas.length - 1),
+                        Math.max(0, currentStep - currentQuestions.length)
+                      );
+                      const d = currentDilemmas[dIdx];
+                      if (!d) return null;
+                      return (
+                        <div>
+                          <p style={{ fontSize: 'clamp(15px, 4vw, 18px)', lineHeight: '1.55', marginBottom: '18px', color: '#f8fafc' }}>
+                            {d.text}
+                          </p>
+                          {d.options.map((opt: any, optIndex: number) => (
+                            <label
+                              key={optIndex}
+                              style={{
+                                display: 'block',
+                                padding: '13px 14px',
+                                border: `1px solid ${dilemmaVector[dIdx] === opt.val ? '#D4AF37' : '#332d4a'}`,
+                                borderRadius: '8px',
+                                marginBottom: '10px',
+                                cursor: 'pointer',
+                                backgroundColor: dilemmaVector[dIdx] === opt.val ? 'rgba(212, 175, 55, 0.15)' : '#0e0c18',
+                                transition: 'all 0.2s'
                               }}
-                              style={{ marginRight: '12px', accentColor: '#D4AF37' }}
-                            />
-                            <span style={{ fontSize: '14px', color: '#e2e8f0', lineHeight: '1.4' }}>{opt.label}</span>
-                          </label>
-                        ))}
-                      </div>
-                    ))}
+                            >
+                              <input
+                                type="radio"
+                                name={`dilemma-${dIdx}`}
+                                value={opt.val}
+                                checked={dilemmaVector[dIdx] === opt.val}
+                                onChange={() => {
+                                  handleDilemmaChange(dIdx, opt.val);
+                                  playTone(540, 'triangle', 0.3, soundEnabled);
+                                }}
+                                style={{ marginRight: '10px', accentColor: '#D4AF37' }}
+                              />
+                              <span style={{ fontSize: '13.5px', color: '#e2e8f0', lineHeight: '1.4' }}>{opt.label}</span>
+                            </label>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </FadeSlideContent>
                 )}
 
@@ -2435,8 +2470,8 @@ export default function Home() {
           </div>
         ) : null}
 
-        {/* ALT BİLGİ (FOOTER) */}
-        {(testType || result) && (
+        {/* ALT BİLGİ (FOOTER — Yalnızca Sonuç Ekranında, Soru Ekranında Kaydırma Yapmasın Diye Gizli) */}
+        {Boolean(result) && (
           <footer style={{ marginTop: '70px', padding: '30px 10px', textAlign: 'center', borderTop: '1px solid rgba(255, 230, 153, 0.1)' }}>
             <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px 0', letterSpacing: '1px' }}>
               ✦ KOZMOS · Bilinçaltı Felsefi Harita Platformu
