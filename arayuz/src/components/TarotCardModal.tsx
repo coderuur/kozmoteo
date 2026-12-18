@@ -409,14 +409,23 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const [interpretStep, setInterpretStep] = useState<number>(0);
   const [drawn, setDrawn] = useState<DrawnCard[]>([]);
   const sequenceTimersRef = useRef<number[]>([]);
+  const dealingTimersRef = useRef<number[]>([]);
 
   const clearSequenceTimers = () => {
     sequenceTimersRef.current.forEach((t) => window.clearTimeout(t));
     sequenceTimersRef.current = [];
   };
 
+  const clearDealingTimers = () => {
+    dealingTimersRef.current.forEach((t) => window.clearTimeout(t));
+    dealingTimersRef.current = [];
+  };
+
   useEffect(() => {
-    return () => clearSequenceTimers();
+    return () => {
+      clearSequenceTimers();
+      clearDealingTimers();
+    };
   }, []);
 
   const neededCount = spread === 'single' ? 1 : 3;
@@ -432,13 +441,13 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 
   // El, daire masanın ortasından her karta tek tek yavaşça uzanıp kartları yerleştirir (~260ms arayla)
   useEffect(() => {
+    clearDealingTimers();
     setDealtCount(0);
     setHandTarget({ x: 50, y: 50, deg: -15 });
     const timers: number[] = [];
 
     for (let i = 0; i < CIRCLE_CARD_COUNT; i++) {
       const pos = getTableSlotCoords(i, 31);
-      // Önce el o kartın konumuna uzanır
       timers.push(
         window.setTimeout(() => {
           setHandTarget({
@@ -448,7 +457,6 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           });
         }, 180 + i * 260)
       );
-      // Ardından kart masaya yumuşakça bırakılır
       timers.push(
         window.setTimeout(() => {
           setDealtCount(i + 1);
@@ -457,14 +465,14 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
       );
     }
 
-    // Dağıtım bitince el nazikçe merkeze çekilir
     timers.push(
       window.setTimeout(() => {
         setHandTarget({ x: 50, y: 50, deg: -18 });
       }, 360 + CIRCLE_CARD_COUNT * 260)
     );
 
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    dealingTimersRef.current = timers;
+    return () => clearDealingTimers();
   }, [dealSeed, soundEnabled]);
 
   const resetDeck = (nextSpread?: 'single' | 'three') => {
@@ -498,21 +506,27 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
       playTone(432, 'sine', 0.4, soundEnabled);
     }, 650);
 
-    // 2) Ara sekansın yarısında yorum cümlesi güncellensin
+    // 2) Ara sekans 2. aşama (1.6sn)
     const t2 = window.setTimeout(() => {
       setInterpretStep(1);
-      playTone(528, 'triangle', 0.25, soundEnabled);
-    }, 1700);
+      playTone(500, 'triangle', 0.22, soundEnabled);
+    }, 1600);
 
-    // 3) ~2.2 saniyelik ara sekans bitince tam tarot yorumu açılsın
+    // 3) Ara sekans 3. aşama (2.55sn)
     const t3 = window.setTimeout(() => {
+      setInterpretStep(2);
+      playTone(580, 'triangle', 0.22, soundEnabled);
+    }, 2550);
+
+    // 4) Tam 2.8 saniyelik "Tarotuna Bakılıyor" ara sekansı bitince yorum açılsın
+    const t4 = window.setTimeout(() => {
       setIsInterpreting(false);
       setPendingDrawn(null);
       setDrawn(result);
       playCosmicChime(soundEnabled);
-    }, 2850);
+    }, 3450);
 
-    sequenceTimersRef.current = [t1, t2, t3];
+    sequenceTimersRef.current = [t1, t2, t3, t4];
   };
 
   const handlePickSlot = (slotIdx: number) => {
@@ -534,6 +548,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 
   const handleInstantRandomDraw = () => {
     if (pickedOrder.length >= neededCount) return;
+    clearDealingTimers();
     const slots: number[] = [];
     while (slots.length < neededCount) {
       const idx = cryptoRandomInt(CIRCLE_CARD_COUNT);
@@ -748,9 +763,11 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             <p style={{ color: '#cbd5e1', fontSize: '13px', fontStyle: 'italic', margin: '0 0 18px 0', minHeight: '20px' }}>
               {interpretStep === 0
                 ? pendingDrawn.length === 1
-                  ? `${pendingDrawn[0].card.name} kartının kadim sembolleri çözümleniyor...`
+                  ? `${pendingDrawn[0].card.name} kartının kadim sembolleri okunuyor...`
                   : 'Seçtiğin 3 kart arasındaki gizli bağ okunuyor...'
-                : 'Kartların sana fısıldadığı mesaj bir araya getiriliyor...'}
+                : interpretStep === 1
+                ? 'Kartların senin niyetinle kurduğu yankı çözümleniyor...'
+                : 'Tarot yorumun hazır, perde aralanıyor...'}
             </p>
 
             {/* 2.2 Saniyelik Altın İlerleme Şeridi */}
