@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { playTone, playCosmicChime } from '../lib/audio';
 import { ZodiacConstellation } from './ZodiacConstellation';
+import { WORLD_COUNTRIES, WorldCity, getCityTimezoneOffsetHours } from '../lib/worldLocations';
 
 interface DailyZodiacReading {
   theme: string;
@@ -794,58 +795,6 @@ const RISING_SIGN_PROFILES: RisingSignProfile[] = [
   }
 ];
 
-interface CityOption {
-  name: string;
-  lat: number;
-  lon: number;
-  tzType: 'TR' | 'EU' | 'UK' | 'AZ';
-}
-
-const CITY_OPTIONS: CityOption[] = [
-  { name: 'İstanbul', lat: 41.0082, lon: 28.9784, tzType: 'TR' },
-  { name: 'Ankara', lat: 39.9334, lon: 32.8597, tzType: 'TR' },
-  { name: 'İzmir', lat: 38.4237, lon: 27.1428, tzType: 'TR' },
-  { name: 'Bursa', lat: 40.1885, lon: 29.061, tzType: 'TR' },
-  { name: 'Antalya', lat: 36.8969, lon: 30.7133, tzType: 'TR' },
-  { name: 'Adana', lat: 37.0, lon: 35.3213, tzType: 'TR' },
-  { name: 'Konya', lat: 37.8746, lon: 32.4932, tzType: 'TR' },
-  { name: 'Gaziantep', lat: 37.0662, lon: 37.3833, tzType: 'TR' },
-  { name: 'Kayseri', lat: 38.7312, lon: 35.4787, tzType: 'TR' },
-  { name: 'Mersin', lat: 36.8121, lon: 34.6415, tzType: 'TR' },
-  { name: 'Eskişehir', lat: 39.7767, lon: 30.5206, tzType: 'TR' },
-  { name: 'Diyarbakır', lat: 37.9144, lon: 40.2306, tzType: 'TR' },
-  { name: 'Samsun', lat: 41.2867, lon: 36.33, tzType: 'TR' },
-  { name: 'Trabzon', lat: 41.0027, lon: 39.7168, tzType: 'TR' },
-  { name: 'Erzurum', lat: 39.9055, lon: 41.2658, tzType: 'TR' },
-  { name: 'Kocaeli', lat: 40.7654, lon: 29.9408, tzType: 'TR' },
-  { name: 'Sakarya', lat: 40.7569, lon: 30.3781, tzType: 'TR' },
-  { name: 'Muğla', lat: 37.2153, lon: 28.3636, tzType: 'TR' },
-  { name: 'Denizli', lat: 37.7765, lon: 29.0864, tzType: 'TR' },
-  { name: 'Malatya', lat: 38.3552, lon: 38.3095, tzType: 'TR' },
-  { name: 'Van', lat: 38.4891, lon: 43.4089, tzType: 'TR' },
-  { name: 'Çanakkale', lat: 40.1553, lon: 26.4142, tzType: 'TR' },
-  { name: 'Lefkoşa (KKTC)', lat: 35.1856, lon: 33.3823, tzType: 'TR' },
-  { name: 'Bakü (Azerbaycan)', lat: 40.4093, lon: 49.8671, tzType: 'AZ' },
-  { name: 'Berlin (Almanya)', lat: 52.52, lon: 13.405, tzType: 'EU' },
-  { name: 'Londra (İngiltere)', lat: 51.5072, lon: -0.1276, tzType: 'UK' },
-];
-
-function getTimezoneOffsetHours(year: number, month: number, day: number, tzType: CityOption['tzType']): number {
-  const isSummerApprox =
-    (month > 3 && month < 10) ||
-    (month === 3 && day >= 26) ||
-    (month === 10 && day <= 25);
-
-  if (tzType === 'TR') {
-    // Türkiye Eylül 2016'dan beri kalıcı UTC+3; öncesinde yazın UTC+3, kışın UTC+2
-    if (year > 2016 || (year === 2016 && month >= 9)) return 3;
-    return isSummerApprox ? 3 : 2;
-  }
-  if (tzType === 'AZ') return 4;
-  if (tzType === 'EU') return isSummerApprox ? 2 : 1;
-  return isSummerApprox ? 1 : 0;
-}
-
 function getSunSignName(month: number, day: number): string {
   if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Koç';
   if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Boğa';
@@ -864,7 +813,7 @@ function getSunSignName(month: number, day: number): string {
 function calculateAstronomicalAscendant(
   birthDate: string,
   birthTime: string,
-  city: CityOption
+  city: WorldCity
 ): { signIndex: number; degreeInSign: number; sunSign: string } | null {
   const dateParts = birthDate.split('-').map(Number);
   const timeParts = birthTime.split(':').map(Number);
@@ -874,7 +823,7 @@ function calculateAstronomicalAscendant(
   const [hour, minute] = timeParts;
   if (!year || !month || !day || Number.isNaN(hour) || Number.isNaN(minute)) return null;
 
-  const tzOffset = getTimezoneOffsetHours(year, month, day, city.tzType);
+  const tzOffset = getCityTimezoneOffsetHours(year, month, day, city);
   const utcMs = Date.UTC(year, month - 1, day, hour, minute, 0) - tzOffset * 3600 * 1000;
   const jd = utcMs / 86400000 + 2440587.5;
   const T = (jd - 2451545.0) / 36525.0;
@@ -923,14 +872,31 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
   const [selectedSign, setSelectedSign] = useState<ZodiacSignProfile | null>(null);
   const [birthDate, setBirthDate] = useState('2000-05-15');
   const [birthTime, setBirthTime] = useState('12:00');
+  const [selectedCountryCode, setSelectedCountryCode] = useState('TR');
   const [selectedCityName, setSelectedCityName] = useState('İstanbul');
   const [calculatedRising, setCalculatedRising] = useState<{
     profile: RisingSignProfile;
     degreeInSign: number;
     sunSign: string;
     cityName: string;
+    countryName: string;
   } | null>(null);
   const [manualRisingIndex, setManualRisingIndex] = useState<number | null>(null);
+
+  const activeCountry = useMemo(
+    () => WORLD_COUNTRIES.find((c) => c.code === selectedCountryCode) || WORLD_COUNTRIES[0],
+    [selectedCountryCode]
+  );
+
+  const handleCountryChange = (nextCode: string) => {
+    setSelectedCountryCode(nextCode);
+    const nextCountry = WORLD_COUNTRIES.find((c) => c.code === nextCode) || WORLD_COUNTRIES[0];
+    if (nextCountry.code === 'TR') {
+      setSelectedCityName('İstanbul');
+    } else if (nextCountry.cities.length > 0) {
+      setSelectedCityName(nextCountry.cities[0].name);
+    }
+  };
 
   const today = useMemo(() => getTodayKey(), []);
 
@@ -946,7 +912,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
 
   const handleCalculateRising = (e: React.FormEvent) => {
     e.preventDefault();
-    const city = CITY_OPTIONS.find((c) => c.name === selectedCityName) || CITY_OPTIONS[0];
+    const city = activeCountry.cities.find((c) => c.name === selectedCityName) || activeCountry.cities[0];
     const calc = calculateAstronomicalAscendant(birthDate, birthTime, city);
     if (!calc) return;
     setManualRisingIndex(null);
@@ -955,6 +921,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
       degreeInSign: calc.degreeInSign,
       sunSign: calc.sunSign,
       cityName: city.name,
+      countryName: activeCountry.name,
     });
     playCosmicChime(soundEnabled);
   };
@@ -966,6 +933,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
           degreeInSign: null as number | null,
           sunSign: null as string | null,
           cityName: null as string | null,
+          countryName: null as string | null,
         }
       : calculatedRising;
 
@@ -1223,7 +1191,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
             >
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(165px, 100%), 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
                 gap: '10px',
                 marginBottom: '12px'
               }}>
@@ -1273,7 +1241,33 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '5px' }}>
-                    Doğum Şehri
+                    Doğum Ülkesi
+                  </label>
+                  <select
+                    value={selectedCountryCode}
+                    onChange={(e) => handleCountryChange(e.target.value)}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      padding: '10px',
+                      backgroundColor: '#09080f',
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      borderRadius: '8px',
+                      color: '#f2efe9',
+                      fontSize: '13px',
+                      boxSizing: 'border-box'
+                    }}
+                  >
+                    {WORLD_COUNTRIES.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name} ({country.cities.length} {country.code === 'TR' ? 'İl' : 'Şehir'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '5px' }}>
+                    Doğum Şehri ({activeCountry.name})
                   </label>
                   <select
                     value={selectedCityName}
@@ -1290,7 +1284,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                       boxSizing: 'border-box'
                     }}
                   >
-                    {CITY_OPTIONS.map((c) => (
+                    {activeCountry.cities.map((c) => (
                       <option key={c.name} value={c.name}>
                         {c.name}
                       </option>
@@ -1375,7 +1369,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
 
                 {displayedRising.sunSign && (
                   <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginBottom: '12px', padding: '8px 10px', backgroundColor: 'rgba(214, 180, 108, 0.08)', borderRadius: '8px' }}>
-                    Güneş Burcun: <strong style={{ color: '#FFE699' }}>{displayedRising.sunSign}</strong> · Yükselenin: <strong style={{ color: '#FFE699' }}>{displayedRising.profile.name}</strong> ({displayedRising.cityName})
+                    Güneş Burcun: <strong style={{ color: '#FFE699' }}>{displayedRising.sunSign}</strong> · Yükselenin: <strong style={{ color: '#FFE699' }}>{displayedRising.profile.name}</strong> ({displayedRising.cityName}{displayedRising.countryName ? `, ${displayedRising.countryName}` : ''})
                   </div>
                 )}
 
