@@ -874,6 +874,51 @@ h3,
   animation: kozmoDreamCloudDrift2 18s ease-in-out infinite;
 }
 
+@keyframes kozmoDreamEmblemFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+
+@keyframes kozmoDreamMoteRise {
+  0% { transform: translateY(22px) scale(0.5); opacity: 0; }
+  35% { opacity: 0.7; }
+  100% { transform: translateY(-68px) scale(1.1); opacity: 0; }
+}
+
+@keyframes kozmoDreamMeteor1 {
+  0%, 62% { stroke-dashoffset: 110; opacity: 0; }
+  70% { opacity: 0.9; }
+  88% { stroke-dashoffset: -110; opacity: 0; }
+  100% { stroke-dashoffset: -110; opacity: 0; }
+}
+
+@keyframes kozmoDreamMeteor2 {
+  0%, 30% { stroke-dashoffset: 110; opacity: 0; }
+  40% { opacity: 0.85; }
+  58% { stroke-dashoffset: -110; opacity: 0; }
+  100% { stroke-dashoffset: -110; opacity: 0; }
+}
+
+.kozmo-dream-emblem-float {
+  animation: kozmoDreamEmblemFloat 4.2s ease-in-out infinite;
+}
+
+.kozmo-dream-mote-rise {
+  animation: kozmoDreamMoteRise 5.4s ease-in-out infinite;
+}
+
+.kozmo-dream-meteor-1 {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  animation: kozmoDreamMeteor1 6.5s ease-in-out infinite;
+}
+
+.kozmo-dream-meteor-2 {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  animation: kozmoDreamMeteor2 8.2s ease-in-out infinite;
+}
+
 @keyframes kozmoAmbientSteamRise {
   0% { transform: translateY(14px); opacity: 0; }
   35% { opacity: 0.9; }

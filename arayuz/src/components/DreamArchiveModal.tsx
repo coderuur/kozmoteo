@@ -158,6 +158,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
 }) => {
   const [dreamText, setDreamText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [analysisPhase, setAnalysisPhase] = useState(0);
   const [dreams, setDreams] = useState<DreamEntry[]>(() => {
     try {
       const raw = localStorage.getItem(LOCAL_KEY);
@@ -188,7 +189,14 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
       return;
     }
     setIsLoading(true);
-    playTone(216, 'sine', 1.0, soundEnabled);
+    setAnalysisPhase(0);
+    playTone(216, 'sine', 0.8, soundEnabled);
+
+    const startedAt = Date.now();
+    const phaseTimer = window.setTimeout(() => {
+      setAnalysisPhase(1);
+      playTone(396, 'triangle', 0.3, soundEnabled);
+    }, 1050);
 
     let symbols: string[] = [];
     let interpretation = '';
@@ -220,6 +228,13 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
       interpretation = local.interpretation;
       resonance = local.resonance;
     }
+
+    // Rüya çözümleme ritüel animasyonu en az 2.1 saniye akıcı şekilde görünsün
+    const elapsed = Date.now() - startedAt;
+    if (elapsed < 2100) {
+      await new Promise((resolve) => window.setTimeout(resolve, 2100 - elapsed));
+    }
+    window.clearTimeout(phaseTimer);
 
     const entry: DreamEntry = {
       id: Date.now().toString(),
@@ -261,59 +276,135 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
         data-lenis-prevent=""
         style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', overflowX: 'hidden', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}
       >
-        {/* Arka Plan Canlı Rüya Bulutları ve Dönen Spiraller */}
-        <div className="kozmo-modal-ambient" aria-hidden="true">
-          <svg width="100%" height="260" viewBox="0 0 640 260" fill="none" preserveAspectRatio="xMidYMin slice">
-            <g className="kozmo-dream-spiral-cw" style={{ transformOrigin: '86px 76px' }}>
+        {/* Çok Katmanlı Canlı Rüya Gökyüzü: Dönen Spiraller, Bulutlar, Kayan Yıldızlar ve Yükselen Işık Zerreleri */}
+        <div className="kozmo-modal-ambient" style={{ bottom: 0 }} aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 640 520" fill="none" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="dreamModalGlow" cx="50%" cy="22%" r="55%">
+                <stop offset="0%" stopColor="rgba(214, 180, 108, 0.14)" />
+                <stop offset="100%" stopColor="rgba(214, 180, 108, 0)" />
+              </radialGradient>
+            </defs>
+            <rect width="640" height="520" fill="url(#dreamModalGlow)" />
+
+            {/* Sol Üst Dönen Bilinçaltı Spirali */}
+            <g className="kozmo-dream-spiral-cw" style={{ transformOrigin: '86px 86px' }}>
               <path
-                d="M86 30 C116 30, 134 54, 130 80 C126 106, 102 122, 78 118 C56 114, 44 94, 48 74 C52 56, 70 46, 86 50 C100 54, 108 66, 104 78"
-                stroke="rgba(214, 180, 108, 0.16)"
-                strokeWidth="1.2"
+                d="M86 24 C126 24, 152 54, 148 92 C144 128, 112 152, 76 146 C44 140, 26 112, 32 82 C38 56, 62 42, 86 48 C106 54, 118 72, 112 90 C106 106, 88 112, 74 106"
+                stroke="rgba(214, 180, 108, 0.24)"
+                strokeWidth="1.35"
                 strokeDasharray="4 4"
                 strokeLinecap="round"
               />
             </g>
-            <g className="kozmo-dream-spiral-ccw" style={{ transformOrigin: '556px 96px' }}>
+
+            {/* Sağ Üst Ters Dönen Spiral */}
+            <g className="kozmo-dream-spiral-ccw" style={{ transformOrigin: '554px 104px' }}>
               <path
-                d="M556 44 C590 44, 610 72, 606 102 C602 132, 574 150, 546 146 C520 142, 506 118, 510 94 C514 74, 534 62, 554 66"
-                stroke="rgba(234, 210, 156, 0.13)"
-                strokeWidth="1.1"
+                d="M554 38 C596 38, 622 72, 616 112 C610 150, 574 174, 538 168 C504 162, 486 132, 492 100 C498 72, 524 56, 552 62 C572 68, 584 86, 578 106"
+                stroke="rgba(234, 210, 156, 0.20)"
+                strokeWidth="1.25"
                 strokeDasharray="6 5"
                 strokeLinecap="round"
               />
             </g>
+
+            {/* Alt Merkez Geniş Rüya Girdabı */}
+            <g className="kozmo-dream-spiral-cw" style={{ transformOrigin: '320px 440px', animationDuration: '42s' }}>
+              <circle cx="320" cy="440" r="115" stroke="rgba(214, 180, 108, 0.09)" strokeWidth="1" strokeDasharray="8 8" />
+              <circle cx="320" cy="440" r="76" stroke="rgba(234, 210, 156, 0.08)" strokeWidth="0.9" strokeDasharray="3 6" />
+            </g>
+
+            {/* Kayan Yıldızlar */}
+            <line className="kozmo-dream-meteor-1" x1="110" y1="32" x2="182" y2="74" stroke="rgba(234, 210, 156, 0.72)" strokeWidth="1.4" strokeLinecap="round" />
+            <line className="kozmo-dream-meteor-2" x1="510" y1="48" x2="438" y2="96" stroke="rgba(214, 180, 108, 0.6)" strokeWidth="1.2" strokeLinecap="round" />
+
+            {/* Süzülen Katmanlı Rüya Bulutları */}
             <g className="kozmo-dream-cloud-drift-1">
               <path
-                d="M36 168 C50 152, 74 152, 88 164 C100 148, 128 150, 140 168 Z"
-                fill="rgba(214, 180, 108, 0.05)"
-                stroke="rgba(214, 180, 108, 0.14)"
-                strokeWidth="1"
+                d="M18 176 C36 156, 66 156, 84 170 C98 152, 134 154, 150 176 Z"
+                fill="rgba(214, 180, 108, 0.08)"
+                stroke="rgba(214, 180, 108, 0.22)"
+                strokeWidth="1.1"
               />
             </g>
             <g className="kozmo-dream-cloud-drift-2">
               <path
-                d="M440 202 C454 186, 480 186, 496 198 C510 182, 540 184, 554 202 Z"
-                fill="rgba(214, 180, 108, 0.04)"
-                stroke="rgba(214, 180, 108, 0.12)"
+                d="M448 214 C468 194, 502 194, 520 208 C536 188, 574 192, 592 214 Z"
+                fill="rgba(214, 180, 108, 0.07)"
+                stroke="rgba(214, 180, 108, 0.20)"
+                strokeWidth="1.1"
+              />
+            </g>
+            <g className="kozmo-dream-cloud-drift-1" style={{ animationDuration: '20s', animationDelay: '-5s' }}>
+              <path
+                d="M170 432 C192 414, 228 414, 248 428 C266 410, 306 412, 326 432 Z"
+                fill="rgba(234, 210, 156, 0.05)"
+                stroke="rgba(214, 180, 108, 0.14)"
                 strokeWidth="1"
               />
             </g>
-            <circle className="kozmo-constellation-star" cx="195" cy="48" r="1.8" fill="rgba(234, 210, 156, 0.5)" />
-            <circle className="kozmo-constellation-star" cx="445" cy="54" r="2.1" fill="rgba(214, 180, 108, 0.45)" style={{ animationDelay: '0.6s' }} />
-            <circle className="kozmo-constellation-star" cx="320" cy="28" r="1.5" fill="rgba(234, 210, 156, 0.4)" style={{ animationDelay: '1.1s' }} />
+
+            {/* Yükselen Düşünce Baloncukları / Yıldız Zerreleri */}
+            {[
+              { cx: 140, cy: 360, r: 2.1, d: '0s' },
+              { cx: 245, cy: 410, r: 1.7, d: '1.1s' },
+              { cx: 388, cy: 380, r: 2.3, d: '0.6s' },
+              { cx: 492, cy: 340, r: 1.9, d: '1.8s' },
+              { cx: 318, cy: 290, r: 1.6, d: '2.3s' },
+            ].map((mote, i) => (
+              <circle
+                key={i}
+                className="kozmo-dream-mote-rise"
+                cx={mote.cx}
+                cy={mote.cy}
+                r={mote.r}
+                fill="#ead29c"
+                style={{ animationDelay: mote.d }}
+              />
+            ))}
+
+            {/* Parıldayan Sabit Gökyüzü Yıldızları */}
+            <circle className="kozmo-constellation-star" cx="195" cy="48" r="2.1" fill="rgba(234, 210, 156, 0.72)" />
+            <circle className="kozmo-constellation-star" cx="445" cy="54" r="2.4" fill="rgba(214, 180, 108, 0.65)" style={{ animationDelay: '0.6s' }} />
+            <circle className="kozmo-constellation-star" cx="320" cy="24" r="1.8" fill="rgba(234, 210, 156, 0.6)" style={{ animationDelay: '1.1s' }} />
           </svg>
         </div>
 
         <button onClick={onClose} aria-label="Kapat" style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 4, background: 'transparent', border: 'none', color: '#9e99a8', fontSize: '20px', cursor: 'pointer' }}>×</button>
 
-        <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', marginBottom: '24px' }}>
+        <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', marginBottom: '20px' }}>
+          {/* Nefes Alan Hilal Ay + Rüya Gözü Amblemi (Yazarken Işıldar) */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }} aria-hidden="true">
+            <svg
+              width="66"
+              height="54"
+              viewBox="0 0 66 54"
+              fill="none"
+              className="kozmo-dream-emblem-float"
+              style={{
+                filter: dreamText.length > 0 ? 'drop-shadow(0 0 12px rgba(234, 210, 156, 0.45))' : 'drop-shadow(0 0 6px rgba(214, 180, 108, 0.25))',
+                transition: 'filter 0.3s ease',
+              }}
+            >
+              <circle cx="33" cy="27" r="23" stroke="rgba(214, 180, 108, 0.3)" strokeWidth="0.9" strokeDasharray="3 3" className="kozmo-dream-spiral-cw" style={{ transformOrigin: '33px 27px', animationDuration: dreamText.length > 0 ? '10s' : '22s' }} />
+              <path
+                d="M37 11 C27 12, 20 19, 20 28 C20 37, 28 44, 37 44 C41 44, 44 42.5, 47 40.5 C40 40.5, 34 36, 33 29.5 C31.5 22, 36 15, 43 12.5 C41 11.2, 39 10.8, 37 11Z"
+                fill="rgba(234, 210, 156, 0.18)"
+                stroke="#ead29c"
+                strokeWidth="1.35"
+              />
+              <path d="M24 27 C28 22.5, 36 22.5, 40 27 C36 31.5, 28 31.5, 24 27Z" stroke="#d6b46c" strokeWidth="1.05" />
+              <circle cx="32" cy="27" r="2" fill="#fff4d1" className="kozmo-constellation-star" />
+            </svg>
+          </div>
           <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 600 }}>Rüya Arşivi</div>
           <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', margin: '0 0 8px 0' }}>Gece Felsefesi</h2>
           <p style={{ color: '#9e99a8', fontSize: '13px', margin: 0 }}>Rüyalarındaki somut semboller, mekânlar ve duygular üzerinden felsefi ve Jungian analiz.</p>
         </div>
 
         {/* Sekmeler */}
-        <div style={{ display: 'flex', gap: '1px', backgroundColor: 'rgba(242, 239, 233, 0.08)', borderRadius: '8px', overflow: 'hidden', marginBottom: '20px' }}>
+        <div style={{ position: 'relative', zIndex: 2, display: 'flex', gap: '1px', backgroundColor: 'rgba(242, 239, 233, 0.08)', borderRadius: '8px', overflow: 'hidden', marginBottom: '20px' }}>
           {(['write', 'archive'] as const).map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)} style={{ flex: 1, padding: '10px', background: activeTab === tab ? '#181523' : '#12101a', border: 'none', color: activeTab === tab ? GOLD_LIGHT : '#9e99a8', fontSize: '13px', cursor: 'pointer', fontWeight: activeTab === tab ? 600 : 400, transition: 'all 0.2s' }}>
               {tab === 'write' ? 'Rüya Yaz' : `Arşiv (${dreams.length})`}
@@ -321,43 +412,107 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
           ))}
         </div>
 
-        {activeTab === 'write' && (
-          <>
-            <div style={{ backgroundColor: '#181523', border: '1px solid rgba(242, 239, 233, 0.10)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-              <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1.5px', marginBottom: '8px' }}>Şu anki arketip frekansın</div>
+        {isLoading ? (
+          /* HİPNOTİK RÜYA ÇÖZÜMLEME ARA SEKANSI (~2.1sn) */
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 2,
+              minHeight: '290px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              padding: '28px 16px',
+              borderRadius: '14px',
+              background: 'radial-gradient(circle at 50% 45%, rgba(214, 180, 108, 0.14) 0%, rgba(14, 12, 22, 0.9) 72%)',
+              border: '1px solid rgba(214, 180, 108, 0.35)',
+            }}
+          >
+            <svg width="168" height="148" viewBox="0 0 168 148" fill="none" aria-hidden="true" style={{ marginBottom: '12px' }}>
+              <g className="kozmo-anim-spiral-cw" style={{ transformOrigin: '84px 72px', animationDuration: '4.5s', animationIterationCount: 'infinite' }}>
+                <path
+                  d="M84 12 C118 12, 142 38, 140 72 C138 106, 110 128, 78 124 C50 120, 32 96, 36 70 C40 48, 60 34, 82 38 C100 42, 110 58, 106 74"
+                  stroke="#d6b46c"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                  strokeLinecap="round"
+                />
+              </g>
+              <g className="kozmo-anim-spiral-ccw" style={{ transformOrigin: '84px 72px', animationDuration: '3.2s' }}>
+                <circle cx="84" cy="72" r="40" stroke="rgba(234, 210, 156, 0.45)" strokeWidth="1" strokeDasharray="8 6" />
+                <circle cx="84" cy="32" r="3" fill="#ead29c" />
+                <circle cx="124" cy="72" r="2.2" fill="#d6b46c" />
+              </g>
+              <path d="M58 72 C68 58, 100 58, 110 72 C100 86, 68 86, 58 72Z" fill="rgba(234, 210, 156, 0.12)" stroke="#ead29c" strokeWidth="1.5" />
+              <circle cx="84" cy="72" r="6" fill="#d6b46c" className="kozmo-constellation-star" />
+              <circle cx="84" cy="72" r="2.4" fill="#fff8e0" />
+              <g className="kozmo-dream-cloud-drift-1" style={{ animationDuration: '4s' }}>
+                <path d="M10 128 C22 116, 42 116, 54 124 C64 114, 86 116, 96 128 Z" fill="rgba(24, 21, 35, 0.92)" stroke="rgba(214, 180, 108, 0.55)" strokeWidth="1.1" />
+              </g>
+              <g className="kozmo-dream-cloud-drift-2" style={{ animationDuration: '4.6s' }}>
+                <path d="M88 136 C100 124, 120 124, 132 132 C142 122, 158 124, 164 136 Z" fill="rgba(24, 21, 35, 0.92)" stroke="rgba(214, 180, 108, 0.45)" strokeWidth="1.1" />
+              </g>
+            </svg>
+
+            <div className="kozmo-serif" style={{ color: '#FFE699', fontSize: '20px', marginBottom: '6px' }}>
+              Rüyan Çözümleniyor...
+            </div>
+            <p style={{ color: '#cbd5e1', fontSize: '13px', fontStyle: 'italic', margin: '0 0 18px 0', minHeight: '20px' }}>
+              {analysisPhase === 0
+                ? 'Rüyandaki imgeler, mekânlar ve duygular ayrıştırılıyor...'
+                : 'Bilinçaltı sembolleri felsefi haritanla eşleştiriliyor...'}
+            </p>
+            <div style={{ width: 'min(260px, 82%)', height: '4px', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: '999px', overflow: 'hidden' }}>
+              <div className="kozmo-tarot-interpret-bar" />
+            </div>
+          </div>
+        ) : activeTab === 'write' && (
+          <div style={{ position: 'relative', zIndex: 2 }}>
+            <div style={{ backgroundColor: 'rgba(24, 21, 35, 0.85)', border: '1px solid rgba(242, 239, 233, 0.10)', borderRadius: '10px', padding: '14px 16px', marginBottom: '14px' }}>
+              <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '1.5px', marginBottom: '4px' }}>Şu anki arketip frekansın</div>
               <div style={{ fontSize: '16px', color: GOLD_LIGHT, fontWeight: 'bold' }}>{archetype}</div>
             </div>
 
-            <div style={{ marginBottom: '16px' }}>
+            <div style={{ marginBottom: '14px' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Gece gördüğün rüyayı anlat:</label>
               <textarea
                 value={dreamText}
                 onChange={e => setDreamText(e.target.value)}
                 placeholder="Rüyamda... (gördüğün nesneler, mekânlar, kişiler ve hissettiğin duygu — ne kadar somut yazarsan analiz o kadar derin olur)"
                 rows={5}
-                style={{ width: '100%', padding: '14px', backgroundColor: '#13111f', border: '1px solid #3d3558', color: '#e5e7eb', borderRadius: '8px', fontSize: '14px', lineHeight: '1.6', resize: 'vertical', outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '14px', backgroundColor: 'rgba(19, 17, 31, 0.9)', border: dreamText.trim().length >= 10 ? '1px solid rgba(214, 180, 108, 0.5)' : '1px solid #3d3558', color: '#e5e7eb', borderRadius: '10px', fontSize: '14px', lineHeight: '1.6', resize: 'vertical', outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.25s ease' }}
               />
-              <div style={{ textAlign: 'right', fontSize: '11px', color: '#6b7280', marginTop: '4px' }}>{dreamText.length} karakter</div>
+              {/* Rüya Derinliği Canlı İlerleme Çizgisi */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: '6px' }}>
+                <div style={{ flex: 1, height: '3px', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: '999px', overflow: 'hidden' }}>
+                  <div style={{ width: `${Math.min(100, Math.round((dreamText.trim().length / 120) * 100))}%`, height: '100%', background: 'linear-gradient(90deg, #b89146, #ead29c)', transition: 'width 0.25s ease' }} />
+                </div>
+                <span style={{ fontSize: '11px', color: dreamText.trim().length >= 10 ? '#ead29c' : '#6b7280', whiteSpace: 'nowrap' }}>
+                  {dreamText.trim().length < 10 ? `${dreamText.length} / 10+ karakter` : `${dreamText.length} karakter · Analize hazır`}
+                </span>
+              </div>
             </div>
 
             <button
               onClick={handleInterpret}
               disabled={isLoading || dreamText.trim().length < 10}
-              style={{ width: '100%', padding: '14px', backgroundColor: isLoading || dreamText.trim().length < 10 ? '#181523' : '#d6b46c', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#6e6a78' : '#09080d', borderRadius: '8px', fontWeight: 700, fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
+              style={{ width: '100%', padding: '14px', backgroundColor: isLoading || dreamText.trim().length < 10 ? '#181523' : '#d6b46c', border: 'none', color: isLoading || dreamText.trim().length < 10 ? '#6e6a78' : '#09080d', borderRadius: '10px', fontWeight: 700, fontSize: '14px', cursor: isLoading || dreamText.trim().length < 10 ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
             >
-              {isLoading ? 'Rüya sembolleri çözümleniyor...' : 'Felsefi Yorum Al'}
+              Felsefi Yorum Al
             </button>
 
-            <div style={{ marginTop: '16px', backgroundColor: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '8px', padding: '12px' }}>
+            <div style={{ marginTop: '14px', backgroundColor: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '8px', padding: '12px' }}>
               <p style={{ color: '#94a3b8', fontSize: '12px', lineHeight: '1.6', margin: 0 }}>
                 <strong style={{ color: '#FFE699' }}>Not:</strong> Rüyaların yalnızca kendi cihazında saklanır. Analiz, yazdığın somut imgeler ve arketipine göre sana özel üretilir.
               </p>
             </div>
-          </>
+          </div>
         )}
 
-        {activeTab === 'archive' && (
-          <>
+        {!isLoading && activeTab === 'archive' && (
+          <div style={{ position: 'relative', zIndex: 2 }}>
             {/* Yanlışlıkla silinen rüyayı geri alma çubuğu */}
             {trash.length > 0 && (
               <div style={{
@@ -404,8 +559,8 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {dreams.map(dream => (
-                  <div key={dream.id} style={{ backgroundColor: '#0f0d1e', border: '1px solid #2d2645', borderRadius: '12px', padding: '16px' }}>
+                {dreams.map((dream, idx) => (
+                  <div key={dream.id} className="kozmo-tarot-reveal-card" style={{ backgroundColor: 'rgba(15, 13, 30, 0.92)', border: '1px solid #2d2645', borderRadius: '12px', padding: '16px', animationDelay: `${idx * 65}ms` }}>
                     {/* Üst satır: Arketip solda, tarih + ayrı Sil butonu sağda (üst üste binme yok) */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
                       <span style={{ fontSize: '11px', color: '#FFE699', fontWeight: 'bold', letterSpacing: '0.5px' }}>{dream.archetype}</span>
@@ -497,7 +652,7 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                 )}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>
