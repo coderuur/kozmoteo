@@ -552,6 +552,241 @@ h3,
   }
 }
 
+/* Portal Açılış Ritüel Animasyonları (Rüya, Burç, Kahve, Tarot) */
+.kozmo-ritual-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: radial-gradient(circle at 50% 45%, rgba(22, 18, 34, 0.94) 0%, rgba(7, 6, 11, 0.98) 72%);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: pointer;
+  animation: kozmoRitualFadeIn 0.25s ease-out forwards;
+}
+
+.kozmo-ritual-overlay.is-exiting {
+  animation: kozmoRitualFadeOut 0.26s ease-in forwards;
+}
+
+.kozmo-ritual-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 340px;
+}
+
+.kozmo-ritual-title {
+  color: #ead29c;
+  font-size: 23px;
+  letter-spacing: 1.6px;
+  margin-top: 6px;
+}
+
+.kozmo-ritual-caption {
+  color: #cbd5e1;
+  font-size: 13px;
+  font-style: italic;
+  margin-top: 6px;
+  min-height: 20px;
+}
+
+.kozmo-ritual-skip {
+  margin-top: 18px;
+  font-size: 10.5px;
+  color: rgba(158, 153, 168, 0.65);
+  letter-spacing: 0.4px;
+}
+
+@keyframes kozmoRitualFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kozmoRitualFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* 1. RÜYA: Spiraller & Süzülen Bulutlar */
+@keyframes kozmoSpiralCW {
+  from { transform: rotate(0deg) scale(0.92); opacity: 0.4; }
+  45% { opacity: 1; }
+  to { transform: rotate(360deg) scale(1.04); opacity: 0.9; }
+}
+
+@keyframes kozmoSpiralCCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes kozmoCloudLeft {
+  0% { transform: translateX(-34px); opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { transform: translateX(14px); opacity: 0.92; }
+}
+
+@keyframes kozmoCloudRight {
+  0% { transform: translateX(34px); opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { transform: translateX(-14px); opacity: 0.92; }
+}
+
+@keyframes kozmoFloatStar {
+  0% { transform: translateY(8px) scale(0.6); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateY(-10px) scale(1.1); opacity: 0.85; }
+}
+
+.kozmo-anim-spiral-cw {
+  animation: kozmoSpiralCW 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kozmo-anim-spiral-ccw {
+  animation: kozmoSpiralCCW 2.1s linear infinite;
+}
+
+.kozmo-anim-cloud-left {
+  animation: kozmoCloudLeft 1.6s ease-out forwards;
+}
+
+.kozmo-anim-cloud-right {
+  animation: kozmoCloudRight 1.6s ease-out forwards;
+}
+
+.kozmo-anim-float-star {
+  animation: kozmoFloatStar 1.4s ease-in-out infinite alternate;
+}
+
+/* 2. BURÇ: Zodyak Çarkı & Takımyıldız Çizimi */
+@keyframes kozmoZodiacSpin {
+  0% { transform: rotate(-160deg) scale(0.84); opacity: 0.35; }
+  72% { transform: rotate(12deg) scale(1.02); opacity: 1; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes kozmoConstellationDraw {
+  from { stroke-dashoffset: 260; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.kozmo-anim-zodiac-wheel {
+  animation: kozmoZodiacSpin 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kozmo-anim-constellation {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: kozmoConstellationDraw 1.25s ease-out 0.18s forwards;
+}
+
+/* 3. KAHVE: Sallanır -> Ters Çevrilir -> Yukarı Kalkıp Açılır */
+@keyframes kozmoCoffeeRitual {
+  0% { transform: translateY(0px) rotate(0deg); }
+  10% { transform: translateY(-2px) rotate(-11deg); }
+  20% { transform: translateY(-2px) rotate(11deg); }
+  30% { transform: translateY(-2px) rotate(-8deg); }
+  38% { transform: translateY(-4px) rotate(0deg); }
+  58% { transform: translateY(6px) rotate(180deg); }
+  72% { transform: translateY(12px) rotate(180deg); }
+  100% { transform: translateY(-34px) rotate(180deg); opacity: 0.92; }
+}
+
+@keyframes kozmoCoffeeSteam {
+  0% { opacity: 0.95; transform: translateY(0px); }
+  35% { opacity: 0.85; transform: translateY(-6px); }
+  45% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 0; }
+}
+
+@keyframes kozmoCoffeeReveal {
+  0%, 68% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1.04); }
+}
+
+.kozmo-anim-coffee-ritual {
+  animation: kozmoCoffeeRitual 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.kozmo-anim-coffee-steam {
+  animation: kozmoCoffeeSteam 1.9s ease-out forwards;
+}
+
+.kozmo-anim-coffee-reveal {
+  transform-origin: 120px 134px;
+  animation: kozmoCoffeeReveal 1.9s ease-out forwards;
+}
+
+/* 4. TAROT: Kart Karıştırma (Riffle) -> Yelpaze Dizilimi */
+@keyframes kozmoTarotC1 {
+  0% { transform: translateX(0px) rotate(0deg); }
+  22% { transform: translateX(-46px) rotate(-8deg); }
+  44% { transform: translateX(0px) rotate(0deg); }
+  62% { transform: translateX(-34px) rotate(-5deg); }
+  76% { transform: translateX(0px) rotate(0deg); }
+  100% { transform: translateX(-42px) translateY(6px) rotate(-26deg); }
+}
+
+@keyframes kozmoTarotC2 {
+  0% { transform: translateX(0px) rotate(0deg); }
+  22% { transform: translateX(46px) rotate(8deg); }
+  44% { transform: translateX(0px) rotate(0deg); }
+  62% { transform: translateX(34px) rotate(5deg); }
+  76% { transform: translateX(0px) rotate(0deg); }
+  100% { transform: translateX(-20px) translateY(2px) rotate(-13deg); }
+}
+
+@keyframes kozmoTarotC3 {
+  0% { transform: translateY(0px) scale(0.98); }
+  44% { transform: translateY(-8px) scale(1.03); }
+  76% { transform: translateY(0px) scale(1); }
+  100% { transform: translateY(-4px) scale(1.04); }
+}
+
+@keyframes kozmoTarotC4 {
+  0% { transform: translateX(0px) rotate(0deg); }
+  22% { transform: translateX(-36px) rotate(-6deg); }
+  44% { transform: translateX(0px) rotate(0deg); }
+  62% { transform: translateX(40px) rotate(7deg); }
+  76% { transform: translateX(0px) rotate(0deg); }
+  100% { transform: translateX(20px) translateY(2px) rotate(13deg); }
+}
+
+@keyframes kozmoTarotC5 {
+  0% { transform: translateX(0px) rotate(0deg); }
+  22% { transform: translateX(38px) rotate(6deg); }
+  44% { transform: translateX(0px) rotate(0deg); }
+  62% { transform: translateX(-40px) rotate(-7deg); }
+  76% { transform: translateX(0px) rotate(0deg); }
+  100% { transform: translateX(42px) translateY(6px) rotate(26deg); }
+}
+
+.kozmo-tarot-c1 { animation: kozmoTarotC1 1.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-c2 { animation: kozmoTarotC2 1.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-c3 { animation: kozmoTarotC3 1.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-c4 { animation: kozmoTarotC4 1.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-c5 { animation: kozmoTarotC5 1.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* Tarot Modal İçi Kart Dizilme Animasyonu */
+@keyframes kozmoTarotDealIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.82) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.kozmo-tarot-deal-card {
+  opacity: 0;
+  animation: kozmoTarotDealIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Tactile micro-interactions & reduced-motion guard */
 button,
 a {

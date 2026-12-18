@@ -36,6 +36,7 @@ import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
 import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
 import { TarotCardModal } from '../components/TarotCardModal';
 import { SidePortalCard } from '../components/SidePortalCards';
+import { PortalTransitionOverlay, PortalIntroKind } from '../components/PortalTransitionOverlay';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
   getHistoricalPersona,
@@ -133,6 +134,7 @@ export default function Home() {
   const [showZodiacModal, setShowZodiacModal] = useState(false);
   const [showCoffeeModal, setShowCoffeeModal] = useState(false);
   const [showTarotModal, setShowTarotModal] = useState(false);
+  const [activePortalIntro, setActivePortalIntro] = useState<PortalIntroKind | null>(null);
   const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
 
   // Test Ortası Sinyali (Test yarıda bırakılmasın diye nazik işaret)
@@ -346,7 +348,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
-      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal
+      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal || activePortalIntro
     );
     if (isAnyModalOpen) {
       document.documentElement.dataset.modalOpen = 'true';
@@ -368,7 +370,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
-    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal
+    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal, activePortalIntro
   ]);
 
   // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
@@ -1064,19 +1066,13 @@ export default function Home() {
               kind="dream"
               title="Rüya Analizi"
               subtitle="Sembolik & felsefi rüya çözümü"
-              onClick={() => {
-                playTone(460, 'sine', 0.14, soundEnabled);
-                setShowDreamArchive(true);
-              }}
+              onClick={() => setActivePortalIntro('dream')}
             />
             <SidePortalCard
               kind="zodiac"
               title="Burç & Yükselen"
               subtitle="Günlük yorum & yükselen hesabı"
-              onClick={() => {
-                playTone(500, 'sine', 0.14, soundEnabled);
-                setShowZodiacModal(true);
-              }}
+              onClick={() => setActivePortalIntro('zodiac')}
             />
           </aside>
         )}
@@ -2468,19 +2464,13 @@ export default function Home() {
               kind="tarot"
               title="Tarot Falı"
               subtitle="Tamamen rastgele kart açılımı"
-              onClick={() => {
-                playTone(540, 'sine', 0.14, soundEnabled);
-                setShowTarotModal(true);
-              }}
+              onClick={() => setActivePortalIntro('tarot')}
             />
             <SidePortalCard
               kind="coffee"
               title="Kahve Falı"
               subtitle="Fincan fotoğrafı telve analizi"
-              onClick={() => {
-                playTone(480, 'sine', 0.14, soundEnabled);
-                setShowCoffeeModal(true);
-              }}
+              onClick={() => setActivePortalIntro('coffee')}
             />
           </aside>
         )}
@@ -2692,6 +2682,22 @@ export default function Home() {
             setSelectedZodiac(label);
             setShowCoffeeModal(false);
             handleTestSelection('short');
+          }}
+        />
+      )}
+
+      {/* 22. PORTAL AÇILIŞ RİTÜEL ANİMASYONU (Rüya / Burç / Kahve / Tarot) */}
+      {activePortalIntro && (
+        <PortalTransitionOverlay
+          kind={activePortalIntro}
+          soundEnabled={soundEnabled}
+          onComplete={() => {
+            const finished = activePortalIntro;
+            setActivePortalIntro(null);
+            if (finished === 'dream') setShowDreamArchive(true);
+            else if (finished === 'zodiac') setShowZodiacModal(true);
+            else if (finished === 'coffee') setShowCoffeeModal(true);
+            else if (finished === 'tarot') setShowTarotModal(true);
           }}
         />
       )}

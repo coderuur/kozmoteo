@@ -342,6 +342,8 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const [spread, setSpread] = useState<'single' | 'three'>('single');
   const [intention, setIntention] = useState('');
   const [deckOrder, setDeckOrder] = useState<number[]>(() => createShuffledDeck());
+  const [dealSeed, setDealSeed] = useState<number>(1);
+  const [isShuffling, setIsShuffling] = useState<boolean>(false);
   const [pickedIndices, setPickedIndices] = useState<number[]>([]);
   const [drawn, setDrawn] = useState<DrawnCard[]>([]);
 
@@ -370,10 +372,16 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 
   const resetDeck = (nextSpread?: 'single' | 'three') => {
     if (nextSpread) setSpread(nextSpread);
-    setDeckOrder(createShuffledDeck());
+    setIsShuffling(true);
     setPickedIndices([]);
     setDrawn([]);
-    playTone(460, 'sine', 0.14, soundEnabled);
+    playTone(420, 'triangle', 0.1, soundEnabled);
+    window.setTimeout(() => playTone(500, 'triangle', 0.1, soundEnabled), 140);
+    window.setTimeout(() => {
+      setDeckOrder(createShuffledDeck());
+      setDealSeed((prev) => prev + 1);
+      setIsShuffling(false);
+    }, 360);
   };
 
   const handlePickSlot = (slotIdx: number) => {
@@ -561,46 +569,55 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
               ya da kapalı desteden içinden geçen {neededCount} kartı kendin seç ({pickedIndices.length} / {neededCount}):
             </div>
 
-            {/* Kapalı Kart Destesi */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(min(84px, 100%), 1fr))',
-                gap: '8px',
-                marginBottom: '12px',
-              }}
-            >
-              {deckOrder.slice(0, 12).map((_, slotIdx) => {
-                const isPicked = pickedIndices.includes(slotIdx);
-                return (
-                  <button
-                    key={slotIdx}
-                    type="button"
-                    onClick={() => handlePickSlot(slotIdx)}
-                    style={{
-                      height: '96px',
-                      borderRadius: '10px',
-                      border: isPicked ? '1.5px solid #d6b46c' : '1px solid rgba(214, 180, 108, 0.28)',
-                      backgroundColor: isPicked ? 'rgba(214, 180, 108, 0.22)' : '#12101a',
-                      color: isPicked ? '#FFE699' : '#d6b46c',
-                      cursor: isPicked ? 'default' : 'pointer',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      transform: isPicked ? 'translateY(-4px)' : 'none',
-                      transition: 'transform 0.2s ease, background-color 0.2s ease',
-                    }}
-                  >
-                    <span style={{ fontSize: '16px', opacity: isPicked ? 1 : 0.7 }}>◇</span>
-                    <span style={{ fontSize: '9.5px', letterSpacing: '1px', textTransform: 'uppercase', opacity: 0.85 }}>
-                      {isPicked ? 'Seçildi' : 'Kart'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Kapalı Kart Destesi (Karışıp Sırayla Dizilir) */}
+            {isShuffling ? (
+              <div style={{ height: '140px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#ead29c', fontSize: '12.5px', fontStyle: 'italic' }}>
+                <div style={{ fontSize: '22px', letterSpacing: '6px' }}>◇ ◇ ◇</div>
+                <span>Kartlar karıştırılıyor...</span>
+              </div>
+            ) : (
+              <div
+                key={dealSeed}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(84px, 100%), 1fr))',
+                  gap: '8px',
+                  marginBottom: '12px',
+                }}
+              >
+                {deckOrder.slice(0, 12).map((_, slotIdx) => {
+                  const isPicked = pickedIndices.includes(slotIdx);
+                  return (
+                    <button
+                      key={`${dealSeed}-${slotIdx}`}
+                      type="button"
+                      className="kozmo-tarot-deal-card"
+                      onClick={() => handlePickSlot(slotIdx)}
+                      style={{
+                        height: '96px',
+                        borderRadius: '10px',
+                        border: isPicked ? '1.5px solid #d6b46c' : '1px solid rgba(214, 180, 108, 0.28)',
+                        backgroundColor: isPicked ? 'rgba(214, 180, 108, 0.22)' : '#12101a',
+                        color: isPicked ? '#FFE699' : '#d6b46c',
+                        cursor: isPicked ? 'default' : 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        animationDelay: `${slotIdx * 42}ms`,
+                        transform: isPicked ? 'translateY(-4px)' : undefined,
+                      }}
+                    >
+                      <span style={{ fontSize: '16px', opacity: isPicked ? 1 : 0.7 }}>◇</span>
+                      <span style={{ fontSize: '9.5px', letterSpacing: '1px', textTransform: 'uppercase', opacity: 0.85 }}>
+                        {isPicked ? 'Seçildi' : 'Kart'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div style={{ textAlign: 'center' }}>
               <button
