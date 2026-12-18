@@ -596,8 +596,7 @@ h3,
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: radial-gradient(circle at 50% 45%, rgba(22, 18, 34, 0.94) 0%, rgba(7, 6, 11, 0.98) 72%);
-  backdrop-filter: blur(8px);
+  background: radial-gradient(circle at 50% 44%, #151120 0%, #09070e 58%, #050408 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1083,95 +1082,108 @@ h3,
   animation: kozmoStarTwinkle 2.8s ease-in-out infinite;
 }
 
-/* Lord of the Mysteries S1E1 Sirk Çadırı: Kızıl Kadife Perde, Mum Işığı & Gri Sis */
-@keyframes kozmoLotmCurtainLeft {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-86%); }
+/* =====================================================================
+   GERÇEKÇİ 3D TAROT AÇILIŞ & MASA KART ANİMASYONLARI (Opak, Temiz, Derin)
+   ===================================================================== */
+@keyframes kozmoTarotIntroDeck1 {
+  0% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  22% { transform: translate3d(-58px, -6px, 0) rotateZ(-9deg); }
+  46% { transform: translate3d(0, -2px, 0) rotateZ(0deg); }
+  66% { transform: translate3d(-44px, -4px, 0) rotateZ(-6deg); }
+  80% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  100% { transform: translate3d(-66px, 14px, 0) rotateZ(-22deg); }
 }
 
-@keyframes kozmoLotmCurtainRight {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(86%); }
+@keyframes kozmoTarotIntroDeck2 {
+  0% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  22% { transform: translate3d(58px, -6px, 0) rotateZ(9deg); }
+  46% { transform: translate3d(0, -1px, 0) rotateZ(0deg); }
+  66% { transform: translate3d(44px, -4px, 0) rotateZ(6deg); }
+  80% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  100% { transform: translate3d(-33px, 4px, 0) rotateZ(-11deg); }
 }
 
-@keyframes kozmoLotmCandleFlicker {
-  0%, 100% { transform: scale(1) skewX(0deg); opacity: 0.92; }
-  25% { transform: scale(1.06, 0.96) skewX(-2deg); opacity: 1; }
-  50% { transform: scale(0.96, 1.05) skewX(2deg); opacity: 0.86; }
-  75% { transform: scale(1.04, 0.98) skewX(-1deg); opacity: 0.98; }
+@keyframes kozmoTarotIntroDeck3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.99); }
+  46% { transform: translate3d(0, -10px, 0) scale(1.03); }
+  80% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(0, -4px, 0) scale(1.04); }
 }
 
-@keyframes kozmoLotmFogDrift {
-  0% { transform: translateX(-12%) scale(1.02); opacity: 0.48; }
-  50% { transform: translateX(10%) scale(1.08); opacity: 0.82; }
-  100% { transform: translateX(-12%) scale(1.02); opacity: 0.48; }
+@keyframes kozmoTarotIntroDeck4 {
+  0% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  22% { transform: translate3d(-46px, -4px, 0) rotateZ(-6deg); }
+  46% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  66% { transform: translate3d(50px, -5px, 0) rotateZ(7deg); }
+  80% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  100% { transform: translate3d(33px, 4px, 0) rotateZ(11deg); }
 }
 
-@keyframes kozmoLotmGrayFogRise {
-  0% { opacity: 0; transform: translateY(18px) scale(0.96); }
-  35% { opacity: 0.88; transform: translateY(0px) scale(1.02); }
-  100% { opacity: 0.96; transform: translateY(-8px) scale(1.08); }
+@keyframes kozmoTarotIntroDeck5 {
+  0% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  22% { transform: translate3d(50px, -4px, 0) rotateZ(7deg); }
+  46% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  66% { transform: translate3d(-50px, -5px, 0) rotateZ(-7deg); }
+  80% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  100% { transform: translate3d(66px, 14px, 0) rotateZ(22deg); }
 }
 
-.kozmo-lotm-curtain-left,
-.kozmo-lotm-curtain-right {
+@keyframes kozmoTarotFoilSheen {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  30% { opacity: 0.45; }
+  100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+}
+
+.kozmo-tarot-intro-stage {
+  position: relative;
+  width: 280px;
+  height: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 950px;
+}
+
+.kozmo-tarot-intro-card {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 52%;
-  z-index: 4;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    #3d0b14 0px,
-    #58111e 14px,
-    #2b070e 28px
-  );
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+  width: 78px;
+  height: 126px;
+  border-radius: 9px;
+  background:
+    radial-gradient(circle at 50% 35%, #231c33 0%, #130f1d 68%, #0b0912 100%);
+  border: 1.5px solid rgba(226, 198, 136, 0.78);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.78),
+    0 2px 0 rgba(214, 180, 108, 0.28),
+    inset 0 0 14px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform-origin: center 88%;
 }
 
-.kozmo-lotm-curtain-left {
-  left: 0;
-  border-right: 2px solid rgba(214, 180, 108, 0.65);
-  animation: kozmoLotmCurtainLeft 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
-}
-
-.kozmo-lotm-curtain-right {
-  right: 0;
-  border-left: 2px solid rgba(214, 180, 108, 0.65);
-  animation: kozmoLotmCurtainRight 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
-}
-
-.kozmo-lotm-candle-flicker {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: kozmoLotmCandleFlicker 2.4s ease-in-out infinite;
-}
-
-.kozmo-lotm-fog-layer {
+.kozmo-tarot-intro-card::after {
+  content: '';
   position: absolute;
   inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 238, 190, 0.22) 50%,
+    transparent 80%
+  );
+  animation: kozmoTarotFoilSheen 2.1s ease-in-out 0.35s infinite;
   pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse at 25% 88%, rgba(196, 202, 218, 0.16) 0%, transparent 56%),
-    radial-gradient(ellipse at 78% 82%, rgba(176, 184, 204, 0.14) 0%, transparent 54%);
-  animation: kozmoLotmFogDrift 10s ease-in-out infinite;
 }
 
-.kozmo-lotm-gray-fog-surge {
-  position: absolute;
-  inset: -12px;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 30% 60%, rgba(205, 212, 228, 0.24) 0%, transparent 55%),
-    radial-gradient(circle at 72% 45%, rgba(188, 196, 216, 0.22) 0%, transparent 52%),
-    radial-gradient(circle at 50% 80%, rgba(214, 180, 108, 0.14) 0%, transparent 60%);
-  filter: blur(8px);
-  animation: kozmoLotmGrayFogRise 2.8s ease-out forwards;
-}
+.kozmo-tarot-intro-c1 { animation: kozmoTarotIntroDeck1 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-intro-c2 { animation: kozmoTarotIntroDeck2 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-intro-c3 { animation: kozmoTarotIntroDeck3 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-intro-c4 { animation: kozmoTarotIntroDeck4 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.kozmo-tarot-intro-c5 { animation: kozmoTarotIntroDeck5 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-/* Daire Kadife Tarot Masası (Viktoryen Kızıl Kadife & Altın İşleme) */
+/* Daire Kadife Tarot Masası (Gerçekçi Koyu Çuha & Altın İşleme) */
 .kozmo-tarot-table-wrap {
   width: 100%;
   display: flex;
@@ -1182,35 +1194,34 @@ h3,
 
 .kozmo-tarot-round-table {
   position: relative;
-  width: min(410px, 86vw);
+  width: min(404px, 84vw);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 42%, rgba(132, 28, 42, 0.42) 0%, rgba(56, 14, 24, 0.85) 48%, #1a0a12 82%, #0c060a 100%);
-  border: 2px solid rgba(214, 180, 108, 0.65);
+    radial-gradient(circle at 50% 42%, #241826 0%, #150e19 52%, #0d0911 84%, #08060c 100%);
+  border: 2px solid rgba(214, 180, 108, 0.56);
   box-shadow:
-    inset 0 0 48px rgba(0, 0, 0, 0.78),
-    inset 0 0 32px rgba(234, 178, 92, 0.18),
-    0 20px 48px rgba(0, 0, 0, 0.78),
-    0 0 36px rgba(132, 28, 42, 0.22);
+    inset 0 0 56px rgba(0, 0, 0, 0.88),
+    inset 0 0 22px rgba(214, 180, 108, 0.12),
+    0 20px 52px rgba(0, 0, 0, 0.85);
   overflow: visible;
 }
 
 .kozmo-tarot-circle-card {
   position: absolute;
-  width: clamp(44px, 11.5vw, 56px);
-  height: clamp(66px, 17vw, 84px);
-  perspective: 800px;
+  width: clamp(46px, 11.5vw, 58px);
+  height: clamp(70px, 17.5vw, 88px);
+  perspective: 950px;
   background: transparent;
   border: none;
   padding: 0;
   opacity: 0;
   pointer-events: none;
   transition:
-    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease;
+    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
 }
 
 .kozmo-tarot-circle-card.is-dealt {
@@ -1218,30 +1229,37 @@ h3,
   pointer-events: auto;
 }
 
-.kozmo-tarot-circle-card.is-flipped .kozmo-tarot-3d-inner {
-  transform: rotateY(180deg);
-}
-
 .kozmo-tarot-circle-card:hover:not(:disabled) .kozmo-tarot-3d-back {
-  border-color: #ead29c;
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(214, 180, 108, 0.34);
+  border-color: #f3dca8;
+  box-shadow:
+    0 14px 26px rgba(0, 0, 0, 0.8),
+    0 0 18px rgba(214, 180, 108, 0.32);
 }
 
-/* Tarot 3D Kart Seçme ve Çevirme Animasyonu */
-.kozmo-tarot-3d-slot {
-  height: 108px;
-  perspective: 800px;
+.kozmo-tarot-circle-card.is-sealed .kozmo-tarot-3d-back {
+  border-color: #FFE699;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.85),
+    0 0 22px rgba(234, 210, 156, 0.45);
+}
+
+/* Gerçekçi 3D Büyük Açılım Kartları (Tekli & Üçlü Mühürlü Sahne) */
+.kozmo-tarot-stage-card {
+  position: relative;
+  perspective: 1200px;
   background: transparent;
   border: none;
   padding: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.kozmo-tarot-3d-slot.is-dealt {
-  opacity: 1;
-  pointer-events: auto;
+.kozmo-tarot-stage-card:hover:not(:disabled) {
+  transform: translateY(-6px);
+}
+
+.kozmo-tarot-stage-card:disabled {
+  cursor: default;
 }
 
 .kozmo-tarot-3d-inner {
@@ -1249,10 +1267,10 @@ h3,
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.kozmo-tarot-3d-slot.is-flipped .kozmo-tarot-3d-inner {
+.kozmo-tarot-stage-card.is-flipped .kozmo-tarot-3d-inner {
   transform: rotateY(180deg);
 }
 
@@ -1261,44 +1279,63 @@ h3,
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 8px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .kozmo-tarot-3d-back {
-  background: linear-gradient(160deg, #1a1529 0%, #100d19 100%);
-  border: 1px solid rgba(214, 180, 108, 0.38);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 50% 30%, #231b31 0%, #14101f 62%, #0c0913 100%);
+  border: 1.5px solid rgba(214, 180, 108, 0.56);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.72),
+    0 3px 0 #0a080f,
+    inset 0 0 18px rgba(0, 0, 0, 0.65);
 }
 
-.kozmo-tarot-3d-slot:hover:not(:disabled) .kozmo-tarot-3d-back {
-  border-color: #ead29c;
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(214, 180, 108, 0.25);
+.kozmo-tarot-stage-card:not(.is-flipped):not(:disabled) .kozmo-tarot-3d-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 236, 182, 0.16) 50%,
+    transparent 76%
+  );
+  animation: kozmoTarotFoilSheen 3.2s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .kozmo-tarot-back-border {
   width: 100%;
   height: 100%;
-  border: 1px solid rgba(214, 180, 108, 0.25);
-  border-radius: 6px;
+  border: 1px solid rgba(214, 180, 108, 0.34);
+  border-radius: 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
+  position: relative;
 }
 
 .kozmo-tarot-3d-front {
   transform: rotateY(180deg);
-  background: linear-gradient(160deg, #211a31 0%, #120f1c 100%);
+  background:
+    radial-gradient(circle at 50% 24%, #251d33 0%, #151020 64%, #0d0a14 100%);
   border: 1.5px solid #ead29c;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 22px rgba(214, 180, 108, 0.28);
-  gap: 4px;
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.78),
+    0 0 26px rgba(214, 180, 108, 0.24),
+    inset 0 0 20px rgba(0, 0, 0, 0.55);
+  gap: 5px;
 }
 
 @keyframes kozmoTarotRevealUp {
@@ -1307,7 +1344,7 @@ h3,
 }
 
 .kozmo-tarot-reveal-card {
-  animation: kozmoTarotRevealUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kozmoTarotRevealUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes kozmoTarotInterpretFill {
@@ -1315,20 +1352,20 @@ h3,
   to { width: 100%; }
 }
 
-@keyframes kozmoTarotReadingFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
 .kozmo-tarot-interpret-bar {
   height: 100%;
-  background: linear-gradient(90deg, #b89146 0%, #ead29c 60%, #fff4d1 100%);
+  background: linear-gradient(90deg, #a67c37 0%, #ead29c 55%, #fff4d1 100%);
   border-radius: 999px;
-  animation: kozmoTarotInterpretFill 2.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  animation: kozmoTarotInterpretFill 2.35s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
-.kozmo-tarot-reading-card-pill {
-  animation: kozmoTarotReadingFloat 1.8s ease-in-out infinite;
+@keyframes kozmoTarotPulseRing {
+  0%, 100% { transform: scale(0.96); opacity: 0.45; }
+  50% { transform: scale(1.04); opacity: 0.9; }
+}
+
+.kozmo-tarot-pulse-ring {
+  animation: kozmoTarotPulseRing 2.2s ease-in-out infinite;
 }
 
 /* Tüm modal içlerinde görsel kaydırma çubuğunu gizle (mouse/dokunma kaydırması akıcı devam eder) */

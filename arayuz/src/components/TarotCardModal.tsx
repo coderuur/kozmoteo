@@ -335,60 +335,36 @@ const TarotSigil: React.FC<{ symbol: TarotCardDef['symbol']; size?: number }> = 
   </svg>
 );
 
-/* Daire Masa Üstünde Kartları Yavaş Yavaş Dağıtan Bilge Yaşlı Falcı / Büyücü Eli */
-const TableMysticHand: React.FC<{ xPct: number; yPct: number; rotateDeg: number; isDealing: boolean }> = ({
-  xPct,
-  yPct,
-  rotateDeg,
-  isDealing,
-}) => (
-  <div
+/* Altın Yaldızlı Gerçekçi Tarot Kartı Sırtı Motifi */
+const TarotBackArtwork: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
+  <svg
+    width={compact ? '36' : '92'}
+    height={compact ? '58' : '152'}
+    viewBox="0 0 92 152"
+    fill="none"
     aria-hidden="true"
-    style={{
-      position: 'absolute',
-      left: `${xPct}%`,
-      top: `${yPct}%`,
-      transform: `translate(-50%, -50%) rotate(${rotateDeg}deg) scale(${isDealing ? 1.03 : 0.92})`,
-      transition: 'left 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
-      pointerEvents: 'none',
-      zIndex: 24,
-      filter: 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.78))',
-    }}
+    style={{ width: '100%', height: '100%' }}
   >
-    <svg width="96" height="62" viewBox="0 0 116 70" fill="none">
-      <defs>
-        <radialGradient id="tableHandAura" cx="65%" cy="55%" r="50%">
-          <stop offset="0%" stopColor="rgba(214, 180, 108, 0.36)" />
-          <stop offset="100%" stopColor="rgba(214, 180, 108, 0)" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="66" cy="40" rx="44" ry="22" fill="url(#tableHandAura)" />
-      {/* Kadife Büyücü Kolu */}
-      <path d="M2 10 C14 8, 28 11, 36 18 L24 40 C14 36, 6 31, 2 27 Z" fill="#211635" stroke="#d6b46c" strokeWidth="1.2" />
-      <path d="M22 13 L14 34" stroke="rgba(234, 210, 156, 0.48)" strokeWidth="0.9" strokeDasharray="2 2" />
-      {/* Hilal Bilezik */}
-      <path d="M31 17 C36 24, 33 34, 25 38" stroke="#ead29c" strokeWidth="2.1" strokeLinecap="round" />
-      <circle cx="33" cy="26" r="2.2" fill="#ead29c" />
-      {/* Yaşlı Bilge Falcı Eli */}
-      <path
-        d="M32 20 C42 18, 53 20, 62 25 L82 32 C86 33.5, 86 38, 81 38.5 L64 36 L89 42 C93 43.5, 92 48, 86 48 L62 44 L80 51 C83 52.5, 82 56.5, 77 56 L55 50 L67 57 C70 59, 68 62.5, 64 61.5 L42 52 C34 48, 28 43, 26 37 Z"
-        fill="#d9c3ad"
-        fillOpacity="0.94"
-        stroke="#6a523f"
-        strokeWidth="1.15"
-        strokeLinejoin="round"
-      />
-      <path d="M40 30 C46 31, 52 33, 56 35" stroke="#8a6f5a" strokeWidth="0.8" strokeLinecap="round" />
-      <path d="M38 37 C45 38, 51 40, 55 42" stroke="#8a6f5a" strokeWidth="0.8" strokeLinecap="round" />
-      {/* Astroloji Yüzükleri */}
-      <ellipse cx="73" cy="35" rx="2.2" ry="3.2" transform="rotate(18 73 35)" fill="#d6b46c" stroke="#4a3712" strokeWidth="0.6" />
-      <circle cx="73" cy="34.5" r="1.1" fill="#fff5d6" />
-      <ellipse cx="76" cy="46" rx="2" ry="3" transform="rotate(12 76 46)" fill="#c97a63" stroke="#4a2117" strokeWidth="0.6" />
-      {/* Parmak Ucu Kıvılcımı */}
-      <path d="M98 44 L100 48 L104 50 L100 52 L98 56 L96 52 L92 50 L96 48 Z" fill="#ead29c" />
-    </svg>
-  </div>
+    <rect x="2" y="2" width="88" height="148" rx="6" stroke="rgba(214, 180, 108, 0.45)" strokeWidth="1" />
+    <rect x="7" y="7" width="78" height="138" rx="4" stroke="rgba(214, 180, 108, 0.24)" strokeWidth="0.8" strokeDasharray="2 3" />
+    {/* Köşe Kıvrımları */}
+    <path d="M12 18 C12 13, 15 12, 20 12 M72 12 C77 12, 80 13, 80 18 M12 134 C12 139, 15 140, 20 140 M72 140 C77 140, 80 139, 80 134" stroke="rgba(234, 210, 156, 0.55)" strokeWidth="1" strokeLinecap="round" />
+    {/* Üst & Alt İnce Yıldız */}
+    <path d="M46 20 L48 25 L53 27 L48 29 L46 34 L44 29 L39 27 L44 25 Z" fill="rgba(214, 180, 108, 0.55)" />
+    <path d="M46 118 L48 123 L53 125 L48 127 L46 132 L44 127 L39 125 L44 123 Z" fill="rgba(214, 180, 108, 0.55)" />
+    {/* Merkez Okült Pusula & Hilal */}
+    <circle cx="46" cy="76" r="24" stroke="rgba(214, 180, 108, 0.42)" strokeWidth="1" />
+    <circle cx="46" cy="76" r="16" stroke="rgba(214, 180, 108, 0.24)" strokeWidth="0.8" strokeDasharray="3 3" />
+    <polygon points="46,56 50.5,71.5 66,76 50.5,80.5 46,96 41.5,80.5 26,76 41.5,71.5" stroke="#ead29c" strokeWidth="1.1" fill="rgba(214, 180, 108, 0.08)" />
+    <circle cx="46" cy="76" r="3" fill="#ead29c" />
+  </svg>
 );
+
+const POSITION_META_THREE = [
+  { roman: 'I', label: 'Geçmiş', buttonText: 'Geçmişi Gör' },
+  { roman: 'II', label: 'Şimdi', buttonText: 'Şimdiyi Gör' },
+  { roman: 'III', label: 'Gelecek', buttonText: 'Geleceği Gör' },
+] as const;
 
 export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   soundEnabled,
@@ -400,16 +376,25 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const [deckOrder, setDeckOrder] = useState<number[]>(() => createShuffledDeck());
   const [dealSeed, setDealSeed] = useState<number>(1);
   const [dealtCount, setDealtCount] = useState<number>(0);
-  const [handTarget, setHandTarget] = useState<{ x: number; y: number; deg: number }>({ x: 50, y: 50, deg: -20 });
-  const [pickedSlots, setPickedSlots] = useState<Record<number, { card: TarotCardDef; reversed: boolean }>>({});
+
+  // Masa seçim aşaması (kartlar seçilince HEMEN AÇILMAZ, kapalı mühürlenir)
   const [pickedOrder, setPickedOrder] = useState<number[]>([]);
   const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
-  const [pendingDrawn, setPendingDrawn] = useState<DrawnCard[] | null>(null);
-  const [isInterpreting, setIsInterpreting] = useState<boolean>(false);
-  const [interpretStep, setInterpretStep] = useState<number>(0);
-  const [drawn, setDrawn] = useState<DrawnCard[]>([]);
+
+  // Aşama: 'picking' (masadan kapalı kart seç) -> 'reveal_stage' (tek tek gizemli açma)
+  const [phase, setPhase] = useState<'picking' | 'reveal_stage'>('picking');
+  const [selectedCards, setSelectedCards] = useState<DrawnCard[]>([]);
+
+  // reveal_stage durumları (her kart tek tek çevrilir ve ara sekanstan geçer)
+  const [flippedSlots, setFlippedSlots] = useState<Record<number, boolean>>({});
+  const [revealedSlots, setRevealedSlots] = useState<Record<number, boolean>>({});
+  const [readingSlot, setReadingSlot] = useState<number | null>(null);
+  const [readingStep, setReadingStep] = useState<number>(0);
+  const [activeDetailSlot, setActiveDetailSlot] = useState<number | null>(null);
+
   const sequenceTimersRef = useRef<number[]>([]);
   const dealingTimersRef = useRef<number[]>([]);
+  const detailPanelRef = useRef<HTMLDivElement | null>(null);
 
   const clearSequenceTimers = () => {
     sequenceTimersRef.current.forEach((t) => window.clearTimeout(t));
@@ -430,6 +415,8 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 
   const neededCount = spread === 'single' ? 1 : 3;
   const isDealing = dealtCount < CIRCLE_CARD_COUNT;
+  const revealedCount = Object.values(revealedSlots).filter(Boolean).length;
+  const allRevealed = selectedCards.length > 0 && revealedCount === selectedCards.length;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -439,37 +426,20 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  // El, daire masanın ortasından her karta tek tek yavaşça uzanıp kartları yerleştirir (~260ms arayla)
+  // Kartlar masanın ortasındaki desteden ağırbaşlı ve gerçekçi biçimde çembere dizilir
   useEffect(() => {
     clearDealingTimers();
     setDealtCount(0);
-    setHandTarget({ x: 50, y: 50, deg: -15 });
     const timers: number[] = [];
 
     for (let i = 0; i < CIRCLE_CARD_COUNT; i++) {
-      const pos = getTableSlotCoords(i, 31);
-      timers.push(
-        window.setTimeout(() => {
-          setHandTarget({
-            x: 50 + (pos.x - 50) * 0.78,
-            y: 50 + (pos.y - 50) * 0.78,
-            deg: pos.angleDeg,
-          });
-        }, 180 + i * 260)
-      );
       timers.push(
         window.setTimeout(() => {
           setDealtCount(i + 1);
-          playTone(320 + i * 22, 'triangle', 0.07, soundEnabled);
-        }, 280 + i * 260)
+          playTone(310 + i * 18, 'triangle', 0.06, soundEnabled);
+        }, 160 + i * 175)
       );
     }
-
-    timers.push(
-      window.setTimeout(() => {
-        setHandTarget({ x: 50, y: 50, deg: -18 });
-      }, 360 + CIRCLE_CARD_COUNT * 260)
-    );
 
     dealingTimersRef.current = timers;
     return () => clearDealingTimers();
@@ -478,74 +448,55 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const resetDeck = (nextSpread?: 'single' | 'three') => {
     clearSequenceTimers();
     if (nextSpread) setSpread(nextSpread);
-    setPickedSlots({});
     setPickedOrder([]);
-    setPendingDrawn(null);
-    setIsInterpreting(false);
-    setInterpretStep(0);
-    setDrawn([]);
     setHoveredSlot(null);
+    setPhase('picking');
+    setSelectedCards([]);
+    setFlippedSlots({});
+    setRevealedSlots({});
+    setReadingSlot(null);
+    setReadingStep(0);
+    setActiveDetailSlot(null);
     setDeckOrder(createShuffledDeck());
     setDealSeed((prev) => prev + 1);
   };
 
-  const finalizeSelection = (order: number[], slotMap: Record<number, { card: TarotCardDef; reversed: boolean }>) => {
+  const proceedToRevealStage = (order: number[], currentSpread: 'single' | 'three') => {
     clearSequenceTimers();
-    const labels = neededCount === 1 ? ['Günün İşareti'] : ['Geçmiş İz', 'Şu Anki Hal', 'Yakın Yol'];
-    const result: DrawnCard[] = order.map((sIdx, pos) => ({
-      card: slotMap[sIdx].card,
-      reversed: slotMap[sIdx].reversed,
+    const labels = currentSpread === 'single' ? ['Günün İşareti'] : ['Geçmiş', 'Şimdi', 'Gelecek'];
+    const sealedCards: DrawnCard[] = order.map((sIdx, pos) => ({
+      card: MAJOR_ARCANA[deckOrder[sIdx]],
+      reversed: cryptoRandomInt(100) < 28,
       positionLabel: labels[pos],
     }));
 
-    // 1) Önce masadaki 3D kart dönüşü görünsün (650ms)
-    const t1 = window.setTimeout(() => {
-      setPendingDrawn(result);
-      setIsInterpreting(true);
-      setInterpretStep(0);
-      playTone(432, 'sine', 0.4, soundEnabled);
-    }, 650);
+    const t = window.setTimeout(() => {
+      setSelectedCards(sealedCards);
+      setFlippedSlots({});
+      setRevealedSlots({});
+      setReadingSlot(null);
+      setReadingStep(0);
+      setActiveDetailSlot(null);
+      setPhase('reveal_stage');
+      playTone(432, 'sine', 0.3, soundEnabled);
+    }, 520);
 
-    // 2) Ara sekans 2. aşama (1.6sn)
-    const t2 = window.setTimeout(() => {
-      setInterpretStep(1);
-      playTone(500, 'triangle', 0.22, soundEnabled);
-    }, 1600);
-
-    // 3) Ara sekans 3. aşama (2.55sn)
-    const t3 = window.setTimeout(() => {
-      setInterpretStep(2);
-      playTone(580, 'triangle', 0.22, soundEnabled);
-    }, 2550);
-
-    // 4) Tam 2.8 saniyelik "Tarotuna Bakılıyor" ara sekansı bitince yorum açılsın
-    const t4 = window.setTimeout(() => {
-      setIsInterpreting(false);
-      setPendingDrawn(null);
-      setDrawn(result);
-      playCosmicChime(soundEnabled);
-    }, 3450);
-
-    sequenceTimersRef.current = [t1, t2, t3, t4];
+    sequenceTimersRef.current = [t];
   };
 
-  const handlePickSlot = (slotIdx: number) => {
-    if (isDealing || pickedSlots[slotIdx] || pickedOrder.length >= neededCount) return;
-    const card = MAJOR_ARCANA[deckOrder[slotIdx]];
-    const reversed = cryptoRandomInt(100) < 28;
-    const nextMap = { ...pickedSlots, [slotIdx]: { card, reversed } };
+  // Masadan kapalı kart seç (kart HEMEN AÇILMAZ, kapalı mühürlenir)
+  const handlePickTableSlot = (slotIdx: number) => {
+    if (isDealing || pickedOrder.includes(slotIdx) || pickedOrder.length >= neededCount) return;
     const nextOrder = [...pickedOrder, slotIdx];
-    const pos = getTableSlotCoords(slotIdx, 30);
-    setHandTarget({ x: 50 + (pos.x - 50) * 0.65, y: 50 + (pos.y - 50) * 0.65, deg: pos.angleDeg });
-    setPickedSlots(nextMap);
     setPickedOrder(nextOrder);
-    playTone(540 + nextOrder.length * 85, 'sine', 0.24, soundEnabled);
+    playTone(460 + nextOrder.length * 70, 'sine', 0.2, soundEnabled);
 
     if (nextOrder.length === neededCount) {
-      finalizeSelection(nextOrder, nextMap);
+      proceedToRevealStage(nextOrder, spread);
     }
   };
 
+  // Rastgele seç (yine kapalı olarak mühürleyip gizemli açma aşamasına geçirir)
   const handleInstantRandomDraw = () => {
     if (pickedOrder.length >= neededCount) return;
     clearDealingTimers();
@@ -554,27 +505,103 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
       const idx = cryptoRandomInt(CIRCLE_CARD_COUNT);
       if (!slots.includes(idx)) slots.push(idx);
     }
-    const nextMap: Record<number, { card: TarotCardDef; reversed: boolean }> = {};
-    slots.forEach((sIdx) => {
-      nextMap[sIdx] = {
-        card: MAJOR_ARCANA[deckOrder[sIdx]],
-        reversed: cryptoRandomInt(100) < 28,
-      };
-    });
     setDealtCount(CIRCLE_CARD_COUNT);
-    setPickedSlots(nextMap);
     setPickedOrder(slots);
-    playTone(580, 'triangle', 0.22, soundEnabled);
-    finalizeSelection(slots, nextMap);
+    playTone(520, 'triangle', 0.22, soundEnabled);
+    proceedToRevealStage(slots, spread);
   };
 
-  const activeHand = (() => {
-    if (isDealing) return handTarget;
-    if (hoveredSlot !== null) {
-      const p = getTableSlotCoords(hoveredSlot, 26);
-      return { x: 50 + (p.x - 50) * 0.55, y: 50 + (p.y - 50) * 0.55, deg: p.angleDeg };
+  // Mühürlü kartlardan birini seçip yavaş 3D dönüş + "Kartına Bakılıyor..." ara sekansıyla tek tek aç
+  const handleRevealOneCard = (slotIdx: number) => {
+    if (readingSlot !== null) return;
+
+    // Zaten açılmış bir karta tıklandıysa onun yorumunu göster
+    if (revealedSlots[slotIdx]) {
+      setActiveDetailSlot(slotIdx);
+      playTone(480, 'sine', 0.14, soundEnabled);
+      return;
     }
-    return handTarget;
+
+    if (flippedSlots[slotIdx]) return;
+    clearSequenceTimers();
+
+    // 1) Kart ağır ve gerçekçi bir 3D dönüşle yüzünü çevirir (1.15s)
+    setFlippedSlots((prev) => ({ ...prev, [slotIdx]: true }));
+    setActiveDetailSlot(null);
+    playTone(420, 'sine', 0.36, soundEnabled);
+
+    // 2) Dönüş yerleşirken "Kartına bakılıyor..." gizemli ara sekansı başlar
+    const t1 = window.setTimeout(() => {
+      setReadingSlot(slotIdx);
+      setReadingStep(0);
+      playTone(392, 'triangle', 0.24, soundEnabled);
+    }, 950);
+
+    const t2 = window.setTimeout(() => {
+      setReadingStep(1);
+      playTone(494, 'triangle', 0.22, soundEnabled);
+    }, 1850);
+
+    const t3 = window.setTimeout(() => {
+      setReadingStep(2);
+      playTone(587, 'sine', 0.22, soundEnabled);
+    }, 2700);
+
+    // 3) Sekans bitince bu kartın derin yorumu açılır
+    const t4 = window.setTimeout(() => {
+      setReadingSlot(null);
+      setRevealedSlots((prev) => ({ ...prev, [slotIdx]: true }));
+      setActiveDetailSlot(slotIdx);
+      playCosmicChime(soundEnabled);
+      window.setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
+    }, 3350);
+
+    sequenceTimersRef.current = [t1, t2, t3, t4];
+  };
+
+  const unrevealedIndices = selectedCards
+    .map((_, idx) => idx)
+    .filter((idx) => !revealedSlots[idx]);
+
+  const activeDetailCard =
+    activeDetailSlot !== null && revealedSlots[activeDetailSlot]
+      ? selectedCards[activeDetailSlot]
+      : null;
+
+  const readingCardItem = readingSlot !== null ? selectedCards[readingSlot] : null;
+
+  const stagePrompt = (() => {
+    if (phase === 'picking') {
+      if (isDealing) {
+        return `Büyük Arkana kartları masaya kapalı olarak seriliyor (${dealtCount}/${CIRCLE_CARD_COUNT})...`;
+      }
+      if (spread === 'three') {
+        if (pickedOrder.length < 3) {
+          return `${pickedOrder.length + 1}. kapalı kartını seç: ${POSITION_META_THREE[pickedOrder.length].label} (${pickedOrder.length}/3)`;
+        }
+        return 'Üç kartın mühürlendi, açılım masasına geçiliyor...';
+      }
+      return pickedOrder.length === 0
+        ? 'İçinden geçen tek bir kapalı kartı seç — henüz açılmayacak.'
+        : 'Kartın mühürlendi, açılım masasına geçiliyor...';
+    }
+
+    if (readingCardItem) {
+      return `${readingCardItem.positionLabel} kartının mührü çözülüyor, sessizce bekle...`;
+    }
+
+    if (spread === 'single') {
+      return allRevealed
+        ? 'Kartın açıldı ve yorumlandı.'
+        : 'Kartın seçildi ve mühürlendi. Hazır olduğunda kartını çevir.';
+    }
+
+    if (revealedCount === 0) return 'Üç kartın da kapalı mühürlendi. İlk hangisini görmek istiyorsun?';
+    if (revealedCount === 1) return 'İlk kart açıldı. Sıradaki hangi kapalı kartı görmek istersin?';
+    if (revealedCount === 2) return 'Son bir kapalı kart kaldı. Açmak için üzerine dokun.';
+    return 'Tüm mühürler açıldı · Kartlara dokunarak yorumlar arasında gezebilirsin.';
   })();
 
   return (
@@ -583,7 +610,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(5, 5, 8, 0.88)',
+        backgroundColor: '#06050a',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
@@ -597,42 +624,20 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
         data-lenis-prevent=""
         style={{
           width: '100%',
-          maxWidth: '660px',
+          maxWidth: '680px',
           maxHeight: '92vh',
           overflowY: 'auto',
           overflowX: 'hidden',
-          background: 'radial-gradient(circle at 50% 18%, rgba(88, 18, 30, 0.36) 0%, #100b14 55%, #09070d 100%)',
-          border: '1px solid rgba(212, 175, 55, 0.48)',
+          backgroundColor: '#0c0a13',
+          background: 'linear-gradient(180deg, #13101d 0%, #0d0b14 54%, #09080f 100%)',
+          border: '1px solid rgba(214, 180, 108, 0.44)',
           borderRadius: '16px',
-          padding: '22px 18px',
-          boxShadow: '0 25px 65px rgba(0, 0, 0, 0.9), inset 0 0 42px rgba(72, 12, 22, 0.35)',
+          padding: '24px 18px',
+          boxShadow: '0 28px 70px rgba(0, 0, 0, 0.95)',
           position: 'relative',
           boxSizing: 'border-box',
         }}
       >
-        {/* Sirk Çadırı Kızıl Kadife Köşe Perdeleri + Titreyen Viktoryen Mum + Alttan Süzülen Gri Sis */}
-        <div className="kozmo-modal-ambient" style={{ bottom: 0 }} aria-hidden="true">
-          <svg width="100%" height="220" viewBox="0 0 660 220" fill="none" preserveAspectRatio="none">
-            {/* Sol Kızıl Kadife Perde Kıvrımı */}
-            <path d="M0 0 H148 C116 56, 74 114, 0 158 Z" fill="rgba(76, 14, 26, 0.72)" />
-            <path d="M148 0 C116 56, 74 114, 0 158" stroke="rgba(214, 180, 108, 0.45)" strokeWidth="1.4" />
-            <path d="M108 0 C82 48, 48 92, 0 124" stroke="rgba(34, 6, 12, 0.75)" strokeWidth="2" />
-            {/* Sağ Kızıl Kadife Perde Kıvrımı */}
-            <path d="M660 0 H512 C544 56, 586 114, 660 158 Z" fill="rgba(76, 14, 26, 0.72)" />
-            <path d="M512 0 C544 56, 586 114, 660 158" stroke="rgba(214, 180, 108, 0.45)" strokeWidth="1.4" />
-            <path d="M552 0 C578 48, 612 92, 660 124" stroke="rgba(34, 6, 12, 0.75)" strokeWidth="2" />
-            {/* Sol Üstte Titreyen Viktoryen Mum & Sıcak Gaz Lambası Işığı */}
-            <g className="kozmo-lotm-candle-flicker" style={{ transformOrigin: '38px 34px' }}>
-              <circle cx="38" cy="34" r="24" fill="rgba(255, 198, 102, 0.14)" />
-              <path d="M38 18 C43 26, 42 35, 38 38 C34 35, 33 26, 38 18 Z" fill="#ffd98a" />
-              <path d="M38 24 C40 28, 40 33, 38 35 C36 33, 36 28, 38 24 Z" fill="#fff7dd" />
-            </g>
-            <rect x="33" y="38" width="10" height="22" rx="2" fill="#e8dcc8" fillOpacity="0.72" />
-            <path d="M28 60 H48" stroke="#d6b46c" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <div className="kozmo-lotm-fog-layer" />
-        </div>
-
         <button
           type="button"
           onClick={() => {
@@ -647,7 +652,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             zIndex: 5,
             background: 'transparent',
             border: 'none',
-            color: '#cbd5e1',
+            color: '#94a3b8',
             fontSize: '20px',
             cursor: 'pointer',
             padding: '4px 8px',
@@ -658,199 +663,123 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
         </button>
 
         <div style={{ position: 'relative', zIndex: 2 }}>
-        <div style={{ textAlign: 'center', marginBottom: '12px', padding: '0 24px' }}>
-          <span style={{ fontSize: '10.5px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
-            KIZIL ÇADIR · 22 BÜYÜK ARKANA
-          </span>
-          <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: 'clamp(20px, 5vw, 24px)', margin: '4px 0 3px 0', fontWeight: 500 }}>
-            Kozmos Tarot Falı
-          </h3>
-          <p style={{ color: '#cbd5e1', fontSize: '12px', margin: 0, lineHeight: 1.45, fontStyle: 'italic' }}>
-            {isDealing
-              ? `Falcı mum ışığında kartları masaya yavaş yavaş diziyor (${dealtCount}/${CIRCLE_CARD_COUNT})...`
-              : spread === 'three' && pickedOrder.length < 3
-              ? `${pickedOrder.length + 1}. Kartını seç: ${['Geçmişin', 'Şu Anki Halin', 'Yakın Geleceğin'][pickedOrder.length]} (${pickedOrder.length}/3)`
-              : `Kartlar hazır — masadan içinden geçen kartı seç (${pickedOrder.length}/${neededCount}).`}
-          </p>
-        </div>
+          <div style={{ textAlign: 'center', marginBottom: '14px', padding: '0 24px' }}>
+            <span
+              style={{
+                fontSize: '10.5px',
+                color: '#d6b46c',
+                letterSpacing: '2px',
+                textTransform: 'uppercase',
+                fontWeight: 600,
+              }}
+            >
+              22 BÜYÜK ARKANA · GİZEMLİ AÇILIM
+            </span>
+            <h3
+              className="kozmo-serif"
+              style={{
+                color: '#FFE699',
+                fontSize: 'clamp(20px, 5vw, 24px)',
+                margin: '5px 0 4px 0',
+                fontWeight: 500,
+              }}
+            >
+              Kozmos Tarot Falı
+            </h3>
+            <p style={{ color: '#cbd5e1', fontSize: '12.5px', margin: 0, lineHeight: 1.5, fontStyle: 'italic' }}>
+              {stagePrompt}
+            </p>
+          </div>
 
-        {/* Açılım Modu */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '8px',
-            marginBottom: '12px',
-            backgroundColor: 'rgba(255, 255, 255, 0.03)',
-            padding: '4px',
-            borderRadius: '10px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => resetDeck('single')}
-            style={{
-              padding: '8px 10px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: spread === 'single' ? '#d6b46c' : 'transparent',
-              color: spread === 'single' ? '#09080d' : '#cbd5e1',
-              fontWeight: spread === 'single' ? 700 : 500,
-              fontSize: '12.5px',
-              cursor: 'pointer',
-            }}
-          >
-            Tek Kart Çek
-          </button>
-          <button
-            type="button"
-            onClick={() => resetDeck('three')}
-            style={{
-              padding: '8px 10px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: spread === 'three' ? '#d6b46c' : 'transparent',
-              color: spread === 'three' ? '#09080d' : '#cbd5e1',
-              fontWeight: spread === 'three' ? 700 : 500,
-              fontSize: '12.5px',
-              cursor: 'pointer',
-            }}
-          >
-            3 Kart (Geçmiş · Şimdi · Yol)
-          </button>
-        </div>
-
-        {isInterpreting && pendingDrawn ? (
-          /* 2.8 SANİYELİK LORD OF THE MYSTERIES GRİ SİS & TAROT OKUMASI ARA SEKANSI */
+          {/* Açılım Modu Seçici */}
           <div
             style={{
-              position: 'relative',
-              overflow: 'hidden',
-              minHeight: '340px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              textAlign: 'center',
-              padding: '28px 14px',
-              borderRadius: '14px',
-              background: 'radial-gradient(circle at 50% 45%, rgba(164, 174, 198, 0.2) 0%, rgba(42, 14, 24, 0.55) 48%, rgba(10, 9, 15, 0.96) 80%)',
-              border: '1px solid rgba(214, 180, 108, 0.42)',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '8px',
+              marginBottom: '14px',
+              backgroundColor: '#120f1c',
+              padding: '4px',
+              borderRadius: '10px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
             }}
           >
-            {/* Yükselen Gri Sis (Gray Fog) Dalgası */}
-            <div className="kozmo-lotm-gray-fog-surge" aria-hidden="true" />
-
-            {/* Dönen Viktoryen Okült Mühür + Seçilen Kart(lar) */}
-            <div style={{ position: 'relative', zIndex: 2, width: '176px', height: '176px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-              <svg
-                width="176"
-                height="176"
-                viewBox="0 0 176 176"
-                fill="none"
-                aria-hidden="true"
-                className="kozmo-anim-spiral-ccw"
-                style={{ position: 'absolute', inset: 0 }}
-              >
-                <circle cx="88" cy="88" r="80" stroke="rgba(214, 180, 108, 0.52)" strokeWidth="1.2" strokeDasharray="5 4" />
-                <circle cx="88" cy="88" r="62" stroke="rgba(200, 208, 224, 0.35)" strokeWidth="0.9" />
-                <polygon points="88,12 106,70 164,88 106,106 88,164 70,106 12,88 70,70" stroke="rgba(214, 180, 108, 0.22)" strokeWidth="0.9" />
-                <circle cx="88" cy="8" r="3" fill="#ead29c" />
-                <circle cx="168" cy="88" r="2.4" fill="#c97a63" />
-                <circle cx="8" cy="88" r="2.4" fill="#d6b46c" />
-              </svg>
-
-              <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                {pendingDrawn.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="kozmo-tarot-reading-card-pill"
-                    style={{
-                      padding: '10px 8px',
-                      borderRadius: '10px',
-                      backgroundColor: 'rgba(26, 12, 20, 0.95)',
-                      border: '1.5px solid rgba(234, 210, 156, 0.72)',
-                      boxShadow: '0 10px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(214, 180, 108, 0.22)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '4px',
-                      animationDelay: `${idx * 140}ms`,
-                    }}
-                  >
-                    <div style={{ transform: item.reversed ? 'rotate(180deg)' : 'none' }}>
-                      <TarotSigil symbol={item.card.symbol} size={pendingDrawn.length === 1 ? 42 : 28} />
-                    </div>
-                    <span style={{ fontSize: '9.5px', color: '#ead29c', fontWeight: 600, maxWidth: '72px', lineHeight: 1.2 }}>
-                      {item.card.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="kozmo-serif" style={{ position: 'relative', zIndex: 2, color: '#FFE699', fontSize: '21px', marginBottom: '6px', letterSpacing: '0.5px' }}>
-              Tarotuna Bakılıyor...
-            </div>
-            <p style={{ position: 'relative', zIndex: 2, color: '#e2e8f0', fontSize: '13px', fontStyle: 'italic', margin: '0 0 18px 0', minHeight: '20px' }}>
-              {interpretStep === 0
-                ? pendingDrawn.length === 1
-                  ? `Kızıl çadırın sessizliğinde ${pendingDrawn[0].card.name} kartının mührü açılıyor...`
-                  : 'Kızıl çadırın sessizliğinde seçtiğin 3 kartın mührü açılıyor...'
-                : interpretStep === 1
-                ? 'Gri sisin ardındaki kadim semboller belirginleşiyor...'
-                : 'Kaderin işareti okundu, yorumun hazırlanıyor...'}
-            </p>
-
-            {/* 2.8 Saniyelik Altın İlerleme Şeridi */}
-            <div style={{ position: 'relative', zIndex: 2, width: 'min(260px, 82%)', height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', overflow: 'hidden' }}>
-              <div className="kozmo-tarot-interpret-bar" />
-            </div>
+            <button
+              type="button"
+              disabled={readingSlot !== null}
+              onClick={() => resetDeck('single')}
+              style={{
+                padding: '8px 10px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: spread === 'single' ? '#d6b46c' : 'transparent',
+                color: spread === 'single' ? '#09080d' : '#cbd5e1',
+                fontWeight: spread === 'single' ? 700 : 500,
+                fontSize: '12.5px',
+                cursor: readingSlot !== null ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Tek Kart Çek
+            </button>
+            <button
+              type="button"
+              disabled={readingSlot !== null}
+              onClick={() => resetDeck('three')}
+              style={{
+                padding: '8px 10px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: spread === 'three' ? '#d6b46c' : 'transparent',
+                color: spread === 'three' ? '#09080d' : '#cbd5e1',
+                fontWeight: spread === 'three' ? 700 : 500,
+                fontSize: '12.5px',
+                cursor: readingSlot !== null ? 'not-allowed' : 'pointer',
+              }}
+            >
+              3 Kart (Geçmiş · Şimdi · Gelecek)
+            </button>
           </div>
-        ) : drawn.length === 0 ? (
-          <div>
-            <div style={{ marginBottom: '12px' }}>
-              <input
-                type="text"
-                maxLength={200}
-                value={intention}
-                onChange={(e) => setIntention(e.target.value)}
-                placeholder="Aklındaki soruyu veya niyetini yaz (isteğe bağlı)..."
-                style={{
-                  width: '100%',
-                  minWidth: 0,
-                  padding: '9px 13px',
-                  backgroundColor: '#09080f',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  borderRadius: '10px',
-                  color: '#f2efe9',
-                  fontSize: '12.5px',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
 
-            {/* ORTA DAİRE KADİFE TAROT MASASI */}
-            <div className="kozmo-tarot-table-wrap">
-              <div className="kozmo-tarot-round-table" key={dealSeed}>
-                {/* Masa Üzeri İnce Altın Çemberler ve Astrolab Pusula İşlemeleri */}
-                <svg
-                  viewBox="0 0 400 400"
-                  fill="none"
-                  aria-hidden="true"
-                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-                >
-                  <circle cx="200" cy="200" r="190" stroke="rgba(214, 180, 108, 0.36)" strokeWidth="1.2" />
-                  <circle cx="200" cy="200" r="181" stroke="rgba(214, 180, 108, 0.16)" strokeWidth="0.9" strokeDasharray="4 5" />
-                  <circle cx="200" cy="200" r="102" stroke="rgba(214, 180, 108, 0.2)" strokeWidth="0.9" />
-                  <circle cx="200" cy="200" r="56" stroke="rgba(214, 180, 108, 0.16)" strokeWidth="0.8" strokeDasharray="2 4" />
-                  <line x1="200" y1="20" x2="200" y2="380" stroke="rgba(214, 180, 108, 0.08)" strokeWidth="0.8" />
-                  <line x1="20" y1="200" x2="380" y2="200" stroke="rgba(214, 180, 108, 0.08)" strokeWidth="0.8" />
-                </svg>
+          {phase === 'picking' ? (
+            /* AŞAMA 1: KAPALI KART SEÇME MASASI (Seçilen kartlar HEMEN AÇILMAZ, kapalı mühürlenir) */
+            <div>
+              <div style={{ marginBottom: '12px' }}>
+                <input
+                  type="text"
+                  maxLength={200}
+                  value={intention}
+                  onChange={(e) => setIntention(e.target.value)}
+                  placeholder="Aklındaki soruyu veya niyetini yaz (isteğe bağlı)..."
+                  style={{
+                    width: '100%',
+                    minWidth: 0,
+                    padding: '9px 13px',
+                    backgroundColor: '#09080f',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    borderRadius: '10px',
+                    color: '#f2efe9',
+                    fontSize: '12.5px',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
 
-                {/* Merkezdeki Kapalı Ana Deste (Dağıtım devam ederken azalır) */}
-                {isDealing && (
+              {/* Daire Kadife Tarot Masası */}
+              <div className="kozmo-tarot-table-wrap">
+                <div className="kozmo-tarot-round-table" key={dealSeed}>
+                  <svg
+                    viewBox="0 0 400 400"
+                    fill="none"
+                    aria-hidden="true"
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+                  >
+                    <circle cx="200" cy="200" r="190" stroke="rgba(214, 180, 108, 0.34)" strokeWidth="1.2" />
+                    <circle cx="200" cy="200" r="181" stroke="rgba(214, 180, 108, 0.14)" strokeWidth="0.9" strokeDasharray="4 6" />
+                    <circle cx="200" cy="200" r="100" stroke="rgba(214, 180, 108, 0.2)" strokeWidth="0.9" />
+                    <circle cx="200" cy="200" r="54" stroke="rgba(214, 180, 108, 0.14)" strokeWidth="0.8" strokeDasharray="2 4" />
+                  </svg>
+
+                  {/* Ortadaki Kapalı 3D Deste Yığını veya Seçim Sayacı */}
                   <div
                     aria-hidden="true"
                     style={{
@@ -858,251 +787,624 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                       left: '50%',
                       top: '50%',
                       transform: 'translate(-50%, -50%)',
-                      width: '42px',
+                      zIndex: 6,
+                      textAlign: 'center',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    {isDealing ? (
+                      <div
+                        style={{
+                          width: '44px',
+                          height: '68px',
+                          borderRadius: '7px',
+                          background: 'linear-gradient(160deg, #211930 0%, #100c19 100%)',
+                          border: '1px solid rgba(214, 180, 108, 0.65)',
+                          boxShadow: '0 4px 0 #140f20, 0 8px 0 #0c0914, 0 14px 24px rgba(0,0,0,0.8)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '3px',
+                        }}
+                      >
+                        <TarotBackArtwork compact />
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          width: '92px',
+                          height: '92px',
+                          borderRadius: '50%',
+                          backgroundColor: '#100c18',
+                          border: '1px solid rgba(214, 180, 108, 0.32)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '6px',
+                          boxShadow: 'inset 0 0 16px rgba(0, 0, 0, 0.7)',
+                        }}
+                      >
+                        <span style={{ fontSize: '18px', color: '#FFE699', fontWeight: 600 }} className="kozmo-serif">
+                          {pickedOrder.length} / {neededCount}
+                        </span>
+                        <span style={{ fontSize: '9.5px', color: '#94a3b8', letterSpacing: '0.8px', textTransform: 'uppercase', marginTop: '2px' }}>
+                          {pickedOrder.length < neededCount ? 'Kapalı Seç' : 'Mühürlendi'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Çemberdeki 12 Kapalı Altın Yaldızlı Kart */}
+                  {deckOrder.slice(0, CIRCLE_CARD_COUNT).map((_, slotIdx) => {
+                    const isDealt = slotIdx < dealtCount;
+                    const pos = getTableSlotCoords(slotIdx, 36.5);
+                    const sealIdx = pickedOrder.indexOf(slotIdx);
+                    const isSealed = sealIdx !== -1;
+                    const isHovered = hoveredSlot === slotIdx && !isSealed && !isDealing;
+
+                    return (
+                      <button
+                        key={`${dealSeed}-${slotIdx}`}
+                        type="button"
+                        disabled={!isDealt || isDealing || isSealed}
+                        onMouseEnter={() => !isDealing && !isSealed && setHoveredSlot(slotIdx)}
+                        onMouseLeave={() => setHoveredSlot(null)}
+                        onClick={() => handlePickTableSlot(slotIdx)}
+                        className={`kozmo-tarot-circle-card ${isDealt ? 'is-dealt' : ''} ${isSealed ? 'is-sealed' : ''}`}
+                        style={{
+                          left: isDealt ? `${pos.x}%` : '50%',
+                          top: isDealt ? `${pos.y}%` : '50%',
+                          zIndex: isSealed ? 22 : isHovered ? 20 : 10 + slotIdx,
+                          transform: isSealed
+                            ? `translate(-50%, -50%) rotate(${pos.tangentDeg}deg) translateY(-14px) scale(1.14)`
+                            : isHovered
+                            ? `translate(-50%, -50%) rotate(${pos.tangentDeg}deg) translateY(-9px) scale(1.1)`
+                            : isDealt
+                            ? `translate(-50%, -50%) rotate(${pos.tangentDeg}deg) scale(1)`
+                            : 'translate(-50%, -50%) rotate(0deg) scale(0.55)',
+                          cursor: isDealing || isSealed ? 'default' : 'pointer',
+                        }}
+                      >
+                        <div className="kozmo-tarot-3d-inner">
+                          <div className="kozmo-tarot-3d-face kozmo-tarot-3d-back" style={{ padding: '4px' }}>
+                            <TarotBackArtwork compact />
+                            {isSealed && (
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  inset: 'auto 4px 5px 4px',
+                                  backgroundColor: '#d6b46c',
+                                  color: '#09080d',
+                                  fontSize: '8.5px',
+                                  fontWeight: 800,
+                                  borderRadius: '4px',
+                                  padding: '2px 3px',
+                                  letterSpacing: '0.4px',
+                                  textAlign: 'center',
+                                }}
+                              >
+                                {spread === 'three' ? POSITION_META_THREE[sealIdx].roman : 'SEÇİLDİ'}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '14px' }}>
+                <button
+                  type="button"
+                  onClick={handleInstantRandomDraw}
+                  style={{
+                    flex: '1 1 200px',
+                    padding: '11px 14px',
+                    backgroundColor: '#d6b46c',
+                    border: 'none',
+                    borderRadius: '10px',
+                    color: '#09080d',
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {spread === 'single' ? 'Rastgele 1 Kapalı Kart Seç' : 'Rastgele 3 Kapalı Kart Seç'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => resetDeck()}
+                  style={{
+                    padding: '11px 14px',
+                    backgroundColor: '#151221',
+                    border: '1px solid rgba(214, 180, 108, 0.32)',
+                    borderRadius: '10px',
+                    color: '#ead29c',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                >
+                  Tekrar Dağıt
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* AŞAMA 2: MÜHÜRLÜ KARTLARI TEK TEK GİZEMLE AÇMA SAHNESİ */
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {intention.trim() && (
+                <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center', fontStyle: 'italic' }}>
+                  Niyetin: &ldquo;{intention.trim()}&rdquo;
+                </div>
+              )}
+
+              {/* Kapalı / Yavaşça 3D Dönen Mühürlü Kartlar Alanı */}
+              <div
+                style={{
+                  backgroundColor: '#100d19',
+                  border: '1px solid rgba(214, 180, 108, 0.28)',
+                  borderRadius: '14px',
+                  padding: '20px 14px 18px',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'stretch',
+                    gap: spread === 'three' ? '14px' : '0px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  {selectedCards.map((item, idx) => {
+                    const isFlipped = Boolean(flippedSlots[idx]);
+                    const isRevealed = Boolean(revealedSlots[idx]);
+                    const isCurrentlyReading = readingSlot === idx;
+                    const isSelectedDetail = activeDetailSlot === idx && isRevealed;
+                    const metaThree = POSITION_META_THREE[idx];
+
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          gap: '9px',
+                          width: spread === 'single' ? '176px' : 'clamp(112px, 28vw, 152px)',
+                        }}
+                      >
+                        {/* Konum Etiketi (I · Geçmiş / II · Şimdi / III · Gelecek) */}
+                        <div
+                          style={{
+                            fontSize: '10.5px',
+                            fontWeight: 700,
+                            letterSpacing: '1.2px',
+                            textTransform: 'uppercase',
+                            color: isSelectedDetail || isCurrentlyReading ? '#FFE699' : '#d6b46c',
+                          }}
+                        >
+                          {spread === 'three' ? `${metaThree.roman} · ${metaThree.label}` : 'Mühürlü Kartın'}
+                        </div>
+
+                        {/* Gerçekçi 3D Kart */}
+                        <button
+                          type="button"
+                          disabled={readingSlot !== null && !isCurrentlyReading}
+                          onClick={() => handleRevealOneCard(idx)}
+                          className={`kozmo-tarot-stage-card ${isFlipped ? 'is-flipped' : ''}`}
+                          style={{
+                            width: '100%',
+                            aspectRatio: '5 / 8',
+                            opacity: readingSlot !== null && !isCurrentlyReading ? 0.52 : 1,
+                            transform: isSelectedDetail ? 'translateY(-4px) scale(1.02)' : undefined,
+                          }}
+                        >
+                          <div className="kozmo-tarot-3d-inner">
+                            {/* Kapalı Yüz */}
+                            <div className="kozmo-tarot-3d-face kozmo-tarot-3d-back" style={{ padding: '7px' }}>
+                              <TarotBackArtwork />
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  bottom: '12px',
+                                  backgroundColor: 'rgba(12, 10, 19, 0.92)',
+                                  border: '1px solid rgba(214, 180, 108, 0.55)',
+                                  color: '#FFE699',
+                                  fontSize: '10px',
+                                  fontWeight: 700,
+                                  padding: '3px 9px',
+                                  borderRadius: '999px',
+                                  letterSpacing: '0.6px',
+                                }}
+                              >
+                                {spread === 'single' ? 'Çevirmek İçin Dokun' : 'Mühürlü'}
+                              </span>
+                            </div>
+
+                            {/* Açık Yüz */}
+                            <div
+                              className="kozmo-tarot-3d-face kozmo-tarot-3d-front"
+                              style={{
+                                borderColor: isSelectedDetail ? '#FFE699' : 'rgba(234, 210, 156, 0.72)',
+                                padding: '12px 8px',
+                              }}
+                            >
+                              <span style={{ fontSize: '10.5px', color: '#d6b46c', fontWeight: 700, letterSpacing: '1.2px' }}>
+                                {item.card.numeral}
+                              </span>
+                              <div
+                                style={{
+                                  margin: '6px 0',
+                                  transform: item.reversed ? 'rotate(180deg)' : 'none',
+                                }}
+                              >
+                                <TarotSigil symbol={item.card.symbol} size={spread === 'single' ? 54 : 42} />
+                              </div>
+                              <div
+                                className="kozmo-serif"
+                                style={{
+                                  fontSize: spread === 'single' ? '16px' : '13px',
+                                  color: '#FFE699',
+                                  fontWeight: 600,
+                                  textAlign: 'center',
+                                  lineHeight: 1.2,
+                                }}
+                              >
+                                {item.card.name}
+                              </div>
+                              <span
+                                style={{
+                                  marginTop: '4px',
+                                  fontSize: '9.5px',
+                                  color: item.reversed ? '#fda4af' : '#8ec5b2',
+                                  letterSpacing: '0.4px',
+                                }}
+                              >
+                                {item.reversed ? 'Ters' : 'Düz'}
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+
+                        {/* Kart Altı Aksiyon Düğmesi */}
+                        {!isFlipped ? (
+                          <button
+                            type="button"
+                            disabled={readingSlot !== null}
+                            onClick={() => handleRevealOneCard(idx)}
+                            style={{
+                              width: '100%',
+                              padding: '8px 10px',
+                              borderRadius: '8px',
+                              border: 'none',
+                              backgroundColor: '#d6b46c',
+                              color: '#09080d',
+                              fontWeight: 700,
+                              fontSize: '11.5px',
+                              cursor: readingSlot !== null ? 'not-allowed' : 'pointer',
+                              opacity: readingSlot !== null ? 0.5 : 1,
+                            }}
+                          >
+                            {spread === 'single' ? 'Kartını Gör' : metaThree.buttonText}
+                          </button>
+                        ) : isCurrentlyReading ? (
+                          <span style={{ fontSize: '11px', color: '#ead29c', fontStyle: 'italic' }}>
+                            Okunuyor...
+                          </span>
+                        ) : isRevealed ? (
+                          <button
+                            type="button"
+                            onClick={() => setActiveDetailSlot(idx)}
+                            style={{
+                              width: '100%',
+                              padding: '6px 8px',
+                              borderRadius: '8px',
+                              border: isSelectedDetail
+                                ? '1px solid #ead29c'
+                                : '1px solid rgba(255, 255, 255, 0.14)',
+                              backgroundColor: isSelectedDetail ? 'rgba(214, 180, 108, 0.16)' : '#151221',
+                              color: isSelectedDetail ? '#FFE699' : '#cbd5e1',
+                              fontWeight: isSelectedDetail ? 700 : 500,
+                              fontSize: '11px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isSelectedDetail ? 'Yorumu Açık' : 'Yorumuna Bak'}
+                          </button>
+                        ) : (
+                          <span style={{ fontSize: '11px', color: '#d6b46c', fontStyle: 'italic' }}>
+                            Çevriliyor...
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* GİZEMLİ ARA SEKANS ("KARTINA BAKILIYOR...") */}
+              {readingCardItem && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="kozmo-tarot-reveal-card"
+                  style={{
+                    backgroundColor: '#110e1b',
+                    border: '1px solid rgba(214, 180, 108, 0.42)',
+                    borderRadius: '14px',
+                    padding: '22px 18px',
+                    textAlign: 'center',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '62px',
                       height: '62px',
-                      borderRadius: '7px',
-                      backgroundColor: '#161124',
-                      border: '1px solid rgba(214, 180, 108, 0.55)',
-                      boxShadow: '0 4px 0 #100c1b, 0 8px 18px rgba(0,0,0,0.6)',
+                      margin: '0 auto 12px',
+                      borderRadius: '50%',
+                      border: '1px solid rgba(214, 180, 108, 0.45)',
+                      backgroundColor: '#161224',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#ead29c',
-                      fontSize: '14px',
-                      zIndex: 6,
+                    }}
+                    className="kozmo-tarot-pulse-ring"
+                  >
+                    <div style={{ transform: readingCardItem.reversed ? 'rotate(180deg)' : 'none' }}>
+                      <TarotSigil symbol={readingCardItem.card.symbol} size={34} />
+                    </div>
+                  </div>
+                  <div
+                    className="kozmo-serif"
+                    style={{ color: '#FFE699', fontSize: '19px', marginBottom: '6px' }}
+                  >
+                    {spread === 'three'
+                      ? `${readingCardItem.positionLabel} Kartına Bakılıyor...`
+                      : 'Kartına Bakılıyor...'}
+                  </div>
+                  <p style={{ color: '#cbd5e1', fontSize: '12.5px', fontStyle: 'italic', margin: '0 0 14px 0', minHeight: '20px' }}>
+                    {readingStep === 0
+                      ? `${readingCardItem.card.name} kartının mührü çözüldü, semboller okunuyor...`
+                      : readingStep === 1
+                      ? `${readingCardItem.reversed ? 'Ters duruşundaki gizli uyarı' : 'Düz akışındaki derin işaret'} inceleniyor...`
+                      : 'Kaderin mesajı netleşti, yorumun hazırlanıyor...'}
+                  </p>
+                  <div
+                    style={{
+                      width: 'min(260px, 84%)',
+                      height: '4px',
+                      margin: '0 auto',
+                      borderRadius: '999px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      overflow: 'hidden',
                     }}
                   >
-                    ◇
+                    <div key={`bar-${readingSlot}`} className="kozmo-tarot-interpret-bar" />
                   </div>
-                )}
+                </div>
+              )}
 
-                {/* Masa Etrafına Yavaş Yavaş Dizilen 12 Adet 3D Tarot Kartı */}
-                {deckOrder.slice(0, CIRCLE_CARD_COUNT).map((_, slotIdx) => {
-                  const isDealt = slotIdx < dealtCount;
-                  const pos = getTableSlotCoords(slotIdx, 36.5);
-                  const picked = pickedSlots[slotIdx];
-                  const isFlipped = Boolean(picked);
-                  const isHovered = hoveredSlot === slotIdx && !isFlipped && !isDealing;
-
-                  return (
-                    <button
-                      key={`${dealSeed}-${slotIdx}`}
-                      type="button"
-                      disabled={!isDealt || isDealing}
-                      onMouseEnter={() => !isDealing && setHoveredSlot(slotIdx)}
-                      onMouseLeave={() => setHoveredSlot(null)}
-                      onClick={() => handlePickSlot(slotIdx)}
-                      className={`kozmo-tarot-circle-card ${isDealt ? 'is-dealt' : ''} ${isFlipped ? 'is-flipped' : ''}`}
+              {/* AÇILAN SEÇİLİ KARTIN DERİN YORUMU */}
+              {activeDetailCard && !readingCardItem && (
+                <div
+                  ref={detailPanelRef}
+                  key={`detail-${activeDetailSlot}`}
+                  className="kozmo-tarot-reveal-card"
+                  style={{
+                    backgroundColor: '#120f1c',
+                    border: '1px solid rgba(214, 180, 108, 0.4)',
+                    borderRadius: '14px',
+                    padding: '18px 16px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      marginBottom: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ transform: activeDetailCard.reversed ? 'rotate(180deg)' : 'none' }}>
+                        <TarotSigil symbol={activeDetailCard.card.symbol} size={38} />
+                      </div>
+                      <div>
+                        <div
+                          style={{
+                            fontSize: '10.5px',
+                            color: '#d6b46c',
+                            letterSpacing: '1.1px',
+                            textTransform: 'uppercase',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {activeDetailCard.positionLabel} · Arkana {activeDetailCard.card.numeral}
+                        </div>
+                        <h4 className="kozmo-serif" style={{ margin: '2px 0 0 0', fontSize: '20px', color: '#FFE699' }}>
+                          {activeDetailCard.card.name}
+                        </h4>
+                      </div>
+                    </div>
+                    <span
                       style={{
-                        left: isDealt ? `${pos.x}%` : '50%',
-                        top: isDealt ? `${pos.y}%` : '50%',
-                        zIndex: isFlipped ? 22 : isHovered ? 20 : 10 + slotIdx,
-                        transform: isFlipped
-                          ? 'translate(-50%, -50%) rotate(0deg) scale(1.26)'
-                          : isHovered
-                          ? `translate(-50%, -50%) rotate(${pos.tangentDeg}deg) translateY(-10px) scale(1.16)`
-                          : isDealt
-                          ? `translate(-50%, -50%) rotate(${pos.tangentDeg}deg) scale(1)`
-                          : 'translate(-50%, -50%) rotate(0deg) scale(0.55)',
-                        cursor: isDealing || isFlipped ? 'default' : 'pointer',
+                        fontSize: '10.5px',
+                        color: activeDetailCard.reversed ? '#fda4af' : '#7ec2ad',
+                        border: `1px solid ${activeDetailCard.reversed ? 'rgba(253, 164, 175, 0.35)' : 'rgba(111, 168, 148, 0.38)'}`,
+                        padding: '4px 10px',
+                        borderRadius: '999px',
                       }}
                     >
-                      <div className="kozmo-tarot-3d-inner">
-                        <div className="kozmo-tarot-3d-face kozmo-tarot-3d-back">
-                          <div className="kozmo-tarot-back-border">
-                            <span style={{ fontSize: '15px', color: '#ead29c' }}>◇</span>
-                          </div>
-                        </div>
-
-                        <div className="kozmo-tarot-3d-face kozmo-tarot-3d-front">
-                          {picked && (
-                            <>
-                              <span style={{ fontSize: '8px', color: '#d6b46c', fontWeight: 700 }}>{picked.card.numeral}</span>
-                              <div style={{ transform: picked.reversed ? 'rotate(180deg)' : 'none' }}>
-                                <TarotSigil symbol={picked.card.symbol} size={24} />
-                              </div>
-                              <span style={{ fontSize: '8px', color: '#FFE699', fontWeight: 600, lineHeight: 1.15, textAlign: 'center' }}>
-                                {picked.card.name}
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-
-                {/* Kartları Daire Masaya Yavaş Yavaş Dağıtan Bilge Kadın Eli */}
-                <TableMysticHand
-                  xPct={activeHand.x}
-                  yPct={activeHand.y}
-                  rotateDeg={activeHand.deg}
-                  isDealing={isDealing}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
-              <button
-                type="button"
-                onClick={handleInstantRandomDraw}
-                style={{
-                  flex: '1 1 200px',
-                  padding: '11px 14px',
-                  backgroundColor: '#d6b46c',
-                  border: 'none',
-                  borderRadius: '10px',
-                  color: '#09080d',
-                  fontWeight: 700,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                }}
-              >
-                {spread === 'single' ? 'Tamamen Rastgele 1 Kart Seç' : 'Tamamen Rastgele 3 Kart Seç'}
-              </button>
-              <button
-                type="button"
-                onClick={() => resetDeck()}
-                style={{
-                  padding: '11px 14px',
-                  backgroundColor: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(214, 180, 108, 0.3)',
-                  borderRadius: '10px',
-                  color: '#ead29c',
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              >
-                Tekrar Dağıt
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* AÇILAN KARTLAR VE DETAYLI YORUM */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {intention.trim() && (
-              <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center', fontStyle: 'italic' }}>
-                Niyetin: &ldquo;{intention.trim()}&rdquo;
-              </div>
-            )}
-
-            {drawn.map((item, idx) => (
-              <div
-                key={idx}
-                className="kozmo-tarot-reveal-card"
-                style={{
-                  backgroundColor: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(214, 180, 108, 0.35)',
-                  borderRadius: '12px',
-                  padding: '16px',
-                  animationDelay: `${idx * 100}ms`,
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ transform: item.reversed ? 'rotate(180deg)' : 'none' }}>
-                      <TarotSigil symbol={item.card.symbol} />
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '10.5px', color: '#d6b46c', letterSpacing: '1px', textTransform: 'uppercase', fontWeight: 600 }}>
-                        {item.positionLabel} · Arkana {item.card.numeral}
-                      </div>
-                      <h4 className="kozmo-serif" style={{ margin: '2px 0 0 0', fontSize: '19px', color: '#FFE699' }}>
-                        {item.card.name}
-                      </h4>
-                    </div>
+                      {activeDetailCard.reversed ? 'Ters · İçsel Uyarı' : `Düz · ${activeDetailCard.card.archetype}`}
+                    </span>
                   </div>
-                  <span
+
+                  <p style={{ margin: '0 0 12px 0', fontSize: '13.5px', color: '#f2efe9', lineHeight: 1.68 }}>
+                    {activeDetailCard.reversed ? activeDetailCard.card.reversed : activeDetailCard.card.upright}
+                  </p>
+
+                  <div
                     style={{
-                      fontSize: '10.5px',
-                      color: item.reversed ? '#fda4af' : '#6fa894',
-                      border: `1px solid ${item.reversed ? 'rgba(253, 164, 175, 0.35)' : 'rgba(111, 168, 148, 0.35)'}`,
-                      padding: '3px 9px',
-                      borderRadius: '999px',
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
+                      gap: '8px',
+                      marginBottom: '12px',
                     }}
                   >
-                    {item.reversed ? 'Ters · İçsel Uyarı' : `Düz · ${item.card.archetype}`}
-                  </span>
-                </div>
-
-                <p style={{ margin: '0 0 10px 0', fontSize: '13.5px', color: '#f2efe9', lineHeight: 1.65 }}>
-                  {item.reversed ? item.card.reversed : item.card.upright}
-                </p>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '8px', marginBottom: '10px' }}>
-                  <div style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', padding: '9px 11px' }}>
-                    <div style={{ fontSize: '10px', color: '#c97a63', fontWeight: 600, textTransform: 'uppercase', marginBottom: '3px' }}>Gönül & İlişki</div>
-                    <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>{item.card.love}</div>
+                    <div
+                      style={{
+                        backgroundColor: '#161322',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: '9px',
+                        padding: '10px 12px',
+                      }}
+                    >
+                      <div style={{ fontSize: '10px', color: '#d48770', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                        Gönül & İlişki
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>
+                        {activeDetailCard.card.love}
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        backgroundColor: '#161322',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: '9px',
+                        padding: '10px 12px',
+                      }}
+                    >
+                      <div style={{ fontSize: '10px', color: '#7ec2ad', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                        Yol & Karar
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>
+                        {activeDetailCard.card.path}
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', padding: '9px 11px' }}>
-                    <div style={{ fontSize: '10px', color: '#6fa894', fontWeight: 600, textTransform: 'uppercase', marginBottom: '3px' }}>Yol & Karar</div>
-                    <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>{item.card.path}</div>
+
+                  <div
+                    style={{
+                      backgroundColor: '#171423',
+                      borderLeft: '2px solid #d6b46c',
+                      padding: '9px 12px',
+                      borderRadius: '0 8px 8px 0',
+                      fontSize: '12.5px',
+                      color: '#cbd5e1',
+                    }}
+                  >
+                    <strong style={{ color: '#ead29c' }}>Kartın Sana Sorusu: </strong>
+                    {activeDetailCard.card.question}
                   </div>
-                </div>
 
-                <div style={{ backgroundColor: 'rgba(242, 239, 233, 0.03)', borderLeft: '2px solid #d6b46c', padding: '8px 11px', borderRadius: '0 8px 8px 0', fontSize: '12px', color: '#cbd5e1' }}>
-                  <strong style={{ color: '#ead29c' }}>Kartın Sana Sorusu: </strong>
-                  {item.card.question}
+                  {/* Üçlü Açılımda Hâlâ Kapalı Kart Varsa Sıradakini Seçme Daveti */}
+                  {spread === 'three' && unrevealedIndices.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: '14px',
+                        paddingTop: '12px',
+                        borderTop: '1px solid rgba(214, 180, 108, 0.2)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                      }}
+                    >
+                      <div style={{ fontSize: '12px', color: '#ead29c', fontStyle: 'italic', textAlign: 'center' }}>
+                        Sırada kapalı bekleyen kartını seç — şimdi hangisini açmak istersin?
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        {unrevealedIndices.map((nextIdx) => (
+                          <button
+                            key={nextIdx}
+                            type="button"
+                            onClick={() => handleRevealOneCard(nextIdx)}
+                            style={{
+                              padding: '9px 16px',
+                              borderRadius: '999px',
+                              border: 'none',
+                              backgroundColor: '#d6b46c',
+                              color: '#09080d',
+                              fontWeight: 700,
+                              fontSize: '12px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {POSITION_META_THREE[nextIdx].roman} · {POSITION_META_THREE[nextIdx].buttonText}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              )}
 
-            {/* Test Yönlendirme Köprüsü */}
-            <div
-              style={{
-                backgroundColor: 'rgba(212, 175, 55, 0.08)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
-                borderRadius: '12px',
-                padding: '14px',
-                textAlign: 'center',
-              }}
-            >
-              <p style={{ color: '#FFE699', fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 11px 0' }}>
-                Tarot kartın sana bugünün işaretini verdi. Şimdi kendi inanç ve dünya görüşünü de öğrenip bu ikisini harmanlamak ister misin?
-              </p>
+              {/* TÜM KARTLAR AÇILDIĞINDA TEST KÖPRÜSÜ */}
+              {allRevealed && !readingCardItem && (
+                <div
+                  className="kozmo-tarot-reveal-card"
+                  style={{
+                    backgroundColor: '#16131f',
+                    border: '1px solid rgba(214, 180, 108, 0.36)',
+                    borderRadius: '12px',
+                    padding: '15px',
+                    textAlign: 'center',
+                  }}
+                >
+                  <p style={{ color: '#FFE699', fontSize: '12.5px', lineHeight: 1.55, margin: '0 0 11px 0' }}>
+                    {spread === 'three'
+                      ? 'Geçmiş, şimdi ve gelecek kartlarının tüm mühürleri açıldı. Şimdi bu işaretleri kendi inancınla harmanlamak ister misin?'
+                      : 'Tarot kartın sana bugünün işaretini verdi. Şimdi kendi inanç ve dünya görüşünü de öğrenip bu ikisini harmanlamak ister misin?'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const first = selectedCards[0]?.card.name || 'Tarot Kartı';
+                      playTone(580, 'triangle', 0.2, soundEnabled);
+                      onStartBlendTest(`${first} Kartı`);
+                      onClose();
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      backgroundColor: '#d6b46c',
+                      border: 'none',
+                      borderRadius: '999px',
+                      color: '#09080d',
+                      fontWeight: 700,
+                      fontSize: '13px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Tarot Açılımını Kendi İnancınla Harmanla · 12 Soruluk Keşif
+                  </button>
+                </div>
+              )}
+
               <button
                 type="button"
-                onClick={() => {
-                  const first = drawn[0]?.card.name || 'Tarot Kartı';
-                  playTone(580, 'triangle', 0.2, soundEnabled);
-                  onStartBlendTest(`${first} Kartı`);
-                  onClose();
-                }}
+                disabled={readingSlot !== null}
+                onClick={() => resetDeck()}
                 style={{
                   width: '100%',
-                  padding: '12px 16px',
-                  backgroundColor: '#d6b46c',
-                  border: 'none',
+                  padding: '9px',
+                  backgroundColor: '#120f1c',
+                  border: '1px solid rgba(255,255,255,0.14)',
                   borderRadius: '999px',
-                  color: '#09080d',
-                  fontWeight: 700,
-                  fontSize: '13px',
-                  cursor: 'pointer',
+                  color: '#cbd5e1',
+                  fontSize: '12px',
+                  cursor: readingSlot !== null ? 'not-allowed' : 'pointer',
+                  opacity: readingSlot !== null ? 0.5 : 1,
                 }}
               >
-                Tarot Kartını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
+                Masaya Yeniden Kart Dağıt
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => resetDeck()}
-              style={{
-                width: '100%',
-                padding: '9px',
-                backgroundColor: 'transparent',
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: '999px',
-                color: '#cbd5e1',
-                fontSize: '12px',
-                cursor: 'pointer',
-              }}
-            >
-              Masaya Yeniden Kart Dağıt
-            </button>
-          </div>
-        )}
+          )}
         </div>
       </div>
     </div>
