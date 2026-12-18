@@ -270,6 +270,18 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
     playTone(540, 'sine', 0.2, soundEnabled);
   };
 
+  const permanentlyDeleteLastTrash = () => {
+    if (trash.length === 0) return;
+    const [, ...restTrash] = trash;
+    persistDreams(dreams, restTrash);
+    playTone(280, 'sine', 0.14, soundEnabled);
+  };
+
+  const emptyDreamTrash = () => {
+    persistDreams(dreams, []);
+    playTone(240, 'sine', 0.16, soundEnabled);
+  };
+
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5,4,8,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
       <div onClick={(e) => e.stopPropagation()}
@@ -513,40 +525,78 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
 
         {!isLoading && activeTab === 'archive' && (
           <div style={{ position: 'relative', zIndex: 2 }}>
-            {/* Yanlışlıkla silinen rüyayı geri alma çubuğu */}
+            {/* Yanlışlıkla silinen rüyayı geri alma veya kalıcı silme çubuğu */}
             {trash.length > 0 && (
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: '12px',
+                flexWrap: 'wrap',
+                gap: '10px',
                 backgroundColor: 'rgba(214, 180, 108, 0.09)',
                 border: '1px solid rgba(214, 180, 108, 0.35)',
                 borderRadius: '10px',
                 padding: '10px 14px',
                 marginBottom: '14px'
               }}>
-                <span style={{ fontSize: '12px', color: '#e2e8f0' }}>
+                <span style={{ fontSize: '12px', color: '#e2e8f0', flex: '1 1 180px', minWidth: 0 }}>
                   Silinen son rüya: <em>&ldquo;{trash[0].text.slice(0, 36)}{trash[0].text.length > 36 ? '...' : ''}&rdquo;</em>
+                  {trash.length > 1 ? ` (+${trash.length - 1} çöp)` : ''}
                 </span>
-                <button
-                  type="button"
-                  onClick={restoreLastDeleted}
-                  style={{
-                    backgroundColor: '#d6b46c',
-                    color: '#09080d',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 12px',
-                    fontSize: '11.5px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0
-                  }}
-                >
-                  Geri Al
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={restoreLastDeleted}
+                    style={{
+                      backgroundColor: '#d6b46c',
+                      color: '#09080d',
+                      border: 'none',
+                      borderRadius: '6px',
+                      padding: '6px 11px',
+                      fontSize: '11.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    Geri Al
+                  </button>
+                  <button
+                    type="button"
+                    onClick={permanentlyDeleteLastTrash}
+                    style={{
+                      backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                      color: '#fda4af',
+                      border: '1px solid rgba(244, 63, 94, 0.4)',
+                      borderRadius: '6px',
+                      padding: '6px 11px',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    Kalıcı Sil
+                  </button>
+                  {trash.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={emptyDreamTrash}
+                      style={{
+                        backgroundColor: 'transparent',
+                        color: '#94a3b8',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        borderRadius: '6px',
+                        padding: '6px 9px',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      Çöpü Boşalt
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 

@@ -194,6 +194,24 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
     } catch {}
   };
 
+  const permanentlyDeleteCoffeeHistory = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = history.filter((h) => h.id !== id);
+    setHistory(next);
+    try {
+      localStorage.setItem(COFFEE_HISTORY_KEY, JSON.stringify(next));
+    } catch {}
+    playTone(280, 'sine', 0.14, soundEnabled);
+  };
+
+  const clearAllCoffeeHistory = () => {
+    setHistory([]);
+    try {
+      localStorage.removeItem(COFFEE_HISTORY_KEY);
+    } catch {}
+    playTone(240, 'sine', 0.16, soundEnabled);
+  };
+
   const triggerSlotPicker = (slotId: AngleId) => {
     setActiveSlot(slotId);
     setErrorMsg('');
@@ -474,13 +492,38 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {history.map((item) => (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <button
-                      key={item.id}
                       type="button"
+                      onClick={clearAllCoffeeHistory}
+                      style={{
+                        backgroundColor: 'rgba(244, 63, 94, 0.12)',
+                        color: '#fda4af',
+                        border: '1px solid rgba(244, 63, 94, 0.35)',
+                        borderRadius: '6px',
+                        padding: '5px 10px',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Tüm Geçmişi Kalıcı Sil
+                    </button>
+                  </div>
+                  {history.map((item) => (
+                    <div
+                      key={item.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         setReading(item);
                         setTab('upload');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setReading(item);
+                          setTab('upload');
+                        }
                       }}
                       style={{
                         textAlign: 'left',
@@ -492,14 +535,32 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#d6b46c', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', fontSize: '11px', color: '#d6b46c', marginBottom: '5px', flexWrap: 'wrap' }}>
                         <span>{item.focus_label}</span>
-                        <span>{item.createdAt}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ color: '#94a3b8' }}>{item.createdAt}</span>
+                          <button
+                            type="button"
+                            onClick={(ev) => permanentlyDeleteCoffeeHistory(item.id, ev)}
+                            style={{
+                              backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                              color: '#fda4af',
+                              border: '1px solid rgba(244, 63, 94, 0.38)',
+                              borderRadius: '5px',
+                              padding: '2px 8px',
+                              fontSize: '10.5px',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Kalıcı Sil
+                          </button>
+                        </div>
                       </div>
                       <div style={{ fontSize: '12.5px', color: '#e2e8f0', lineHeight: 1.45 }}>
                         {item.summary.slice(0, 130)}...
                       </div>
-                    </button>
+                    </div>
                   ))}
                 </div>
               )}
