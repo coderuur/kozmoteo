@@ -31,9 +31,9 @@ const PORTAL_META: Record<
     stages: ['Fincan çalkalanıyor...', 'Ters çevrildi, niyet tut...', 'Fincan açılıyor...'],
   },
   tarot: {
-    durationMs: 1800,
+    durationMs: 1950,
     title: 'Tarot Falı',
-    stages: ['22 Büyük Arkana karılıyor...', 'Kartlar seçimin için diziliyor...'],
+    stages: ['Kızıl kadife perde aralanıyor...', 'Falcı kartları masaya seriyor...'],
   },
 };
 
@@ -300,58 +300,73 @@ export const PortalTransitionOverlay: React.FC<PortalTransitionOverlayProps> = (
         )}
 
         {kind === 'tarot' && (
-          <svg width="260" height="200" viewBox="0 0 260 200" fill="none" aria-hidden="true">
-            <defs>
-              <radialGradient id="ritualTarotAura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(214, 180, 108, 0.28)" />
-                <stop offset="100%" stopColor="rgba(214, 180, 108, 0)" />
-              </radialGradient>
-            </defs>
-            <circle cx="130" cy="100" r="84" fill="url(#ritualTarotAura)" />
+          <div style={{ position: 'relative', width: '280px', height: '210px', overflow: 'hidden', borderRadius: '14px', border: '1px solid rgba(214, 180, 108, 0.35)', background: 'radial-gradient(circle at 50% 42%, rgba(122, 24, 38, 0.35) 0%, rgba(11, 8, 16, 0.96) 72%)' }}>
+            {/* Kızıl Kadife Sirk Çadırı Perdeleri (Ortadan Yavaşça Aralanır) */}
+            <div className="kozmo-lotm-curtain-left" aria-hidden="true" />
+            <div className="kozmo-lotm-curtain-right" aria-hidden="true" />
+            {/* Alttan Süzülen Gri Sis Katmanı */}
+            <div className="kozmo-lotm-fog-layer" aria-hidden="true" />
 
-            {/* 5 Kartlık Gerçek Karıştırma & Yelpaze Dizilimi */}
-            {[
-              { cls: 'kozmo-tarot-c1', sym: 'moon' },
-              { cls: 'kozmo-tarot-c2', sym: 'star' },
-              { cls: 'kozmo-tarot-c3', sym: 'sun' },
-              { cls: 'kozmo-tarot-c4', sym: 'star' },
-              { cls: 'kozmo-tarot-c5', sym: 'moon' },
-            ].map((item, idx) => (
-              <g key={idx} className={item.cls} style={{ transformOrigin: '130px 155px' }}>
-                <rect
-                  x="104"
-                  y="44"
-                  width="52"
-                  height="90"
-                  rx="7"
-                  fill="#171324"
-                  stroke="#ead29c"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="110"
-                  y="50"
-                  width="40"
-                  height="78"
-                  rx="3.5"
-                  stroke="rgba(214, 180, 108, 0.45)"
-                  strokeWidth="0.9"
-                />
-                {item.sym === 'sun' && (
-                  <>
-                    <circle cx="130" cy="89" r="9" stroke="#ead29c" strokeWidth="1.2" fill="rgba(234, 210, 156, 0.14)" />
-                    <path d="M130 74V78M130 100V104M115 89H119M141 89H145" stroke="#d6b46c" strokeWidth="1.1" />
-                  </>
-                )}
-                {item.sym === 'moon' && (
-                  <path d="M134 78 A10 10 0 1 0 134 100 A7.5 7.5 0 1 1 134 78 Z" stroke="#d6b46c" strokeWidth="1.2" />
-                )}
-                {item.sym === 'star' && (
-                  <polygon points="130,76 133,85 142,89 133,93 130,102 127,93 118,89 127,85" stroke="#ead29c" strokeWidth="1.1" />
-                )}
+            <svg width="280" height="210" viewBox="0 0 260 200" fill="none" aria-hidden="true" style={{ position: 'relative', zIndex: 2 }}>
+              <defs>
+                <radialGradient id="ritualTarotAura" cx="50%" cy="46%" r="52%">
+                  <stop offset="0%" stopColor="rgba(234, 178, 92, 0.34)" />
+                  <stop offset="55%" stopColor="rgba(148, 32, 46, 0.16)" />
+                  <stop offset="100%" stopColor="rgba(148, 32, 46, 0)" />
+                </radialGradient>
+              </defs>
+              <circle cx="130" cy="96" r="88" fill="url(#ritualTarotAura)" />
+
+              {/* Viktoryen Gaz Lambası / Mum Alevi Işıltısı */}
+              <g className="kozmo-lotm-candle-flicker" style={{ transformOrigin: '130px 26px' }}>
+                <path d="M130 12 C135 20, 134 28, 130 31 C126 28, 125 20, 130 12 Z" fill="#ffd98a" />
+                <circle cx="130" cy="24" r="14" fill="rgba(255, 200, 105, 0.16)" />
               </g>
-            ))}
-          </svg>
+
+              {/* 5 Kartlık Viktoryen Okült Karıştırma & Yelpaze Dizilimi */}
+              {[
+                { cls: 'kozmo-tarot-c1', sym: 'moon' },
+                { cls: 'kozmo-tarot-c2', sym: 'star' },
+                { cls: 'kozmo-tarot-c3', sym: 'sun' },
+                { cls: 'kozmo-tarot-c4', sym: 'star' },
+                { cls: 'kozmo-tarot-c5', sym: 'moon' },
+              ].map((item, idx) => (
+                <g key={idx} className={item.cls} style={{ transformOrigin: '130px 158px' }}>
+                  <rect
+                    x="104"
+                    y="46"
+                    width="52"
+                    height="90"
+                    rx="6"
+                    fill="#1b0e17"
+                    stroke="#ead29c"
+                    strokeWidth="1.5"
+                  />
+                  <rect
+                    x="110"
+                    y="52"
+                    width="40"
+                    height="78"
+                    rx="3"
+                    stroke="rgba(214, 180, 108, 0.5)"
+                    strokeWidth="0.9"
+                  />
+                  {item.sym === 'sun' && (
+                    <>
+                      <circle cx="130" cy="91" r="9" stroke="#ead29c" strokeWidth="1.2" fill="rgba(234, 210, 156, 0.16)" />
+                      <path d="M130 76V80M130 102V106M115 91H119M141 91H145" stroke="#d6b46c" strokeWidth="1.1" />
+                    </>
+                  )}
+                  {item.sym === 'moon' && (
+                    <path d="M134 80 A10 10 0 1 0 134 102 A7.5 7.5 0 1 1 134 80 Z" stroke="#d6b46c" strokeWidth="1.2" />
+                  )}
+                  {item.sym === 'star' && (
+                    <polygon points="130,78 133,87 142,91 133,95 130,104 127,95 118,91 127,87" stroke="#ead29c" strokeWidth="1.1" />
+                  )}
+                </g>
+              ))}
+            </svg>
+          </div>
         )}
 
         <div className="kozmo-serif kozmo-ritual-title">{meta.title}</div>

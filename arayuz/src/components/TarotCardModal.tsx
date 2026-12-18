@@ -601,15 +601,38 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           maxHeight: '92vh',
           overflowY: 'auto',
           overflowX: 'hidden',
-          backgroundColor: '#0d0d12',
-          border: '1px solid rgba(212, 175, 55, 0.42)',
+          background: 'radial-gradient(circle at 50% 18%, rgba(88, 18, 30, 0.36) 0%, #100b14 55%, #09070d 100%)',
+          border: '1px solid rgba(212, 175, 55, 0.48)',
           borderRadius: '16px',
           padding: '22px 18px',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
+          boxShadow: '0 25px 65px rgba(0, 0, 0, 0.9), inset 0 0 42px rgba(72, 12, 22, 0.35)',
           position: 'relative',
           boxSizing: 'border-box',
         }}
       >
+        {/* Sirk Çadırı Kızıl Kadife Köşe Perdeleri + Titreyen Viktoryen Mum + Alttan Süzülen Gri Sis */}
+        <div className="kozmo-modal-ambient" style={{ bottom: 0 }} aria-hidden="true">
+          <svg width="100%" height="220" viewBox="0 0 660 220" fill="none" preserveAspectRatio="none">
+            {/* Sol Kızıl Kadife Perde Kıvrımı */}
+            <path d="M0 0 H148 C116 56, 74 114, 0 158 Z" fill="rgba(76, 14, 26, 0.72)" />
+            <path d="M148 0 C116 56, 74 114, 0 158" stroke="rgba(214, 180, 108, 0.45)" strokeWidth="1.4" />
+            <path d="M108 0 C82 48, 48 92, 0 124" stroke="rgba(34, 6, 12, 0.75)" strokeWidth="2" />
+            {/* Sağ Kızıl Kadife Perde Kıvrımı */}
+            <path d="M660 0 H512 C544 56, 586 114, 660 158 Z" fill="rgba(76, 14, 26, 0.72)" />
+            <path d="M512 0 C544 56, 586 114, 660 158" stroke="rgba(214, 180, 108, 0.45)" strokeWidth="1.4" />
+            <path d="M552 0 C578 48, 612 92, 660 124" stroke="rgba(34, 6, 12, 0.75)" strokeWidth="2" />
+            {/* Sol Üstte Titreyen Viktoryen Mum & Sıcak Gaz Lambası Işığı */}
+            <g className="kozmo-lotm-candle-flicker" style={{ transformOrigin: '38px 34px' }}>
+              <circle cx="38" cy="34" r="24" fill="rgba(255, 198, 102, 0.14)" />
+              <path d="M38 18 C43 26, 42 35, 38 38 C34 35, 33 26, 38 18 Z" fill="#ffd98a" />
+              <path d="M38 24 C40 28, 40 33, 38 35 C36 33, 36 28, 38 24 Z" fill="#fff7dd" />
+            </g>
+            <rect x="33" y="38" width="10" height="22" rx="2" fill="#e8dcc8" fillOpacity="0.72" />
+            <path d="M28 60 H48" stroke="#d6b46c" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <div className="kozmo-lotm-fog-layer" />
+        </div>
+
         <button
           type="button"
           onClick={() => {
@@ -621,9 +644,10 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             position: 'absolute',
             top: '14px',
             right: '16px',
+            zIndex: 5,
             background: 'transparent',
             border: 'none',
-            color: '#94a3b8',
+            color: '#cbd5e1',
             fontSize: '20px',
             cursor: 'pointer',
             padding: '4px 8px',
@@ -633,17 +657,20 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           ✕
         </button>
 
-        <div style={{ textAlign: 'center', marginBottom: '12px', paddingRight: '20px' }}>
+        <div style={{ position: 'relative', zIndex: 2 }}>
+        <div style={{ textAlign: 'center', marginBottom: '12px', padding: '0 24px' }}>
           <span style={{ fontSize: '10.5px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
-            22 BÜYÜK ARKANA · DAİRE TAROT MASASI
+            KIZIL ÇADIR · 22 BÜYÜK ARKANA
           </span>
           <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: 'clamp(20px, 5vw, 24px)', margin: '4px 0 3px 0', fontWeight: 500 }}>
             Kozmos Tarot Falı
           </h3>
-          <p style={{ color: '#94a3b8', fontSize: '12px', margin: 0, lineHeight: 1.45 }}>
+          <p style={{ color: '#cbd5e1', fontSize: '12px', margin: 0, lineHeight: 1.45, fontStyle: 'italic' }}>
             {isDealing
-              ? `Bilge falcı kartları daire masaya yavaş yavaş dağıtıyor (${dealtCount}/${CIRCLE_CARD_COUNT})...`
-              : `Kartlar hazır — masadan içinden geçen ${neededCount - pickedOrder.length} kartı seç (${pickedOrder.length}/${neededCount}).`}
+              ? `Falcı mum ışığında kartları masaya yavaş yavaş diziyor (${dealtCount}/${CIRCLE_CARD_COUNT})...`
+              : spread === 'three' && pickedOrder.length < 3
+              ? `${pickedOrder.length + 1}. Kartını seç: ${['Geçmişin', 'Şu Anki Halin', 'Yakın Geleceğin'][pickedOrder.length]} (${pickedOrder.length}/3)`
+              : `Kartlar hazır — masadan içinden geçen kartı seç (${pickedOrder.length}/${neededCount}).`}
           </p>
         </div>
 
@@ -695,37 +722,43 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
         </div>
 
         {isInterpreting && pendingDrawn ? (
-          /* 2.2 SANİYELİK "TAROTUNA BAKILIYOR" ARA SEKANSI */
+          /* 2.8 SANİYELİK LORD OF THE MYSTERIES GRİ SİS & TAROT OKUMASI ARA SEKANSI */
           <div
             style={{
-              minHeight: '320px',
+              position: 'relative',
+              overflow: 'hidden',
+              minHeight: '340px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              padding: '26px 14px',
+              padding: '28px 14px',
               borderRadius: '14px',
-              background: 'radial-gradient(circle at 50% 45%, rgba(214, 180, 108, 0.14) 0%, rgba(12, 10, 19, 0.9) 70%)',
-              border: '1px solid rgba(214, 180, 108, 0.34)',
+              background: 'radial-gradient(circle at 50% 45%, rgba(164, 174, 198, 0.2) 0%, rgba(42, 14, 24, 0.55) 48%, rgba(10, 9, 15, 0.96) 80%)',
+              border: '1px solid rgba(214, 180, 108, 0.42)',
             }}
           >
-            {/* Dönen Altın Halka + Seçilen Kart Sembol(ler)i */}
-            <div style={{ position: 'relative', width: '164px', height: '164px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+            {/* Yükselen Gri Sis (Gray Fog) Dalgası */}
+            <div className="kozmo-lotm-gray-fog-surge" aria-hidden="true" />
+
+            {/* Dönen Viktoryen Okült Mühür + Seçilen Kart(lar) */}
+            <div style={{ position: 'relative', zIndex: 2, width: '176px', height: '176px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
               <svg
-                width="164"
-                height="164"
-                viewBox="0 0 164 164"
+                width="176"
+                height="176"
+                viewBox="0 0 176 176"
                 fill="none"
                 aria-hidden="true"
                 className="kozmo-anim-spiral-ccw"
                 style={{ position: 'absolute', inset: 0 }}
               >
-                <circle cx="82" cy="82" r="74" stroke="rgba(214, 180, 108, 0.42)" strokeWidth="1.2" strokeDasharray="5 5" />
-                <circle cx="82" cy="82" r="56" stroke="rgba(234, 210, 156, 0.28)" strokeWidth="0.9" />
-                <circle cx="82" cy="8" r="3" fill="#ead29c" />
-                <circle cx="156" cy="82" r="2.2" fill="#d6b46c" />
-                <circle cx="8" cy="82" r="2.2" fill="#d6b46c" />
+                <circle cx="88" cy="88" r="80" stroke="rgba(214, 180, 108, 0.52)" strokeWidth="1.2" strokeDasharray="5 4" />
+                <circle cx="88" cy="88" r="62" stroke="rgba(200, 208, 224, 0.35)" strokeWidth="0.9" />
+                <polygon points="88,12 106,70 164,88 106,106 88,164 70,106 12,88 70,70" stroke="rgba(214, 180, 108, 0.22)" strokeWidth="0.9" />
+                <circle cx="88" cy="8" r="3" fill="#ead29c" />
+                <circle cx="168" cy="88" r="2.4" fill="#c97a63" />
+                <circle cx="8" cy="88" r="2.4" fill="#d6b46c" />
               </svg>
 
               <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
@@ -736,9 +769,9 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                     style={{
                       padding: '10px 8px',
                       borderRadius: '10px',
-                      backgroundColor: 'rgba(20, 16, 32, 0.95)',
-                      border: '1px solid rgba(234, 210, 156, 0.6)',
-                      boxShadow: '0 8px 22px rgba(0, 0, 0, 0.55)',
+                      backgroundColor: 'rgba(26, 12, 20, 0.95)',
+                      border: '1.5px solid rgba(234, 210, 156, 0.72)',
+                      boxShadow: '0 10px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(214, 180, 108, 0.22)',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -757,21 +790,21 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
               </div>
             </div>
 
-            <div className="kozmo-serif" style={{ color: '#FFE699', fontSize: '20px', marginBottom: '6px' }}>
+            <div className="kozmo-serif" style={{ position: 'relative', zIndex: 2, color: '#FFE699', fontSize: '21px', marginBottom: '6px', letterSpacing: '0.5px' }}>
               Tarotuna Bakılıyor...
             </div>
-            <p style={{ color: '#cbd5e1', fontSize: '13px', fontStyle: 'italic', margin: '0 0 18px 0', minHeight: '20px' }}>
+            <p style={{ position: 'relative', zIndex: 2, color: '#e2e8f0', fontSize: '13px', fontStyle: 'italic', margin: '0 0 18px 0', minHeight: '20px' }}>
               {interpretStep === 0
                 ? pendingDrawn.length === 1
-                  ? `${pendingDrawn[0].card.name} kartının kadim sembolleri okunuyor...`
-                  : 'Seçtiğin 3 kart arasındaki gizli bağ okunuyor...'
+                  ? `Kızıl çadırın sessizliğinde ${pendingDrawn[0].card.name} kartının mührü açılıyor...`
+                  : 'Kızıl çadırın sessizliğinde seçtiğin 3 kartın mührü açılıyor...'
                 : interpretStep === 1
-                ? 'Kartların senin niyetinle kurduğu yankı çözümleniyor...'
-                : 'Tarot yorumun hazır, perde aralanıyor...'}
+                ? 'Gri sisin ardındaki kadim semboller belirginleşiyor...'
+                : 'Kaderin işareti okundu, yorumun hazırlanıyor...'}
             </p>
 
-            {/* 2.2 Saniyelik Altın İlerleme Şeridi */}
-            <div style={{ width: 'min(260px, 82%)', height: '4px', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: '999px', overflow: 'hidden' }}>
+            {/* 2.8 Saniyelik Altın İlerleme Şeridi */}
+            <div style={{ position: 'relative', zIndex: 2, width: 'min(260px, 82%)', height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', overflow: 'hidden' }}>
               <div className="kozmo-tarot-interpret-bar" />
             </div>
           </div>
@@ -1070,6 +1103,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             </button>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
