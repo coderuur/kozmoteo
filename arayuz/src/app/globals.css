@@ -171,7 +171,7 @@ h3,
 
 .kozmo-pretest-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
   border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
@@ -275,20 +275,16 @@ h3,
   }
 
   .kozmo-pretest-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: 1fr !important;
   }
 
   .kozmo-pretest-item {
-    border-right: 1px solid var(--border-hairline) !important;
-    border-bottom: 1px solid var(--border-hairline) !important;
-    padding: 10px 11px !important;
-  }
-
-  .kozmo-pretest-item:nth-child(2n) {
     border-right: none !important;
+    border-bottom: 1px solid var(--border-hairline) !important;
+    padding: 11px 14px !important;
   }
 
-  .kozmo-pretest-item:nth-last-child(-n + 2) {
+  .kozmo-pretest-item:last-child {
     border-bottom: none !important;
   }
 

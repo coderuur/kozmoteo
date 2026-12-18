@@ -9,6 +9,8 @@ interface TarotCardDef {
   archetype: string;
   upright: string;
   reversed: string;
+  love: string;
+  path: string;
   question: string;
   symbol: 'sun' | 'moon' | 'star' | 'wheel' | 'eye' | 'scales' | 'tower' | 'key';
 }
@@ -18,8 +20,10 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     numeral: '0',
     name: 'Deli (Yolcu)',
     archetype: 'Cesur Başlangıç',
-    upright: 'Elinde kesin bir harita olmadan yola çıkma cesareti. Bilmediğin bir kapıyı aralamak için düşündüğünden daha hazırsın.',
-    reversed: 'Aşırı temkin ya da plansız acele seni yerinde saydırıyor olabilir; küçük ama bilinçli bir adım yeter.',
+    upright: 'Elinde kesin bir harita olmadan yola çıkma cesareti. Bilmediğin bir kapıyı aralamak için sandığından çok daha hazırsın.',
+    reversed: 'Fazla düşünmek ya da plansız acele seni yerinde saydırıyor olabilir; küçük ama bilinçli bir adım atmak yeter.',
+    love: 'Önyargıları bıraktığında beklenmedik, doğal ve taze bir yakınlık kapını çalabilir.',
+    path: 'Yeni bir fikir, proje ya da yön değişikliği için mükemmel bir başlangıç enerjisi.',
     question: 'Hangi konuda fazla düşünmeyi bırakıp ilk adımı atsan her şey hafifler?',
     symbol: 'star',
   },
@@ -27,8 +31,10 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     numeral: 'I',
     name: 'Büyücü',
     archetype: 'İrade ve Beceri',
-    upright: 'İhtiyacın olan malzeme dışarıda değil, zaten elinde. Fikrini somut bir eyleme dönüştürme gücü sende toplanıyor.',
+    upright: 'İhtiyacın olan malzeme dışarıda değil, zaten elinde. Fikrini somut bir eyleme dönüştürme gücü bugün sende toplanıyor.',
     reversed: 'Potansiyelini dağıtmamaya dikkat et; aynı anda her şeye yetişmek yerine tek bir işe odaklan.',
+    love: 'Açık iletişim ve özgüvenli bir ilk adım, aradaki belirsizliği hızla çözecek.',
+    path: 'Yeteneklerini sergilemek ve yarım kalan bir işi bitirmek için çok güçlü bir dönem.',
     question: 'Elindeki hangi yeteneği küçümsediğin için kenarda bekletiyorsun?',
     symbol: 'key',
   },
@@ -38,6 +44,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Sessiz Sezgi',
     upright: 'Görünenin ardındaki gerçeği mantıktan önce kalbin fark ediyor. Bugün konuşmaktan çok gözlemlemek sana çok şey kazandırır.',
     reversed: 'İç sesini bastırıp sadece başkalarının gürültülü fikirlerine kulak veriyorsun; biraz sessizliğe çekil.',
+    love: 'Söylenmeyenlerin ardındaki hissi okuyorsun; acele etmeden zaman tanı.',
+    path: 'Henüz tüm taşlar yerine oturmadı; bir-iki gün daha gözlem yapmak seni hatadan korur.',
     question: 'Zaten içten içe cevabını bildiğin ama kabul etmekte zorlandığın şey ne?',
     symbol: 'moon',
   },
@@ -47,6 +55,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Bereket ve Özen',
     upright: 'Üretkenlik, sıcaklık ve büyüme dönemi. Emek verdiğin bir iş ya da ilişki doğal bir olgunluğa ulaşıyor.',
     reversed: 'Başkalarını beslerken kendi enerjini ihmal etmiş olabilirsin; kendine özen göstermek bencillik değildir.',
+    love: 'Şefkat, sıcaklık ve karşılıklı değer görme duygusu belirgin şekilde güçleniyor.',
+    path: 'Sabırla büyüttüğün bir çalışmadan somut ve keyifli bir karşılık alma zamanı.',
     question: 'Bugün hayatında neye biraz daha sabır ve şefkat versen yeşerir?',
     symbol: 'sun',
   },
@@ -56,6 +66,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Düzen ve Sınır',
     upright: 'Sağlam bir omurga, net sınırlar ve kararlı duruş zamanı. Dağınık kalan bir meseleyi kendi kuralınla düzene sokabilirsin.',
     reversed: 'Her şeyi katı bir kontrol altında tutma isteği ilişkilerini ya da zihnini gereksiz yere sertleştirebilir.',
+    love: 'Güven veren, sözünün arkasında duran net bir tavır bağını sağlamlaştırır.',
+    path: 'Planlı hareket etmek ve dağınık işleri sıraya koymak sana büyük rahatlık getirir.',
     question: 'Nerede sağlam bir sınır çizmen, nerede biraz esnemen gerekiyor?',
     symbol: 'scales',
   },
@@ -65,6 +77,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Kadim Bilgi ve Rehberlik',
     upright: 'Bir öğretmenden, güvendiğin bir dosttan ya da köklü bir deneyimden alacağın fikir yolunu aydınlatacak.',
     reversed: 'Sırf herkes öyle yapıyor diye sürdürdüğün bir alışkanlığı sorgulama vakti gelmiş olabilir.',
+    love: 'Ortak değerler ve uzun vadeli güven, geçici heyecandan daha fazla önem kazanıyor.',
+    path: 'Bir bilene danışmak ya da köklü bir yönteme dönmek işini hızlandıracak.',
     question: 'Sana ait olan değer hangisi, yalnızca alışkanlıktan taşıdığın hangisi?',
     symbol: 'key',
   },
@@ -74,6 +88,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Gönül Seçimi',
     upright: 'Yalnızca romantik bir yakınlık değil, kalbinle aklının aynı yönde buluştuğu dürüst bir seçim anı.',
     reversed: 'İki seçenek arasında kararsız kalmak enerjini bölüyor; neyi istediğin kadar neyi istemediğini de netleştir.',
+    love: 'Karşılıklı çekim, samimi bir konuşma veya ilişkide önemli bir netleşme kapıda.',
+    path: 'İki yol arasında kaldığında sadece mantıklı olanı değil, içine sineni de hesaba kat.',
     question: 'Korku yerine samimiyetle seçsen bugün hangi yöne dönerdin?',
     symbol: 'sun',
   },
@@ -83,6 +99,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Kararlı İlerleyiş',
     upright: 'Zıt duyguları aynı dizginde toplayıp ileri gitme gücü. Kararsızlığı geride bıraktığın an hızla yol alacaksın.',
     reversed: 'Hızlanmak isterken yönü kaçırma; önce nereye gitmek istediğinden emin ol, sonra gaza bas.',
+    love: 'İlişkide durgunluk bitiyor; ortak bir karar ya da net bir adım öne çıkıyor.',
+    path: 'Ertelediğin hedefe odaklandığında engeller beklediğinden hızlı aşılacak.',
     question: 'Seni ileri taşıyacak net karar hangisi?',
     symbol: 'wheel',
   },
@@ -92,6 +110,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Yumuşak Cesaret',
     upright: 'Gerçek güç bağırmak değil, fırtınanın ortasında sakin kalabilmektir. Nazik ama sarsılmaz tavrın her kapıyı açacak.',
     reversed: 'Kendine olan güvenin geçici olarak yorulmuş olabilir; bugüne kadar aştığın zorlukları hatırla.',
+    love: 'Sabır ve anlayış, gergin bir anı sıcak bir yakınlığa çevirebilir.',
+    path: 'Zor bir görevde panik yerine sakin soğukkanlılığınla fark yaratacaksın.',
     question: 'Zorlandığın bir durumda sertleşmek yerine sakin kalsan ne değişir?',
     symbol: 'sun',
   },
@@ -101,6 +121,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'İçsel Fener',
     upright: 'Kalabalıktan kısa bir mola alıp kendi fenerinin ışığında düşünme zamanı. Aradığın cevap dışarıdaki onayda değil.',
     reversed: 'Kendini fazla izole edip güvendiğin insanlardan uzaklaşma; yalnızlık dinlendirir ama duvar örmesin.',
+    love: 'Kendi duygularını netleştirmek için kısa bir içe dönüş sana çok iyi gelecek.',
+    path: 'Gürültüden uzaklaşıp tek başına derinlemesine çalıştığında en iyi fikrini bulacaksın.',
     question: 'Kendi başına kaldığında zihninde en çok hangi soru beliriyor?',
     symbol: 'eye',
   },
@@ -110,6 +132,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Döngü ve Fırsat',
     upright: 'Hayatın rüzgârı yön değiştiriyor. Beklenmedik bir rastlantı ya da zamanlama lehine işleyebilir; esnek kal.',
     reversed: 'Aynı döngüyü tekrar ettiğini hissediyorsan, bu kez küçük de olsa farklı bir tepki vererek çarkı kırabilirsin.',
+    love: 'Sürpriz bir karşılaşma ya da akışta beklenmedik bir dönüm noktası yaşanabilir.',
+    path: 'Önüne çıkan beklenmedik bir fırsatı "şimdi sırası değil" diye hemen eleme.',
     question: 'Değişime direnmek yerine onu fırsat gibi görsen önüne ne açılır?',
     symbol: 'wheel',
   },
@@ -119,6 +143,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Dürüst Denge',
     upright: 'Neden-sonuç dengesi yerini buluyor. Kendine ve karşındakine karşı tamamen dürüst olduğunda ferahlayacaksın.',
     reversed: 'Bir konuda kendini ya fazla suçluyorsun ya da payına düşen sorumluluğu erteliyorsun; teraziyi dengele.',
+    love: 'Emek ve ilgi dengesini açıkça konuşmak ilişkinize ferahlık getirecek.',
+    path: 'Resmî bir karar, sözleşme ya da değerlendirmede hakkaniyetli bir sonuç yakın.',
     question: 'Şu an kendine karşı tam anlamıyla dürüst müsün?',
     symbol: 'scales',
   },
@@ -128,6 +154,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Ters Açıdan Bakış',
     upright: 'Zorlamak yerine kısa bir duraklama ve olaylara bambaşka bir açıdan bakma zamanı. Beklemek bazen en akıllı hamledir.',
     reversed: 'Artık işlevi bitmiş bir bekleyişi uzatıyorsun; küçük bir hamleyle düğümü çözebilirsin.',
+    love: 'Karşındakinin penceresinden bakmayı denediğinde kilitli bir konu kendiliğinden yumuşar.',
+    path: 'Şu an zorla itmek yerine stratejini tazelemek sana zaman kazandırır.',
     question: 'Bu olaya tam tersi bir pencereden baksan ne görürsün?',
     symbol: 'eye',
   },
@@ -137,6 +165,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Eski Kabuğu Bırakmak',
     upright: 'Bir dönem doğal olarak kapanıyor ki yenisine yer açılsın. Korkutucu görünen bitiş, aslında büyük bir tazelenmedir.',
     reversed: 'Zamanı dolmuş bir alışkanlığa ya da hatıraya tutunmak yeni başlangıcı geciktiriyor.',
+    love: 'Eski kalıpları geride bırakıp daha sahici ve olgun bir faza geçiş zamanı.',
+    path: 'Sana artık dar gelen bir düzeni yenilemekten çekinme; arkası ferah.',
     question: 'Artık sana dar gelen hangi eski kabuğu bırakmaya hazırsın?',
     symbol: 'moon',
   },
@@ -146,6 +176,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Orta Yol ve Simya',
     upright: 'Aşırılıkların yatıştığı, zıt yanlarının uyum bulduğu sakin bir dönem. Sabır ve ölçülülük en büyük müttefikin.',
     reversed: 'Ritim biraz kaymış; uyku, çalışma ya da duygusal yük tarafında ölçüyü yeniden kurma zamanı.',
+    love: 'Sakin, uyumlu ve birbirini yormayan bir ritim yakalamaya çok yakınsın.',
+    path: 'İki farklı fikri ya da becerini birleştirerek çok özgün bir sonuç çıkarabilirsin.',
     question: 'Hayatında hangi iki uç arasında sağlıklı bir orta nokta kurabilirsin?',
     symbol: 'scales',
   },
@@ -155,6 +187,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Bağımlılıkla Yüzleşme',
     upright: 'Seni içeriden bağlayan bir alışkanlığı, korkuyu ya da sağlıksız beklentiyi fark etme anı. Fark etmek özgürlüğün yarısıdır.',
     reversed: 'Eski bir zinciri kırmaya çok yakınsın; seni küçülten bir kalıptan sessizce uzaklaşıyorsun.',
+    love: 'Kıskançlık, inat veya kontrol refleksi yerine açık güveni seçmek bağı kurtarır.',
+    path: 'Sırf konfor ya da korku yüzünden katlandığın bir yükü yeniden değerlendir.',
     question: 'Seni özgürleştirmek yerine tüketen hangi alışkanlığa "yeter" diyebilirsin?',
     symbol: 'tower',
   },
@@ -164,6 +198,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Ani Aydınlanma',
     upright: 'Sağlam olmayan bir varsayım yıkılıyor ama arkasından berrak bir gökyüzü açılıyor. Gerçek, sahte konfordan iyidir.',
     reversed: 'Kaçınılmaz bir değişikliği ertelemek gerginliği artırıyor; küçük adımlarla kendin yenile.',
+    love: 'Halı altına süpürülen bir gerçek ortaya çıkabilir — kısa süreli sarsıntı uzun vadeli rahatlık getirir.',
+    path: 'Eski plan bozulursa panikleme; yeni kurulacak zemin çok daha sağlam olacak.',
     question: 'Yıkılmasından korktuğun şey gerçekten seni koruyor mu, yoksa sıkıştırıyor mu?',
     symbol: 'tower',
   },
@@ -173,6 +209,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Umut ve Şifa',
     upright: 'Yorucu bir sürecin ardından gelen duru nefes, ilham ve sessiz umut. Yönün doğru; kalbin yeniden ferahlıyor.',
     reversed: 'İnancın biraz yorulmuş ama ışık sönmedi; küçük bir güzelliğe tutunmak enerjini hızla toplar.',
+    love: 'Kalbindeki kırgınlıklar iyileşiyor; samimi ve huzurlu bir bağ güçleniyor.',
+    path: 'İlhamın yüksek — uzun vadeli bir hayalin için umut verici bir işaret geliyor.',
     question: 'Seni yeniden heyecanlandıran ve iyileştiren o küçük umut ne?',
     symbol: 'star',
   },
@@ -182,6 +220,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Bilinçaltı ve Sis',
     upright: 'Her şey henüz tam net değil; gölgeleri olduğundan büyük görme. Sezgin güçlü ama kesin yargı için sabahı bekle.',
     reversed: 'Kafandaki sis dağılmaya başlıyor; belirsiz kalan bir detay yakında aydınlanacak.',
+    love: 'Varsayımlar yerine açıkça sormak, gereksiz kuruntuların önüne geçecek.',
+    path: 'Eksik bilgiyle acele imza veya karar verme; birkaç gün içinde tablo netleşir.',
     question: 'Şu an hissettiğin şey gerçek bir işaret mi, yoksa yorgun bir kuruntu mu?',
     symbol: 'moon',
   },
@@ -191,6 +231,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Berraklık ve Neşe',
     upright: 'Açıklık, samimiyet ve canlı bir ferahlama. Gizli kalan şeyler gün ışığına çıkıyor; kendin olmanın tadını çıkar.',
     reversed: 'Güzel gelişmeleri küçümseme eğilimine dikkat et; küçük başarılarını da kutlamayı hak ediyorsun.',
+    love: 'Sıcak, neşeli ve içini açan çok güzel bir dönemdesin.',
+    path: 'Emeğinin görünür olduğu, yüz güldüren net bir başarı ya da güzel haber yakın.',
     question: 'Bugün yüzünü güldüren en sade şey ne?',
     symbol: 'sun',
   },
@@ -200,6 +242,8 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'İçsel Çağrı',
     upright: 'Geçmişi affedip yeni bir sayfaya geçme çağrısı. Artık seni büyüten seçimlere yöneliyorsun.',
     reversed: 'Kendini eski hatalarınla yargılamayı bırak; öğrendiğin ders sana yeter, yükü bırak.',
+    love: 'Geçmişten gelen bir konu ya da his nihayet barışçıl biçimde çözüme kavuşuyor.',
+    path: 'Kendini yeniden konumlandıracağın, taze bir yön belirleyeceğin uyanış anı.',
     question: 'Eski bir defteri huzurla kapatsan enerjin nereye akardı?',
     symbol: 'eye',
   },
@@ -209,10 +253,30 @@ const MAJOR_ARCANA: TarotCardDef[] = [
     archetype: 'Tamamlanma ve Bütünlük',
     upright: 'Uzun bir döngünün olgunlukla tamamlanması. Emeğinin birleştiği, kendini daha bütün hissettiğin bir eşik.',
     reversed: 'Son bir küçük ayrıntı tamamlanmayı bekliyor; yarım kalan o son adımı atınca ferahlayacaksın.',
+    love: 'İlişkinde ya da kendi içinde derin bir tamamlanma ve huzur hissi yerleşiyor.',
+    path: 'Başladığın bir süreci başarıyla kapatıp daha geniş bir ufka geçme zamanı.',
     question: 'Tamamlamaya çok yaklaştığın ama son dokunuşu bekleyen konu ne?',
     symbol: 'wheel',
   },
 ];
+
+function cryptoRandomInt(maxExclusive: number): number {
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    const buf = new Uint32Array(1);
+    window.crypto.getRandomValues(buf);
+    return buf[0] % maxExclusive;
+  }
+  return Math.floor(Math.random() * maxExclusive);
+}
+
+function createShuffledDeck(): number[] {
+  const arr = MAJOR_ARCANA.map((_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = cryptoRandomInt(i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 interface DrawnCard {
   card: TarotCardDef;
@@ -277,9 +341,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 }) => {
   const [spread, setSpread] = useState<'single' | 'three'>('single');
   const [intention, setIntention] = useState('');
-  const [deckOrder, setDeckOrder] = useState<number[]>(() =>
-    MAJOR_ARCANA.map((_, i) => i).sort(() => Math.random() - 0.5)
-  );
+  const [deckOrder, setDeckOrder] = useState<number[]>(() => createShuffledDeck());
   const [pickedIndices, setPickedIndices] = useState<number[]>([]);
   const [drawn, setDrawn] = useState<DrawnCard[]>([]);
 
@@ -293,9 +355,22 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  const revealFromSlots = (slots: number[], currentDeck: number[], count: number) => {
+    const labels = count === 1 ? ['Günün İşareti'] : ['Geçmiş İz', 'Şu Anki Hal', 'Yakın Yol'];
+    const result: DrawnCard[] = slots.map((sIdx, pos) => ({
+      card: MAJOR_ARCANA[currentDeck[sIdx]],
+      reversed: cryptoRandomInt(100) < 28,
+      positionLabel: labels[pos],
+    }));
+    window.setTimeout(() => {
+      setDrawn(result);
+      playCosmicChime(soundEnabled);
+    }, 220);
+  };
+
   const resetDeck = (nextSpread?: 'single' | 'three') => {
     if (nextSpread) setSpread(nextSpread);
-    setDeckOrder(MAJOR_ARCANA.map((_, i) => i).sort(() => Math.random() - 0.5));
+    setDeckOrder(createShuffledDeck());
     setPickedIndices([]);
     setDrawn([]);
     playTone(460, 'sine', 0.14, soundEnabled);
@@ -308,17 +383,21 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     playTone(520 + nextPicked.length * 70, 'sine', 0.16, soundEnabled);
 
     if (nextPicked.length === neededCount) {
-      const labels = neededCount === 1 ? ['Günün İşareti'] : ['Geçmiş İz', 'Şu Anki Hal', 'Yakın Yol'];
-      const result: DrawnCard[] = nextPicked.map((sIdx, pos) => ({
-        card: MAJOR_ARCANA[deckOrder[sIdx]],
-        reversed: Math.random() < 0.28,
-        positionLabel: labels[pos],
-      }));
-      window.setTimeout(() => {
-        setDrawn(result);
-        playCosmicChime(soundEnabled);
-      }, 240);
+      revealFromSlots(nextPicked, deckOrder, neededCount);
     }
+  };
+
+  const handleInstantRandomDraw = () => {
+    const freshDeck = createShuffledDeck();
+    setDeckOrder(freshDeck);
+    const slots: number[] = [];
+    while (slots.length < neededCount) {
+      const idx = cryptoRandomInt(freshDeck.length);
+      if (!slots.includes(idx)) slots.push(idx);
+    }
+    setPickedIndices(slots);
+    playTone(560, 'triangle', 0.18, soundEnabled);
+    revealFromSlots(slots, freshDeck, neededCount);
   };
 
   return (
@@ -378,27 +457,29 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 
         <div style={{ textAlign: 'center', marginBottom: '16px', paddingRight: '20px' }}>
           <span style={{ fontSize: '10.5px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
-            22 BÜYÜK ARKANA · SEMBOLİK AÇILIM
+            22 BÜYÜK ARKANA · RASTGELE AÇILIM
           </span>
           <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: 'clamp(20px, 5vw, 24px)', margin: '6px 0 4px 0', fontWeight: 500 }}>
-            Tarot & Günün Kartı
+            Kozmos Tarot Falı
           </h3>
           <p style={{ color: '#94a3b8', fontSize: '12.5px', margin: 0, lineHeight: 1.5 }}>
-            Aklından bir soru geçir, desteden kartını seç ve sembolik karşılığını gör.
+            Aklından bir soru geçir, tamamen rastgele kartını çek ve sana düşen yorumu gör.
           </p>
         </div>
 
         {/* Açılım Modu */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '8px',
-          marginBottom: '16px',
-          backgroundColor: 'rgba(255, 255, 255, 0.03)',
-          padding: '4px',
-          borderRadius: '10px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-        }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '8px',
+            marginBottom: '16px',
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
+            padding: '4px',
+            borderRadius: '10px',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+          }}
+        >
           <button
             type="button"
             onClick={() => resetDeck('single')}
@@ -413,7 +494,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            Günün Tek Kartı
+            Tek Kart Çek
           </button>
           <button
             type="button"
@@ -435,13 +516,13 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
 
         {drawn.length === 0 ? (
           <div>
-            <div style={{ marginBottom: '14px' }}>
+            <div style={{ marginBottom: '12px' }}>
               <input
                 type="text"
                 maxLength={200}
                 value={intention}
                 onChange={(e) => setIntention(e.target.value)}
-                placeholder="Aklındaki soruyu yaz (isteğe bağlı)..."
+                placeholder="Aklındaki soruyu veya niyetini yaz (isteğe bağlı)..."
                 style={{
                   width: '100%',
                   minWidth: 0,
@@ -456,17 +537,39 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
               />
             </div>
 
-            <div style={{ textAlign: 'center', fontSize: '12px', color: '#ead29c', marginBottom: '12px' }}>
-              Desteden {neededCount} kart seç ({pickedIndices.length} / {neededCount})
+            {/* Tek Tıkla Tamamen Rastgele Çek Butonu */}
+            <button
+              type="button"
+              onClick={handleInstantRandomDraw}
+              style={{
+                width: '100%',
+                padding: '12px 16px',
+                backgroundColor: '#d6b46c',
+                border: 'none',
+                borderRadius: '10px',
+                color: '#09080d',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                cursor: 'pointer',
+                marginBottom: '14px',
+              }}
+            >
+              {spread === 'single' ? 'Tamamen Rastgele 1 Kart Çek' : 'Tamamen Rastgele 3 Kart Çek'}
+            </button>
+
+            <div style={{ textAlign: 'center', fontSize: '11.5px', color: '#94a3b8', marginBottom: '10px' }}>
+              ya da kapalı desteden içinden geçen {neededCount} kartı kendin seç ({pickedIndices.length} / {neededCount}):
             </div>
 
-            {/* Kapalı Kart Destesi (12 görünür kart) */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(84px, 100%), 1fr))',
-              gap: '8px',
-              marginBottom: '14px',
-            }}>
+            {/* Kapalı Kart Destesi */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(84px, 100%), 1fr))',
+                gap: '8px',
+                marginBottom: '12px',
+              }}
+            >
               {deckOrder.slice(0, 12).map((_, slotIdx) => {
                 const isPicked = pickedIndices.includes(slotIdx);
                 return (
@@ -475,7 +578,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                     type="button"
                     onClick={() => handlePickSlot(slotIdx)}
                     style={{
-                      height: '102px',
+                      height: '96px',
                       borderRadius: '10px',
                       border: isPicked ? '1.5px solid #d6b46c' : '1px solid rgba(214, 180, 108, 0.28)',
                       backgroundColor: isPicked ? 'rgba(214, 180, 108, 0.22)' : '#12101a',
@@ -517,7 +620,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             </div>
           </div>
         ) : (
-          /* AÇILAN KARTLAR */
+          /* AÇILAN KARTLAR VE DETAYLI YORUM */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {intention.trim() && (
               <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center', fontStyle: 'italic' }}>
@@ -547,29 +650,54 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                       </h4>
                     </div>
                   </div>
-                  <span style={{
-                    fontSize: '10.5px',
-                    color: item.reversed ? '#fda4af' : '#6fa894',
-                    border: `1px solid ${item.reversed ? 'rgba(253, 164, 175, 0.35)' : 'rgba(111, 168, 148, 0.35)'}`,
-                    padding: '3px 9px',
-                    borderRadius: '999px',
-                  }}>
+                  <span
+                    style={{
+                      fontSize: '10.5px',
+                      color: item.reversed ? '#fda4af' : '#6fa894',
+                      border: `1px solid ${item.reversed ? 'rgba(253, 164, 175, 0.35)' : 'rgba(111, 168, 148, 0.35)'}`,
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                    }}
+                  >
                     {item.reversed ? 'Ters · İçsel Uyarı' : `Düz · ${item.card.archetype}`}
                   </span>
                 </div>
 
-                <p style={{ margin: '0 0 10px 0', fontSize: '13.5px', color: '#e2e8f0', lineHeight: 1.6 }}>
+                <p style={{ margin: '0 0 10px 0', fontSize: '13.5px', color: '#f2efe9', lineHeight: 1.65 }}>
                   {item.reversed ? item.card.reversed : item.card.upright}
                 </p>
 
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '8px', marginBottom: '10px' }}>
+                  <div style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', padding: '9px 11px' }}>
+                    <div style={{ fontSize: '10px', color: '#c97a63', fontWeight: 600, textTransform: 'uppercase', marginBottom: '3px' }}>Gönül & İlişki</div>
+                    <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>{item.card.love}</div>
+                  </div>
+                  <div style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', padding: '9px 11px' }}>
+                    <div style={{ fontSize: '10px', color: '#6fa894', fontWeight: 600, textTransform: 'uppercase', marginBottom: '3px' }}>Yol & Karar</div>
+                    <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>{item.card.path}</div>
+                  </div>
+                </div>
+
                 <div style={{ backgroundColor: 'rgba(242, 239, 233, 0.03)', borderLeft: '2px solid #d6b46c', padding: '8px 11px', borderRadius: '0 8px 8px 0', fontSize: '12px', color: '#cbd5e1' }}>
-                  <strong style={{ color: '#ead29c' }}>Kartın Sorusu: </strong>
+                  <strong style={{ color: '#ead29c' }}>Kartın Sana Sorusu: </strong>
                   {item.card.question}
                 </div>
               </div>
             ))}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+            {/* Test Yönlendirme Köprüsü */}
+            <div
+              style={{
+                backgroundColor: 'rgba(212, 175, 55, 0.08)',
+                border: '1px solid rgba(212, 175, 55, 0.3)',
+                borderRadius: '12px',
+                padding: '14px',
+                textAlign: 'center',
+              }}
+            >
+              <p style={{ color: '#FFE699', fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 11px 0' }}>
+                Tarot kartın sana bugünün işaretini verdi. Şimdi kendi inanç ve dünya görüşünü de öğrenip bu ikisini harmanlamak ister misin?
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -590,25 +718,26 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                Kartın Mesajını Kendi İnancınla Harmanla · 12 Soruluk Keşif
-              </button>
-              <button
-                type="button"
-                onClick={() => resetDeck()}
-                style={{
-                  width: '100%',
-                  padding: '9px',
-                  backgroundColor: 'transparent',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '999px',
-                  color: '#cbd5e1',
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                }}
-              >
-                Yeni Kart Çek
+                Tarot Kartını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => resetDeck()}
+              style={{
+                width: '100%',
+                padding: '9px',
+                backgroundColor: 'transparent',
+                border: '1px solid rgba(255,255,255,0.12)',
+                borderRadius: '999px',
+                color: '#cbd5e1',
+                fontSize: '12px',
+                cursor: 'pointer',
+              }}
+            >
+              Yeni Kart Çek
+            </button>
           </div>
         )}
       </div>

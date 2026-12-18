@@ -33,7 +33,6 @@ import { getPhilosophyDeepDive } from '../lib/philosophyData';
 import { MindSigil } from '../components/MindSigil';
 import { OppositeDuelModal } from '../components/OppositeDuelModal';
 import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
-import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
 import { TarotCardModal } from '../components/TarotCardModal';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
@@ -130,7 +129,6 @@ export default function Home() {
   const [showCosmicCourt, setShowCosmicCourt] = useState(false);
   const [showOppositeDuel, setShowOppositeDuel] = useState(false);
   const [showZodiacModal, setShowZodiacModal] = useState(false);
-  const [showCoffeeModal, setShowCoffeeModal] = useState(false);
   const [showTarotModal, setShowTarotModal] = useState(false);
   const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
 
@@ -345,7 +343,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
-      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal
+      showOppositeDuel || showZodiacModal || showTarotModal
     );
     if (isAnyModalOpen) {
       document.documentElement.dataset.modalOpen = 'true';
@@ -367,7 +365,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
-    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal
+    showOppositeDuel, showZodiacModal, showTarotModal
   ]);
 
   // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
@@ -2153,17 +2151,17 @@ export default function Home() {
               </SpotlightButton>
             </div>
 
-            {/* Test Öncesi Keşif Şeridi: Rüya, Burç, Kahve Falı & Tarot */}
+            {/* Test Öncesi Keşif Şeridi: Rüya Analizi, Burç & Yükselen ve Tarot Falı */}
             <div data-motion="reveal" className="kozmo-pretest-strip">
               <SpotlightButton
                 type="button"
                 className="kozmo-pretest-item"
                 onClick={() => setShowDreamArchive(true)}
               >
-                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
+                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
                   Rüya Analizi
                 </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.4 }}>
                   Rüyanı yaz, sembolik ve felsefi anlamını çöz.
                 </div>
               </SpotlightButton>
@@ -2173,24 +2171,11 @@ export default function Home() {
                 className="kozmo-pretest-item"
                 onClick={() => setShowZodiacModal(true)}
               >
-                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
+                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
                   Burç & Yükselen
                 </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.4 }}>
                   Günlük burç okuması ve yükselen burç hesabı.
-                </div>
-              </SpotlightButton>
-
-              <SpotlightButton
-                type="button"
-                className="kozmo-pretest-item"
-                onClick={() => setShowCoffeeModal(true)}
-              >
-                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
-                  Kahve Falı
-                </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
-                  Fincan fotoğrafını yükle, telve izlerini okuyalım.
                 </div>
               </SpotlightButton>
 
@@ -2199,11 +2184,11 @@ export default function Home() {
                 className="kozmo-pretest-item"
                 onClick={() => setShowTarotModal(true)}
               >
-                <div style={{ color: '#ead29c', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>
-                  Tarot Kartı
+                <div style={{ color: '#ead29c', fontSize: '12.5px', fontWeight: 600, marginBottom: '2px' }}>
+                  Tarot Falı
                 </div>
-                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.38 }}>
-                  Günün kartını ya da 3 kartlık açılımını çek.
+                <div style={{ color: '#9e99a8', fontSize: '11px', lineHeight: 1.4 }}>
+                  Tamamen rastgele kart çek, yorumunu oku.
                 </div>
               </SpotlightButton>
             </div>
@@ -2693,20 +2678,7 @@ export default function Home() {
         />
       )}
 
-      {/* 20. KAHVE FALI (Fotoğraflı Görsel Analiz + Niyet Okuması) */}
-      {showCoffeeModal && (
-        <CoffeeFortuneModal
-          soundEnabled={soundEnabled}
-          onClose={() => setShowCoffeeModal(false)}
-          onStartBlendTest={(label) => {
-            setSelectedZodiac(label);
-            setShowCoffeeModal(false);
-            handleTestSelection('short');
-          }}
-        />
-      )}
-
-      {/* 21. TAROT & GÜNÜN KARTI (22 Büyük Arkana) */}
+      {/* 20. TAROT FALI (Tamamen Rastgele 22 Büyük Arkana Çekimi) */}
       {showTarotModal && (
         <TarotCardModal
           soundEnabled={soundEnabled}
