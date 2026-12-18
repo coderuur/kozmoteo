@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { playTone, playCosmicChime } from '../lib/audio';
+import { ZodiacConstellation } from './ZodiacConstellation';
 
 interface DailyZodiacReading {
   theme: string;
@@ -1111,10 +1112,13 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ fontSize: '13.5px', fontWeight: 600 }}>{sign.name}</span>
-                      <span style={{ fontSize: '9.5px', color: '#d6b46c', opacity: 0.85 }}>{sign.element}</span>
+                      <div>
+                        <div style={{ fontSize: '13.5px', fontWeight: 600 }}>{sign.name}</div>
+                        <div style={{ fontSize: '9.5px', color: '#d6b46c', opacity: 0.85 }}>{sign.element}</div>
+                      </div>
+                      <ZodiacConstellation signName={sign.name} variant="mini" />
                     </div>
-                    <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '3px', lineHeight: 1.3 }}>
+                    <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '4px', lineHeight: 1.3 }}>
                       {sign.dates}
                     </div>
                   </button>
@@ -1122,7 +1126,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
               })}
             </div>
 
-            {/* Seçili Burcun Günlük Yorumu + İnancınla Harmanla CTA */}
+            {/* Seçili Burcun Günlük Yorumu + Animasyonlu Takımyıldız Sahnesi */}
             {selectedSign && selectedDaily && (
               <div style={{
                 backgroundColor: 'rgba(255, 255, 255, 0.03)',
@@ -1130,6 +1134,8 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                 borderRadius: '14px',
                 padding: '18px'
               }}>
+                <ZodiacConstellation signName={selectedSign.name} variant="stage" />
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                   <h4 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '21px', margin: 0 }}>
                     {selectedSign.name} · {selectedDaily.theme}
@@ -1351,6 +1357,8 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                 borderRadius: '14px',
                 padding: '18px'
               }}>
+                <ZodiacConstellation signName={displayedRising.profile.name} variant="stage" />
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                   <h4 className="kozmo-serif" style={{ color: '#FFE699', fontSize: '21px', margin: 0 }}>
                     Yükselen {displayedRising.profile.name}

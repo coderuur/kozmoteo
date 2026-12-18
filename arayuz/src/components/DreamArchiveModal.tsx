@@ -259,11 +259,54 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5,4,8,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
       <div onClick={(e) => e.stopPropagation()}
         data-lenis-prevent=""
-        style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}
+        style={{ backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '14px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', overflowX: 'hidden', padding: '28px 24px', position: 'relative', boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62)' }}
       >
-        <button onClick={onClose} aria-label="Kapat" style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#9e99a8', fontSize: '20px', cursor: 'pointer' }}>×</button>
+        {/* Arka Plan Canlı Rüya Bulutları ve Dönen Spiraller */}
+        <div className="kozmo-modal-ambient" aria-hidden="true">
+          <svg width="100%" height="260" viewBox="0 0 640 260" fill="none" preserveAspectRatio="xMidYMin slice">
+            <g className="kozmo-dream-spiral-cw" style={{ transformOrigin: '86px 76px' }}>
+              <path
+                d="M86 30 C116 30, 134 54, 130 80 C126 106, 102 122, 78 118 C56 114, 44 94, 48 74 C52 56, 70 46, 86 50 C100 54, 108 66, 104 78"
+                stroke="rgba(214, 180, 108, 0.16)"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+                strokeLinecap="round"
+              />
+            </g>
+            <g className="kozmo-dream-spiral-ccw" style={{ transformOrigin: '556px 96px' }}>
+              <path
+                d="M556 44 C590 44, 610 72, 606 102 C602 132, 574 150, 546 146 C520 142, 506 118, 510 94 C514 74, 534 62, 554 66"
+                stroke="rgba(234, 210, 156, 0.13)"
+                strokeWidth="1.1"
+                strokeDasharray="6 5"
+                strokeLinecap="round"
+              />
+            </g>
+            <g className="kozmo-dream-cloud-drift-1">
+              <path
+                d="M36 168 C50 152, 74 152, 88 164 C100 148, 128 150, 140 168 Z"
+                fill="rgba(214, 180, 108, 0.05)"
+                stroke="rgba(214, 180, 108, 0.14)"
+                strokeWidth="1"
+              />
+            </g>
+            <g className="kozmo-dream-cloud-drift-2">
+              <path
+                d="M440 202 C454 186, 480 186, 496 198 C510 182, 540 184, 554 202 Z"
+                fill="rgba(214, 180, 108, 0.04)"
+                stroke="rgba(214, 180, 108, 0.12)"
+                strokeWidth="1"
+              />
+            </g>
+            <circle className="kozmo-constellation-star" cx="195" cy="48" r="1.8" fill="rgba(234, 210, 156, 0.5)" />
+            <circle className="kozmo-constellation-star" cx="445" cy="54" r="2.1" fill="rgba(214, 180, 108, 0.45)" style={{ animationDelay: '0.6s' }} />
+            <circle className="kozmo-constellation-star" cx="320" cy="28" r="1.5" fill="rgba(234, 210, 156, 0.4)" style={{ animationDelay: '1.1s' }} />
+          </svg>
+        </div>
 
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+        <button onClick={onClose} aria-label="Kapat" style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 4, background: 'transparent', border: 'none', color: '#9e99a8', fontSize: '20px', cursor: 'pointer' }}>×</button>
+
+        <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 600 }}>Rüya Arşivi</div>
           <h2 style={{ color: GOLD_LIGHT, fontSize: '24px', margin: '0 0 8px 0' }}>Gece Felsefesi</h2>
           <p style={{ color: '#9e99a8', fontSize: '13px', margin: 0 }}>Rüyalarındaki somut semboller, mekânlar ve duygular üzerinden felsefi ve Jungian analiz.</p>
