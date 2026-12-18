@@ -934,6 +934,132 @@ h3,
   transform: translateY(-2px);
 }
 
+/* =========================================================
+   KAHVE FALI ARA SEKANSI (Al -> Ters Çevir -> Döndür -> Aç)
+   ========================================================= */
+@keyframes kozmoCoffeeSeqPickup {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  30% { transform: translate(0px, -6px) rotate(-2deg); }
+  72% { transform: translate(0px, -30px) rotate(-6deg); }
+  100% { transform: translate(0px, -26px) rotate(-4deg); }
+}
+
+@keyframes kozmoCoffeeSeqFlip {
+  0% { transform: translate(0px, -26px) rotate(-4deg); }
+  45% { transform: translate(0px, -34px) rotate(105deg); }
+  80% { transform: translate(0px, -6px) rotate(184deg); }
+  92% { transform: translate(0px, 14px) rotate(179deg); }
+  100% { transform: translate(0px, 12px) rotate(180deg); }
+}
+
+@keyframes kozmoCoffeeSeqSpinCup {
+  0% { transform: translate(0px, 12px) rotate(180deg) scaleX(1); }
+  16% { transform: translate(5px, 10px) rotate(184deg) scaleX(0.95); }
+  33% { transform: translate(0px, 13px) rotate(180deg) scaleX(1); }
+  50% { transform: translate(-5px, 10px) rotate(176deg) scaleX(0.95); }
+  66% { transform: translate(0px, 13px) rotate(180deg) scaleX(1); }
+  83% { transform: translate(5px, 10px) rotate(184deg) scaleX(0.95); }
+  100% { transform: translate(0px, 12px) rotate(180deg) scaleX(1); }
+}
+
+@keyframes kozmoCoffeeSeqHandleSweep {
+  0% { transform: translateX(0px) scaleX(1); opacity: 1; }
+  25% { transform: translateX(-38px) scaleX(0.25); opacity: 0.45; }
+  50% { transform: translateX(-76px) scaleX(-1); opacity: 1; }
+  75% { transform: translateX(-38px) scaleX(0.25); opacity: 0.35; }
+  100% { transform: translateX(0px) scaleX(1); opacity: 1; }
+}
+
+@keyframes kozmoCoffeeSeqOpen {
+  0% { transform: translate(0px, 12px) rotate(180deg); }
+  38% { transform: translate(4px, -28px) rotate(174deg); }
+  75% { transform: translate(26px, -46px) rotate(148deg); }
+  100% { transform: translate(32px, -42px) rotate(142deg); }
+}
+
+@keyframes kozmoCoffeeSeqOpenFloat {
+  0%, 100% { transform: translate(32px, -42px) rotate(142deg); }
+  50% { transform: translate(34px, -48px) rotate(138deg); }
+}
+
+@keyframes kozmoCoffeeOrbitRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes kozmoCoffeeFlipRipple {
+  0% { transform: scale(0.75); opacity: 0; }
+  35% { opacity: 0.85; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes kozmoCoffeeGroundsGlow {
+  0% { opacity: 0; transform: scale(0.72); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0.94; transform: scale(1); }
+}
+
+@keyframes kozmoCoffeeSparkleRise {
+  0% { transform: translateY(10px) scale(0.5); opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { transform: translateY(-42px) scale(1.1); opacity: 0; }
+}
+
+@keyframes kozmoCoffeeBarFill {
+  0% { width: 4%; }
+  24% { width: 28%; }
+  50% { width: 56%; }
+  78% { width: 84%; }
+  100% { width: 100%; }
+}
+
+.kozmo-coffee-seq-cup {
+  transform-origin: 140px 118px;
+}
+.kozmo-coffee-seq-cup.stage-0 {
+  animation: kozmoCoffeeSeqPickup 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.kozmo-coffee-seq-cup.stage-1 {
+  animation: kozmoCoffeeSeqFlip 1.15s cubic-bezier(0.34, 1.15, 0.44, 1) forwards;
+}
+.kozmo-coffee-seq-cup.stage-2 {
+  animation: kozmoCoffeeSeqSpinCup 1.35s ease-in-out infinite;
+}
+.kozmo-coffee-seq-cup.stage-3 {
+  animation: kozmoCoffeeSeqOpen 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards, kozmoCoffeeSeqOpenFloat 2.8s ease-in-out 0.95s infinite;
+}
+
+.kozmo-coffee-seq-handle.is-spinning {
+  transform-origin: 176px 112px;
+  animation: kozmoCoffeeSeqHandleSweep 0.45s linear infinite;
+}
+
+.kozmo-coffee-orbit-ring {
+  transform-origin: 140px 154px;
+  animation: kozmoCoffeeOrbitRotate 1.1s linear infinite;
+}
+
+.kozmo-coffee-flip-ripple {
+  transform-origin: 140px 154px;
+  animation: kozmoCoffeeFlipRipple 0.9s ease-out 0.72s both;
+}
+
+.kozmo-coffee-grounds-reveal {
+  transform-origin: 140px 148px;
+  animation: kozmoCoffeeGroundsGlow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kozmo-coffee-sparkle {
+  animation: kozmoCoffeeSparkleRise 1.8s ease-out infinite;
+}
+
+.kozmo-coffee-seq-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #b88a44 0%, #ead29c 55%, #fff4d1 100%);
+  border-radius: 999px;
+  animation: kozmoCoffeeBarFill 4.65s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
 /* Burç Takımyıldız Çizim & Parıltı Animasyonları */
 @keyframes kozmoConstellationEdgeDraw {
   from { stroke-dashoffset: 180; opacity: 0.15; }

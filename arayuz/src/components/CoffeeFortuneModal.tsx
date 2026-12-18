@@ -56,6 +56,29 @@ const FOCUS_OPTIONS = [
   { id: 'huzur', label: 'İç Huzur' },
 ] as const;
 
+const COFFEE_RITUAL_STEPS = [
+  {
+    short: 'Fincanı Al',
+    title: 'Fincan Alınıyor...',
+    subtitle: 'Kahve fincanı tabağından kavranıyor, niyetin sıcak buharla toplanıyor.',
+  },
+  {
+    short: 'Ters Çevir',
+    title: 'Fincan Ters Çevriliyor...',
+    subtitle: 'Fincan tabağa kapatılıyor; koyu telve duvarlardan ağır ağır süzülüyor.',
+  },
+  {
+    short: 'Döndür',
+    title: 'Tabakta Döndürülüyor...',
+    subtitle: 'Fincan saat yönünde üç kez döndürülüp soğutuluyor; semboller yerleşiyor.',
+  },
+  {
+    short: 'Fincanı Aç',
+    title: 'Fincan Açılıyor...',
+    subtitle: 'Telve haritası gün yüzüne çıktı; fincanındaki gerçek izler okunuyor.',
+  },
+] as const;
+
 const AngleIcon: React.FC<{ id: AngleId }> = ({ id }) => (
   <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
     {id === 'dibi' && (
@@ -155,12 +178,29 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
   const [photos, setPhotos] = useState<Partial<Record<AngleId, { file: File; preview: string }>>>({});
   const [activeSlot, setActiveSlot] = useState<AngleId>('dibi');
   const [isReading, setIsReading] = useState(false);
+  const [ritualStage, setRitualStage] = useState<0 | 1 | 2 | 3>(0);
+  const [ritualDone, setRitualDone] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [reading, setReading] = useState<CoffeeReadingResult | null>(null);
   const [history, setHistory] = useState<CoffeeReadingResult[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const previewsRef = useRef<string[]>([]);
+  const ritualTimersRef = useRef<number[]>([]);
+  const mountedRef = useRef(true);
+
+  const clearRitualTimers = () => {
+    ritualTimersRef.current.forEach((t) => window.clearTimeout(t));
+    ritualTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearRitualTimers();
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -268,8 +308,53 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
       return;
     }
 
+    clearRitualTimers();
+    setRitualStage(0);
+    setRitualDone(false);
     setIsReading(true);
-    playTone(432, 'triangle', 0.35, soundEnabled);
+
+    // 4 Aşamalı Kahve Ritüel Ara Sekansı: Al -> Ters Çevir -> Döndür -> Aç
+    playTone(340, 'sine', 0.32, soundEnabled);
+    let resolveRitual!: () => void;
+    const minRitualPromise = new Promise<void>((resolve) => {
+      resolveRitual = resolve;
+    });
+
+    const t1 = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setRitualStage(1);
+      playTone(265, 'triangle', 0.28, soundEnabled);
+    }, 1150);
+
+    const t2 = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setRitualStage(2);
+      playTone(392, 'sine', 0.16, soundEnabled);
+    }, 2300);
+
+    const t2b = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      playTone(440, 'sine', 0.14, soundEnabled);
+    }, 2750);
+
+    const t2c = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      playTone(494, 'sine', 0.14, soundEnabled);
+    }, 3200);
+
+    const t3 = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setRitualStage(3);
+      playTone(587, 'triangle', 0.35, soundEnabled);
+    }, 3650);
+
+    const tDone = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setRitualDone(true);
+      resolveRitual();
+    }, 4650);
+
+    ritualTimersRef.current = [t1, t2, t2b, t2c, t3, tDone];
 
     const formData = new FormData();
     formData.append('intention', intention.trim());
@@ -294,7 +379,11 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
       });
       const data = await res.json().catch(() => null);
 
+      if (!mountedRef.current) return;
+
       if (!res.ok) {
+        clearRitualTimers();
+        resolveRitual();
         setErrorMsg(
           String(data?.detail || 'Fotoğraflar incelenirken sunucu hatası oluştu. Lütfen tekrar dene.')
         );
@@ -303,6 +392,8 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
       }
 
       if (!data || data.is_coffee_cup !== true) {
+        clearRitualTimers();
+        resolveRitual();
         setRejectReason(
           String(
             data?.reject_reason ||
@@ -313,6 +404,10 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
         setIsReading(false);
         return;
       }
+
+      // Fincan alınıp ters çevrilip döndürülüp açılana kadar ara sekansı tamamla
+      await minRitualPromise;
+      if (!mountedRef.current) return;
 
       const finalReading: CoffeeReadingResult = {
         id: `cf_${Date.now().toString(36)}`,
@@ -338,12 +433,17 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
       saveHistory(finalReading);
       playCosmicChime(soundEnabled);
     } catch {
+      if (!mountedRef.current) return;
+      clearRitualTimers();
+      resolveRitual();
       setErrorMsg(
         'Sunucuya şu an ulaşılamadı (uyku modundan uyanıyor olabilir). Uydurma yorum yapmamak için bekledik — birkaç saniye sonra tekrar dene.'
       );
     } finally {
       window.clearTimeout(timer);
-      setIsReading(false);
+      if (mountedRef.current) {
+        setIsReading(false);
+      }
     }
   };
 
@@ -426,65 +526,359 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
             </p>
           </div>
 
-          {/* Sekmeler */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr auto',
-              gap: '6px',
-              marginBottom: '16px',
-              backgroundColor: 'rgba(255, 255, 255, 0.03)',
-              padding: '4px',
-              borderRadius: '10px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setTab('upload');
-                setReading(null);
-                setErrorMsg('');
-                setRejectReason('');
-              }}
+          {/* Sekmeler (Ritüel ara sekansı oynarken gizlenir) */}
+          {!isReading && (
+            <div
               style={{
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: 'none',
-                backgroundColor: tab === 'upload' ? '#d6b46c' : 'transparent',
-                color: tab === 'upload' ? '#09080d' : '#cbd5e1',
-                fontWeight: tab === 'upload' ? 700 : 500,
-                fontSize: '12.5px',
-                cursor: 'pointer',
+                display: 'grid',
+                gridTemplateColumns: '1fr auto',
+                gap: '6px',
+                marginBottom: '16px',
+                backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                padding: '4px',
+                borderRadius: '10px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
               }}
             >
-              Fincan Açıları ({uploadedEntries.length}/5)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('history');
-                setReading(null);
-                setErrorMsg('');
-                setRejectReason('');
-              }}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '8px',
-                border: 'none',
-                backgroundColor: tab === 'history' ? '#d6b46c' : 'transparent',
-                color: tab === 'history' ? '#09080d' : '#94a3b8',
-                fontWeight: tab === 'history' ? 700 : 500,
-                fontSize: '12px',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Geçmiş ({history.length})
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('upload');
+                  setReading(null);
+                  setErrorMsg('');
+                  setRejectReason('');
+                }}
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: tab === 'upload' ? '#d6b46c' : 'transparent',
+                  color: tab === 'upload' ? '#09080d' : '#cbd5e1',
+                  fontWeight: tab === 'upload' ? 700 : 500,
+                  fontSize: '12.5px',
+                  cursor: 'pointer',
+                }}
+              >
+                Fincan Açıları ({uploadedEntries.length}/5)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('history');
+                  setReading(null);
+                  setErrorMsg('');
+                  setRejectReason('');
+                }}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: tab === 'history' ? '#d6b46c' : 'transparent',
+                  color: tab === 'history' ? '#09080d' : '#94a3b8',
+                  fontWeight: tab === 'history' ? 700 : 500,
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Geçmiş ({history.length})
+              </button>
+            </div>
+          )}
 
-          {tab === 'history' ? (
+          {isReading ? (
+            /* 4 AŞAMALI KAHVE FALI ARA SEKANSI: Al -> Ters Çevir -> Tabakta Döndür -> Fincanı Aç */
+            <div
+              role="status"
+              aria-live="polite"
+              style={{
+                position: 'relative',
+                borderRadius: '14px',
+                padding: '22px 16px 20px',
+                border: '1px solid rgba(214, 180, 108, 0.34)',
+                background:
+                  'radial-gradient(circle at 50% 38%, rgba(201, 122, 99, 0.16) 0%, rgba(16, 13, 24, 0.96) 66%)',
+                textAlign: 'center',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Canlı Fincan Ritüel Sahnesi */}
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
+                <svg
+                  width="280"
+                  height="220"
+                  viewBox="0 0 280 220"
+                  fill="none"
+                  aria-hidden="true"
+                  style={{ maxWidth: '100%', height: 'auto', overflow: 'visible' }}
+                >
+                  <defs>
+                    <radialGradient id="coffeeSeqAura" cx="50%" cy="55%" r="50%">
+                      <stop offset="0%" stopColor="rgba(214, 180, 108, 0.34)" />
+                      <stop offset="60%" stopColor="rgba(201, 122, 99, 0.12)" />
+                      <stop offset="100%" stopColor="rgba(201, 122, 99, 0)" />
+                    </radialGradient>
+                    <radialGradient id="coffeeGroundsGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="rgba(234, 210, 156, 0.52)" />
+                      <stop offset="55%" stopColor="rgba(120, 74, 46, 0.45)" />
+                      <stop offset="100%" stopColor="rgba(42, 24, 16, 0)" />
+                    </radialGradient>
+                  </defs>
+
+                  {/* Sıcak Kehribar Aura */}
+                  <circle cx="140" cy="120" r="96" fill="url(#coffeeSeqAura)" />
+
+                  {/* Aşama 2 (Döndürme): Tabağın Etrafında Dönen Altın Ok Halkası */}
+                  {ritualStage === 2 && (
+                    <g className="kozmo-coffee-orbit-ring">
+                      <ellipse
+                        cx="140"
+                        cy="154"
+                        rx="82"
+                        ry="24"
+                        stroke="#ead29c"
+                        strokeWidth="1.5"
+                        strokeDasharray="16 10"
+                        opacity="0.88"
+                      />
+                      <path d="M219 148 L225 154 L216 158" stroke="#FFE699" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M61 160 L55 154 L64 150" stroke="#FFE699" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </g>
+                  )}
+
+                  {/* Aşama 1 (Ters Çevirme): Fincan Tabağa Kapanınca Çıkan Dalga */}
+                  {ritualStage === 1 && (
+                    <ellipse
+                      className="kozmo-coffee-flip-ripple"
+                      cx="140"
+                      cy="154"
+                      rx="66"
+                      ry="16"
+                      stroke="#ead29c"
+                      strokeWidth="1.4"
+                      fill="none"
+                    />
+                  )}
+
+                  {/* Alt Kahve Tabağı */}
+                  <ellipse cx="140" cy="158" rx="70" ry="16" fill="#13101d" stroke="#d6b46c" strokeWidth="1.7" />
+                  <ellipse cx="140" cy="156" rx="44" ry="8.5" fill="#1b1626" stroke="rgba(214, 180, 108, 0.36)" strokeWidth="1.1" />
+
+                  {/* Aşama 3 (Fincan Açıldı): Tabakta Parlayan Telve Haritası & Yükselen Kıvılcımlar */}
+                  {ritualStage === 3 && (
+                    <g className="kozmo-coffee-grounds-reveal">
+                      <ellipse cx="140" cy="154" rx="42" ry="9" fill="url(#coffeeGroundsGrad)" />
+                      <path
+                        d="M114 155 C122 146, 134 148, 140 153 C147 146, 159 147, 166 155"
+                        stroke="#FFE699"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="128" cy="151" r="2.2" fill="#FFE699" />
+                      <circle cx="142" cy="148" r="2.8" fill="#ead29c" />
+                      <circle cx="155" cy="152" r="2" fill="#FFE699" />
+
+                      {/* Yükselen Altın Telve Kıvılcımları */}
+                      <circle className="kozmo-coffee-sparkle" cx="122" cy="138" r="2.2" fill="#FFE699" />
+                      <circle className="kozmo-coffee-sparkle" cx="140" cy="132" r="2.8" fill="#ead29c" style={{ animationDelay: '0.35s' }} />
+                      <circle className="kozmo-coffee-sparkle" cx="157" cy="138" r="2" fill="#c97a63" style={{ animationDelay: '0.7s' }} />
+                      <path
+                        className="kozmo-coffee-sparkle"
+                        d="M132 142 C128 128, 138 118, 134 106"
+                        stroke="rgba(255, 230, 153, 0.72)"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        style={{ animationDelay: '0.2s' }}
+                      />
+                      <path
+                        className="kozmo-coffee-sparkle"
+                        d="M148 140 C144 126, 154 116, 150 104"
+                        stroke="rgba(214, 180, 108, 0.65)"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        style={{ animationDelay: '0.55s' }}
+                      />
+                    </g>
+                  )}
+
+                  {/* Hareketli Türk Kahvesi Fincanı (stage-0: Al -> stage-1: Ters Çevir -> stage-2: Döndür -> stage-3: Aç) */}
+                  <g className={`kozmo-coffee-seq-cup stage-${ritualStage}`}>
+                    {/* Aşama 0'da fincandan yükselen sıcak kahve buharı */}
+                    {ritualStage === 0 && (
+                      <g>
+                        <path className="kozmo-ambient-steam-1" d="M122 82 C116 70, 128 60, 122 48" stroke="rgba(234, 210, 156, 0.7)" strokeWidth="1.6" strokeLinecap="round" />
+                        <path className="kozmo-ambient-steam-2" d="M140 78 C134 64, 146 54, 140 40" stroke="#FFE699" strokeWidth="1.8" strokeLinecap="round" />
+                        <path className="kozmo-ambient-steam-3" d="M158 82 C152 70, 164 60, 158 48" stroke="rgba(234, 210, 156, 0.65)" strokeWidth="1.6" strokeLinecap="round" />
+                      </g>
+                    )}
+
+                    {/* Kulp (Döndürme aşamasında fincanın etrafında 360° döner) */}
+                    <g className={`kozmo-coffee-seq-handle ${ritualStage === 2 ? 'is-spinning' : ''}`}>
+                      <path
+                        d="M178 100 C198 100, 199 130, 174 132"
+                        stroke="#ead29c"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </g>
+
+                    {/* Porselen Fincan Gövdesi */}
+                    <path
+                      d="M100 92 H180 L172 142 C170 151, 157 156, 140 156 C123 156, 110 151, 108 142 L100 92 Z"
+                      fill="#1d182b"
+                      stroke="#ead29c"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                    {/* Geleneksel Altın Fincan Deseni */}
+                    <path d="M116 118 L140 128 L164 118" stroke="rgba(214, 180, 108, 0.65)" strokeWidth="1.3" strokeLinecap="round" />
+                    <circle cx="140" cy="116" r="2.6" fill="#d6b46c" />
+
+                    {/* Fincan Ağız İçi ve Koyu Türk Kahvesi / Telve */}
+                    <ellipse cx="140" cy="92" rx="40" ry="10.5" fill="#2a1912" stroke="#ead29c" strokeWidth="1.6" />
+                    <path d="M118 93 C129 88, 151 88, 162 93" stroke="rgba(214, 180, 108, 0.55)" strokeWidth="1.2" strokeLinecap="round" />
+
+                    {/* Aşama 2'de Ters Fincanın Dibindeki Soğutma Yüzüğü / Altın Para */}
+                    {ritualStage === 2 && (
+                      <g>
+                        <ellipse cx="140" cy="159" rx="11" ry="4" fill="rgba(255, 230, 153, 0.25)" stroke="#FFE699" strokeWidth="1.6" />
+                        <circle cx="140" cy="159" r="2.4" fill="#FFE699" />
+                      </g>
+                    )}
+                  </g>
+                </svg>
+              </div>
+
+              {/* Aşama Başlığı ve Açıklaması */}
+              <div
+                style={{
+                  fontSize: '10.5px',
+                  color: '#d6b46c',
+                  letterSpacing: '2px',
+                  textTransform: 'uppercase',
+                  fontWeight: 700,
+                  marginBottom: '6px',
+                }}
+              >
+                {ritualDone
+                  ? 'FİNCAN AÇILDI · TELVE ÇÖZÜMLENİYOR'
+                  : `RİTÜEL AŞAMASI ${ritualStage + 1} / 4`}
+              </div>
+              <h4
+                className="kozmo-serif"
+                style={{
+                  color: '#FFE699',
+                  fontSize: '20px',
+                  margin: '0 0 6px 0',
+                  fontWeight: 500,
+                }}
+              >
+                {ritualDone ? 'Fincan Açıldı, Falın Hazırlanıyor...' : COFFEE_RITUAL_STEPS[ritualStage].title}
+              </h4>
+              <p
+                style={{
+                  color: '#cbd5e1',
+                  fontSize: '12.5px',
+                  margin: '0 auto 16px',
+                  maxWidth: '420px',
+                  lineHeight: 1.55,
+                }}
+              >
+                {ritualDone
+                  ? `${uploadedEntries.length} açıdan yüklediğin fincanındaki telve izleri son kez okunuyor...`
+                  : COFFEE_RITUAL_STEPS[ritualStage].subtitle}
+              </p>
+
+              {/* 4 Adımlı İlerleme Rozetleri */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                  gap: '6px',
+                  marginBottom: '14px',
+                }}
+              >
+                {COFFEE_RITUAL_STEPS.map((st, idx) => {
+                  const isActive = ritualStage === idx;
+                  const isPassed = ritualStage > idx || ritualDone;
+                  return (
+                    <div
+                      key={st.short}
+                      style={{
+                        padding: '7px 6px',
+                        borderRadius: '8px',
+                        fontSize: '11px',
+                        fontWeight: isActive ? 700 : 500,
+                        border: isActive
+                          ? '1px solid #ead29c'
+                          : isPassed
+                          ? '1px solid rgba(214, 180, 108, 0.38)'
+                          : '1px solid rgba(255, 255, 255, 0.08)',
+                        backgroundColor: isActive
+                          ? 'rgba(214, 180, 108, 0.18)'
+                          : isPassed
+                          ? 'rgba(214, 180, 108, 0.07)'
+                          : 'rgba(255, 255, 255, 0.02)',
+                        color: isActive ? '#FFE699' : isPassed ? '#d6b46c' : '#64748b',
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
+                      {idx + 1}. {st.short}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pürüzsüz İlerleme Çubuğu */}
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '380px',
+                  height: '4px',
+                  borderRadius: '999px',
+                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                  margin: '0 auto 14px',
+                  overflow: 'hidden',
+                }}
+              >
+                <div className="kozmo-coffee-seq-bar" />
+              </div>
+
+              {/* İncelenen Fincan Fotoğraf Önizleme Şeridi */}
+              {uploadedEntries.length > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                  {uploadedEntries.map((slot) => {
+                    const entry = photos[slot.id];
+                    if (!entry) return null;
+                    return (
+                      <div
+                        key={slot.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          padding: '3px 8px 3px 3px',
+                          borderRadius: '999px',
+                          backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                          border: '1px solid rgba(214, 180, 108, 0.22)',
+                          fontSize: '10.5px',
+                          color: '#cbd5e1',
+                        }}
+                      >
+                        <img
+                          src={entry.preview}
+                          alt={slot.label}
+                          style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover' }}
+                        />
+                        <span>{slot.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : tab === 'history' ? (
             <div>
               {history.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '28px 14px', color: '#94a3b8', fontSize: '13px', border: '1px dashed rgba(255,255,255,0.12)', borderRadius: '12px' }}>
@@ -792,7 +1186,7 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
             </div>
           ) : (
             /* GERÇEK DOĞRULANMIŞ FAL SONUCU */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="kozmo-tarot-reveal-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.03)',
