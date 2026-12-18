@@ -35,6 +35,7 @@ class MatchSession(Base):
 
     id = Column(String, primary_key=True, index=True)
     user1_name = Column(String)
+    user1_archetype = Column(String, nullable=True)
     user2_name = Column(String)
     user2_archetype = Column(String)
     user2_gender = Column(String)
@@ -69,6 +70,21 @@ class ChatReport(Base):
     reason = Column(String, nullable=False)
     details = Column(Text, nullable=True)
     evidence_excerpt = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class Friendship(Base):
+    __tablename__ = "friendships"
+
+    id = Column(Integer, primary_key=True, index=True)
+    requester_username = Column(String, index=True, nullable=False)
+    addressee_username = Column(String, index=True, nullable=False)
+    status = Column(String, default="pending", index=True)  # "pending" | "accepted" | "declined"
+    archetype = Column(String, nullable=True)
+    compatibility = Column(Integer, default=85)
+    is_ai_friend = Column(Boolean, default=False)
+    dm_session_id = Column(String, unique=True, index=True, nullable=True)
+    dm_room_secret = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 

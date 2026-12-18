@@ -12,6 +12,7 @@ import { ArchetypeModal } from '../components/ArchetypeModal';
 import { BeliefDetailModal } from '../components/BeliefDetailModal';
 import { VoiceVerification } from '../components/VoiceVerification';
 import { ChatRoom } from '../components/ChatRoom';
+import { FriendsModal } from '../components/FriendsModal';
 import { AuthModal } from '../components/AuthModal';
 import { ProfileModal } from '../components/ProfileModal';
 import { FooterPolicyModal } from '../components/FooterPolicyModal';
@@ -169,6 +170,43 @@ export default function Home() {
   >('none');
   const [intent, setIntent] = useState<'friend' | 'flirt' | null>(null);
   const [excludedPartners, setExcludedPartners] = useState<string[]>([]);
+  const [showFriendsModal, setShowFriendsModal] = useState(false);
+  const [friendsFocusDmId, setFriendsFocusDmId] = useState<string | null>(null);
+  const [pendingFriendCount, setPendingFriendCount] = useState(0);
+  const [guestSocialHandle, setGuestSocialHandle] = useState('KozmikYolcu');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kozmo_social_handle');
+      if (saved && saved.trim()) {
+        setGuestSocialHandle(saved.trim());
+      } else {
+        const generated = `Yolcu_${Math.random().toString(36).slice(2, 6)}`;
+        localStorage.setItem('kozmo_social_handle', generated);
+        setGuestSocialHandle(generated);
+      }
+    } catch {}
+  }, []);
+
+  const activeSocialUsername = currentUser?.username || guestSocialHandle;
+
+  const refreshFriendRequestsCount = async (handle?: string) => {
+    const targetHandle = (handle || activeSocialUsername || '').trim();
+    if (!targetHandle) return;
+    try {
+      const res = await fetch(`${getApiUrl()}/api/friends/list?username=${encodeURIComponent(targetHandle)}`, {
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPendingFriendCount(Array.isArray(data.incoming_requests) ? data.incoming_requests.length : 0);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    refreshFriendRequestsCount(activeSocialUsername);
+  }, [activeSocialUsername]);
   const [userGender, setUserGender] = useState<'male' | 'female' | null>(null);
   const [targetGender, setTargetGender] = useState<'male' | 'female' | 'any'>('any');
   const [matchPref, setMatchPref] = useState<'similar' | 'opposite'>('similar');
@@ -568,7 +606,7 @@ export default function Home() {
     setInitialMessages([{
       id: 'm-1',
       sender: data.is_real_user ? 'system' : 'partner',
-      sender_name: data.is_real_user ? 'Kozmos Ağı' : data.partner_name,
+      sender_name: data.is_real_user ? 'Kozmos Ağı' : 'Anonim Yolcu',
       text: data.greeting,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }]);
@@ -602,7 +640,8 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ticket_id: ticketId,
-          username: currentUser?.username || 'Kozmik Yolcu',
+          username: activeSocialUsername,
+          archetype: result?.archetype || 'KOZMİK YOLCU',
           gender: userGender || 'male',
           target_gender: targetGender,
           intent: intent || 'friend',
@@ -685,7 +724,8 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: currentUser?.username || 'Kozmik Yolcu',
+          username: activeSocialUsername,
+          archetype: result?.archetype || 'KOZMİK YOLCU',
           gender: userGender || 'male',
           target_gender: targetGender,
           intent: intent || 'friend',
@@ -899,6 +939,45 @@ export default function Home() {
               Giriş Yap
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              setFriendsFocusDmId(null);
+              setShowFriendsModal(true);
+            }}
+            style={{
+              position: 'relative',
+              backgroundColor: 'rgba(242, 239, 233, 0.04)',
+              border: pendingFriendCount > 0 ? '1px solid rgba(214, 180, 108, 0.6)' : '1px solid rgba(242, 239, 233, 0.14)',
+              color: pendingFriendCount > 0 ? '#FFE699' : '#e2e8f0',
+              padding: '6px 11px',
+              borderRadius: '8px',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+            }}
+          >
+            <span>Arkadaşlar</span>
+            {pendingFriendCount > 0 && (
+              <span
+                style={{
+                  backgroundColor: '#d6b46c',
+                  color: '#09080d',
+                  borderRadius: '999px',
+                  padding: '0 6px',
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  lineHeight: '16px',
+                }}
+              >
+                {pendingFriendCount}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Orta: Büyük KOZMOS Başlığı */}
@@ -2060,8 +2139,10 @@ export default function Home() {
                   <p style={{ color: matchSession.is_real_user ? '#6fa894' : '#ead29c', fontSize: '12.5px', marginBottom: '8px', fontWeight: 'bold', letterSpacing: '1px' }}>
                     {matchSession.is_real_user ? '✓ GERÇEK İNSANLA CANLI EŞLEŞME' : '✦ YAPAY SOHBET ARKADAŞI'}
                   </p>
-                  <h3 style={{ color: '#f8fafc', fontSize: '20px', margin: '5px 0' }}>{matchSession.partner_name}</h3>
-                  <p style={{ color: '#FFE699', fontSize: '14px', marginBottom: '10px' }}>Arketip: <strong>{matchSession.partner_archetype}</strong></p>
+                  <h3 style={{ color: '#f8fafc', fontSize: '20px', margin: '5px 0' }}>✦ Anonim Yolcu</h3>
+                  <p style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 10px 0', fontStyle: 'italic' }}>
+                    Kimliği gizli · İsterseniz sohbette karşılıklı onayla anonimliği kaldırabilirsiniz.
+                  </p>
                   <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '20px' }}>Teolojik Uyum Skoru: <span style={{ color: '#FFE699', fontSize: '18px', fontWeight: 'bold' }}>%{matchSession.compatibility}</span></p>
                   <button onClick={() => setSocialStep('chat')} style={{ padding: '12px 28px', backgroundColor: '#D4AF37', color: '#07060c', border: 'none', cursor: 'pointer', fontWeight: 'bold', borderRadius: '6px', fontSize: '14px' }}>
                     ✦ Sohbete Başla
@@ -2075,6 +2156,12 @@ export default function Home() {
                   session={matchSession}
                   initialMessages={initialMessages}
                   soundEnabled={soundEnabled}
+                  currentUsername={activeSocialUsername}
+                  onOpenFriendsModal={(dmId) => {
+                    setFriendsFocusDmId(dmId || null);
+                    setShowFriendsModal(true);
+                  }}
+                  onFriendsUpdated={() => refreshFriendRequestsCount(activeSocialUsername)}
                   onFindNewMatch={(excludePartnerName) => {
                     const nextExcluded = excludePartnerName
                       ? Array.from(new Set([...excludedPartners, excludePartnerName])).slice(-20)
@@ -2757,6 +2844,20 @@ export default function Home() {
             else if (finished === 'zodiac') setShowZodiacModal(true);
             else if (finished === 'coffee') setShowCoffeeModal(true);
             else if (finished === 'tarot') setShowTarotModal(true);
+          }}
+        />
+      )}
+
+      {/* 23. ARKADAŞLARIM & ÖZEL SOHBET (DM) MODALI */}
+      {showFriendsModal && (
+        <FriendsModal
+          currentUsername={activeSocialUsername}
+          soundEnabled={soundEnabled}
+          initialFocusDmSessionId={friendsFocusDmId}
+          onPendingCountChange={(cnt) => setPendingFriendCount(cnt)}
+          onClose={() => {
+            setShowFriendsModal(false);
+            setFriendsFocusDmId(null);
           }}
         />
       )}

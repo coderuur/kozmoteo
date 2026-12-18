@@ -2,14 +2,18 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MatchSessionData, ChatMessageItem } from '../lib/types';
 import { getApiUrl, getWebSocketUrl } from '../lib/api';
 import { playTone, playCosmicChime } from '../lib/audio';
+import { PartialPartnerProfile, PartialProfileCard } from './PartialProfileCard';
 
 interface ChatRoomProps {
   session: MatchSessionData;
   initialMessages: ChatMessageItem[];
   soundEnabled: boolean;
+  currentUsername: string;
   onRevealSuccess?: () => void;
   onFindNewMatch?: (excludePartnerName?: string) => void;
   onLeaveChat?: () => void;
+  onOpenFriendsModal?: (focusDmSessionId?: string | null) => void;
+  onFriendsUpdated?: () => void;
 }
 
 type ReportReasonId = 'hakaret' | 'taciz' | 'spam' | 'uygunsuz' | 'diger';
@@ -33,9 +37,12 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
   session,
   initialMessages,
   soundEnabled,
+  currentUsername,
   onRevealSuccess,
   onFindNewMatch,
   onLeaveChat,
+  onOpenFriendsModal,
+  onFriendsUpdated,
 }) => {
   const [messages, setMessages] = useState<ChatMessageItem[]>(initialMessages);
   const [input, setInput] = useState('');
@@ -44,6 +51,15 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
   const [revealRequested, setRevealRequested] = useState(false);
   const [incomingRevealRequest, setIncomingRevealRequest] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
+
+  // Anonimlik bozulduktan sonra kısmi profil & arkadaşlık isteği
+  const [partnerProfile, setPartnerProfile] = useState<PartialPartnerProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(false);
+  const [friendStatus, setFriendStatus] = useState<'none' | 'pending' | 'accepted'>('none');
+  const [friendFeedback, setFriendFeedback] = useState('');
+  const [friendDmSessionId, setFriendDmSessionId] = useState<string | null>(null);
+  const [incomingFriendReq, setIncomingFriendReq] = useState<{ from: string; friendshipId: number } | null>(null);
+  const [sendingFriendReq, setSendingFriendReq] = useState(false);
 
   // Sohbeti sonlandırma & yeni eşleşme
   const [isClosed, setIsClosed] = useState(false);
@@ -78,6 +94,11 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
     setRevealRequested(false);
     setIncomingRevealRequest(false);
     setIsRevealed(false);
+    setPartnerProfile(null);
+    setFriendStatus('none');
+    setFriendFeedback('');
+    setFriendDmSessionId(null);
+    setIncomingFriendReq(null);
     setIsClosed(false);
     setClosedBySelf(false);
     setIsClosing(false);
@@ -178,6 +199,18 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
             setIsRevealed(true);
             playCosmicChime(soundEnabled);
             if (onRevealSuccess) onRevealSuccess();
+          } else if (data.type === 'friend_request') {
+            if (
+              data.from_username &&
+              String(data.from_username).trim().toLowerCase() !== currentUsername.trim().toLowerCase()
+            ) {
+              setIncomingFriendReq({
+                from: String(data.from_username),
+                friendshipId: Number(data.friendship_id || 0),
+              });
+              playTone(640, 'sine', 0.3, soundEnabled);
+              if (onFriendsUpdated) onFriendsUpdated();
+            }
           } else if (data.type === 'closed') {
             setIsClosed(true);
             setIsPartnerTyping(false);
@@ -528,6 +561,101 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
     }
   };
 
+  const handleViewPartnerProfile = async () => {
+    if (!isRevealed || loadingProfile) return;
+    setLoadingProfile(true);
+    playTone(540, 'sine', 0.16, soundEnabled);
+    try {
+      const res = await fetch(
+        `${getApiUrl()}/api/chat/partner-profile/${session.session_id}?viewer_username=${encodeURIComponent(currentUsername)}`,
+        {
+          headers: session.room_token ? { 'X-Room-Token': session.room_token } : {},
+          cache: 'no-store',
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        setPartnerProfile(data);
+        setLoadingProfile(false);
+        return;
+      }
+    } catch {}
+    // Fallback kısmi profil (sunucu uyanıyorsa)
+    setPartnerProfile({
+      username: session.partner_name || 'Kozmik Yolcu',
+      archetype: session.partner_archetype || 'KOZMİK YOLCU',
+      compatibility: session.compatibility || session.similarity_percentage || 90,
+      is_ai_companion: !session.is_real_user,
+    });
+    setLoadingProfile(false);
+  };
+
+  const handleSendFriendRequest = async () => {
+    if (!isRevealed || sendingFriendReq || friendStatus !== 'none') return;
+    setSendingFriendReq(true);
+    setFriendFeedback('');
+    try {
+      const res = await fetch(`${getApiUrl()}/api/friends/request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session.room_token ? { 'X-Room-Token': session.room_token } : {}),
+        },
+        body: JSON.stringify({
+          requester_username: currentUsername,
+          target_username: session.partner_name,
+          session_id: session.session_id,
+          archetype: session.partner_archetype || 'KOZMİK YOLCU',
+          compatibility: session.compatibility || session.similarity_percentage || 90,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data) {
+        const nextSt = data.status === 'accepted' ? 'accepted' : 'pending';
+        setFriendStatus(nextSt);
+        setFriendDmSessionId(data.dm_session_id || null);
+        setFriendFeedback(String(data.message || 'Arkadaşlık isteği iletildi.'));
+        if (nextSt === 'accepted') {
+          playCosmicChime(soundEnabled);
+        } else {
+          playTone(580, 'triangle', 0.22, soundEnabled);
+        }
+        if (onFriendsUpdated) onFriendsUpdated();
+      } else {
+        setFriendFeedback(String(data?.detail || 'Arkadaşlık isteği şu an gönderilemedi.'));
+      }
+    } catch {
+      setFriendFeedback('Sunucuya ulaşılamadı, birkaç saniye sonra tekrar dene.');
+    } finally {
+      setSendingFriendReq(false);
+    }
+  };
+
+  const handleAcceptIncomingFriendReq = async () => {
+    if (!incomingFriendReq || sendingFriendReq) return;
+    setSendingFriendReq(true);
+    try {
+      const res = await fetch(`${getApiUrl()}/api/friends/respond/${incomingFriendReq.friendshipId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: currentUsername, action: 'accept' }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data) {
+        setIncomingFriendReq(null);
+        setFriendStatus('accepted');
+        setFriendDmSessionId(data.dm_session_id || null);
+        setFriendFeedback(`@${session.partner_name} ile artık arkadaşsınız! İstediğin zaman Arkadaşlar bölümünden konuşabilirsin.`);
+        playCosmicChime(soundEnabled);
+        if (onFriendsUpdated) onFriendsUpdated();
+      }
+    } catch {
+      setFriendFeedback('İstek kabul edilirken hata oluştu.');
+    } finally {
+      setSendingFriendReq(false);
+    }
+  };
+
   return (
     <div
       style={{
@@ -555,8 +683,46 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           <span style={{ fontSize: '11px', color: '#9ca3af', letterSpacing: '1px', textTransform: 'uppercase' }}>
             {session.match_type === 'duo_date' ? 'Kozmik Flört Eşleşmesi' : 'Ruhsal Dostluk Ağı'}
           </span>
-          <h3 style={{ margin: '4px 0 2px 0', color: '#D4AF37', fontSize: '18px' }}>
-            {isRevealed ? session.partner_name : '✦ Anonim Yolcu'}
+          <h3 style={{ margin: '4px 0 2px 0', color: '#D4AF37', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {isRevealed ? (
+              <button
+                type="button"
+                onClick={handleViewPartnerProfile}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  color: '#FFE699',
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                }}
+              >
+                @{session.partner_name}
+              </button>
+            ) : (
+              '✦ Anonim Yolcu'
+            )}
+            {isRevealed && (
+              <button
+                type="button"
+                onClick={handleViewPartnerProfile}
+                style={{
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(214, 180, 108, 0.45)',
+                  backgroundColor: 'rgba(214, 180, 108, 0.12)',
+                  color: '#ead29c',
+                  fontSize: '10.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Profili Gör
+              </button>
+            )}
           </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '11.5px', color: isClosed ? '#f87171' : '#10b981', display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -882,7 +1048,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#71717a', marginBottom: '4px', gap: '12px' }}>
                   <span style={{ fontWeight: 'bold', color: msg.sender === 'user' ? '#FFE8A3' : '#a1a1aa' }}>
-                    {msg.sender_name}
+                    {msg.sender === 'user' ? 'Sen' : isRevealed ? `@${session.partner_name}` : 'Anonim Yolcu'}
                   </span>
                   <span>{msg.time}</span>
                 </div>
@@ -1084,17 +1250,140 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           ) : (
             <div
               style={{
-                padding: '10px 14px',
-                backgroundColor: 'rgba(212, 175, 55, 0.1)',
-                border: '1px dashed #D4AF37',
-                borderRadius: '6px',
-                textAlign: 'center',
-                fontSize: '12px',
-                color: '#FFE699',
-                fontWeight: 'bold',
+                padding: '12px 14px',
+                backgroundColor: 'rgba(212, 175, 55, 0.08)',
+                border: '1px solid rgba(212, 175, 55, 0.4)',
+                borderRadius: '10px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
               }}
             >
-              ✦ Tebrikler! Anonimlik karşılıklı kaldırıldı. Gerçek kimliklerinizle derin bağlar kurabilirsiniz.
+              <div style={{ textAlign: 'center', fontSize: '12px', color: '#FFE699', fontWeight: 600 }}>
+                ✦ Anonimlik karşılıklı kaldırıldı · <strong>@{session.partner_name}</strong>
+              </div>
+
+              {incomingFriendReq && friendStatus !== 'accepted' && (
+                <div
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(111, 168, 148, 0.14)',
+                    border: '1px solid rgba(111, 168, 148, 0.45)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '8px',
+                  }}
+                >
+                  <span style={{ fontSize: '12px', color: '#d1fae5' }}>
+                    @{incomingFriendReq.from} sana arkadaşlık isteği gönderdi!
+                  </span>
+                  <button
+                    type="button"
+                    disabled={sendingFriendReq}
+                    onClick={handleAcceptIncomingFriendReq}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      backgroundColor: '#10b981',
+                      color: '#04120d',
+                      fontWeight: 700,
+                      fontSize: '11.5px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Kabul Et ve Arkadaş Ol
+                  </button>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  onClick={handleViewPartnerProfile}
+                  style={{
+                    flex: '1 1 140px',
+                    padding: '9px 14px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(214, 180, 108, 0.45)',
+                    backgroundColor: '#171423',
+                    color: '#FFE699',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Profilini Gör
+                </button>
+
+                {friendStatus === 'none' && !incomingFriendReq && (
+                  <button
+                    type="button"
+                    disabled={sendingFriendReq}
+                    onClick={handleSendFriendRequest}
+                    style={{
+                      flex: '1 1 160px',
+                      padding: '9px 14px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: '#d6b46c',
+                      color: '#09080d',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: sendingFriendReq ? 'wait' : 'pointer',
+                    }}
+                  >
+                    {sendingFriendReq ? 'Gönderiliyor...' : 'Arkadaşlık İsteği Gönder'}
+                  </button>
+                )}
+
+                {friendStatus === 'pending' && (
+                  <span
+                    style={{
+                      flex: '1 1 160px',
+                      padding: '9px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(214, 180, 108, 0.3)',
+                      backgroundColor: 'rgba(214, 180, 108, 0.08)',
+                      color: '#ead29c',
+                      fontSize: '12px',
+                      textAlign: 'center',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ✓ Arkadaşlık İsteği Gönderildi
+                  </span>
+                )}
+
+                {friendStatus === 'accepted' && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenFriendsModal?.(friendDmSessionId)}
+                    style={{
+                      flex: '1 1 180px',
+                      padding: '9px 14px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: '#6fa894',
+                      color: '#071410',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ✓ Arkadaşınız · Özel Sohbete Git
+                  </button>
+                )}
+              </div>
+
+              {friendFeedback && (
+                <div style={{ fontSize: '11.5px', color: '#cbd5e1', textAlign: 'center', lineHeight: 1.45 }}>
+                  {friendFeedback}
+                </div>
+              )}
             </div>
           )}
         </>
@@ -1152,6 +1441,59 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {partnerProfile && (
+        <PartialProfileCard
+          profile={partnerProfile}
+          onClose={() => setPartnerProfile(null)}
+          actionButton={
+            friendStatus === 'none' ? (
+              <button
+                type="button"
+                disabled={sendingFriendReq}
+                onClick={async () => {
+                  await handleSendFriendRequest();
+                  setPartnerProfile(null);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '11px 14px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  backgroundColor: '#d6b46c',
+                  color: '#09080d',
+                  fontWeight: 700,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                Arkadaşlık İsteği Gönder
+              </button>
+            ) : friendStatus === 'accepted' && onOpenFriendsModal ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setPartnerProfile(null);
+                  onOpenFriendsModal(friendDmSessionId);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '11px 14px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  backgroundColor: '#6fa894',
+                  color: '#071410',
+                  fontWeight: 700,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                Arkadaş Sohbetine Git
+              </button>
+            ) : undefined
+          }
+        />
       )}
     </div>
   );

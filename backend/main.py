@@ -45,12 +45,15 @@ try:
                 conn.execute(text("ALTER TABLE match_sessions ADD COLUMN is_closed BOOLEAN DEFAULT 0"))
             if "closed_by" not in cols:
                 conn.execute(text("ALTER TABLE match_sessions ADD COLUMN closed_by VARCHAR"))
+            if "user1_archetype" not in cols:
+                conn.execute(text("ALTER TABLE match_sessions ADD COLUMN user1_archetype VARCHAR"))
             conn.commit()
         else:
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS room_secret VARCHAR"))
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS reveal_requested_by VARCHAR"))
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS is_closed BOOLEAN DEFAULT FALSE"))
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS closed_by VARCHAR"))
+            conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS user1_archetype VARCHAR"))
             conn.commit()
 except Exception:
     pass
@@ -196,6 +199,7 @@ class AnonymousMatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     ticket_id: str | None = Field(default=None, max_length=64)
     username: str = Field(default="Anonim Yolcu", max_length=40)
+    archetype: str | None = Field(default=None, max_length=60)
     gender: str = Field(default="male", pattern="^(male|female)$")
     target_gender: str = Field(default="any", pattern="^(male|female|any)$")
     intent: str = Field(default="friend", pattern="^(friend|flirt)$")
@@ -222,6 +226,21 @@ class ReportChatRequest(BaseModel):
     reason: str = Field(..., pattern="^(hakaret|taciz|spam|uygunsuz|diger)$")
     details: str | None = Field(default="", max_length=400)
     close_chat: bool = Field(default=True)
+
+
+class FriendRequestPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    requester_username: str = Field(..., min_length=1, max_length=40)
+    target_username: str = Field(..., min_length=1, max_length=40)
+    session_id: str | None = Field(default=None, max_length=64)
+    archetype: str | None = Field(default=None, max_length=60)
+    compatibility: int = Field(default=85, ge=0, le=100)
+
+
+class FriendRespondPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    username: str = Field(..., min_length=1, max_length=40)
+    action: str = Field(..., pattern="^(accept|decline)$")
 
 MOCK_RELIGIONS = {
     "İslam / Geleneksel Tektanrıcılık": {
@@ -1244,6 +1263,7 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
 
     ticket_id = (req.ticket_id or f"t_{uuid.uuid4().hex[:12]}").strip()[:64]
     clean_username = html.escape(req.username.strip()[:30]) or "Anonim Yolcu"
+    clean_archetype = html.escape((req.archetype or "").strip()[:50]) or "KOZMİK YOLCU"
     user_5d = _normalize_5d(req.vector)
     excluded_set = {html.escape(str(n).strip()[:40]).lower() for n in (req.exclude_partners or []) if str(n).strip()}
 
@@ -1272,12 +1292,14 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
         room_secret = generate_token()
         sim = calculate_true_similarity(user_5d, matched_waiter["vector"])
         final_score = min(99, max(40, round(sim * 100)))
+        waiter_arch = matched_waiter.get("archetype") or "KOZMİK YOLCU"
 
         match_session = models.MatchSession(
             id=session_id,
             user1_name=clean_username,
+            user1_archetype=clean_archetype,
             user2_name=matched_waiter["username"],
-            user2_archetype="GERÇEK YOLCU",
+            user2_archetype=waiter_arch,
             user2_gender=matched_waiter["gender"],
             compatibility=final_score,
             intent=req.intent,
@@ -1305,7 +1327,7 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
                 "session_id": session_id,
                 "room_token": room_secret,
                 "partner_name": clean_username,
-                "partner_archetype": "GERÇEK YOLCU",
+                "partner_archetype": clean_archetype,
                 "partner_gender": req.gender,
                 "compatibility": final_score,
                 "intent": req.intent,
@@ -1321,7 +1343,7 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
                 "session_id": session_id,
                 "room_token": room_secret,
                 "partner_name": matched_waiter["username"],
-                "partner_archetype": "GERÇEK YOLCU",
+                "partner_archetype": waiter_arch,
                 "partner_gender": matched_waiter["gender"],
                 "compatibility": final_score,
                 "intent": req.intent,
@@ -1335,6 +1357,7 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
     MATCHMAKING_QUEUE.append({
         "ticket_id": ticket_id,
         "username": clean_username,
+        "archetype": clean_archetype,
         "gender": req.gender,
         "target_gender": req.target_gender,
         "intent": req.intent,
@@ -2055,6 +2078,461 @@ async def report_chat_partner(
         "closed": bool(session.is_closed),
         "message": "Şikayetin kaydedildi ve sohbet güvenli biçimde kapatıldı.",
     }
+
+
+def _build_partial_public_profile(
+    target_username: str,
+    db: Session,
+    fallback_archetype: str = "KOZMİK YOLCU",
+    compatibility: int = 85,
+    is_ai_companion: bool = False,
+) -> dict:
+    """Kullanıcının yalnızca kamuya açık kısmi profil özetini döndürür (e-posta, şifre, özel geçmiş asla dönmez)."""
+    clean_name = (target_username or "Kozmik Yolcu").strip()[:40]
+    db_user = db.query(models.User).filter(models.User.username == clean_name).first()
+
+    archetype = fallback_archetype or "KOZMİK YOLCU"
+    belief_name = None
+    vector_5d = None
+    is_verified = False
+    member_since = None
+
+    if db_user:
+        if db_user.archetype:
+            archetype = db_user.archetype
+        is_verified = bool(db_user.is_verified)
+        if db_user.created_at:
+            months_tr = [
+                "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+                "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+            ]
+            member_since = f"{months_tr[db_user.created_at.month - 1]} {db_user.created_at.year}"
+        if db_user.belief_vector:
+            try:
+                parsed_vec = json.loads(db_user.belief_vector)
+                if isinstance(parsed_vec, list) and len(parsed_vec) >= 5:
+                    vector_5d = [round(float(x), 2) for x in parsed_vec[:5]]
+            except Exception:
+                pass
+        latest_test = (
+            db.query(models.UserTestHistory)
+            .filter(models.UserTestHistory.user_id == db_user.id)
+            .order_by(models.UserTestHistory.id.desc())
+            .first()
+        )
+        if latest_test:
+            belief_name = latest_test.belief_name
+            if not archetype and latest_test.archetype:
+                archetype = latest_test.archetype
+            if not vector_5d and latest_test.vector_5d:
+                try:
+                    parsed_vec = json.loads(latest_test.vector_5d)
+                    if isinstance(parsed_vec, list) and len(parsed_vec) >= 5:
+                        vector_5d = [round(float(x), 2) for x in parsed_vec[:5]]
+                except Exception:
+                    pass
+    else:
+        # AI yolcuysa COSMIC_TRAVELERS'dan kısmi profilini al
+        for traveler in COSMIC_TRAVELERS:
+            if traveler["name"].strip().lower() == clean_name.lower():
+                archetype = traveler["archetype"]
+                vector_5d = [round(float(x), 2) for x in traveler["vector"][:5]]
+                is_verified = True
+                break
+
+    return {
+        "username": clean_name,
+        "archetype": archetype,
+        "belief_name": belief_name,
+        "vector_5d": vector_5d,
+        "is_verified": is_verified,
+        "compatibility": compatibility,
+        "member_since": member_since,
+        "is_ai_companion": is_ai_companion,
+    }
+
+
+def _create_permanent_dm_room(
+    user_a: str,
+    user_b: str,
+    archetype: str,
+    compatibility: int,
+    is_ai_friend: bool,
+    db: Session,
+) -> tuple[str, str]:
+    dm_id = f"dm_{uuid.uuid4().hex[:10]}"
+    dm_secret = generate_token()
+    dm_session = models.MatchSession(
+        id=dm_id,
+        user1_name=user_a,
+        user2_name=user_b,
+        user2_archetype=archetype or "KOZMİK YOLCU",
+        user2_gender="any",
+        compatibility=compatibility or 85,
+        intent="friend",
+        is_revealed=True,
+        is_closed=False,
+        is_ai_companion=is_ai_friend,
+        room_secret=dm_secret,
+    )
+    db.add(dm_session)
+    db.add(
+        models.ChatMessage(
+            session_id=dm_id,
+            sender="system",
+            sender_name="Kozmos Ağı",
+            text="✦ Artık Kozmos arkadaşısınız! İstediğiniz zaman buradan sohbete devam edebilirsiniz.",
+            timestamp=datetime.utcnow(),
+        )
+    )
+    return dm_id, dm_secret
+
+
+@app.get("/api/chat/partner-profile/{session_id}")
+def get_revealed_partner_profile(
+    session_id: str,
+    viewer_username: str | None = Query(default=None),
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    """Anonimlik karşılıklı bozulduktan sonra karşı tarafın güvenli kısmi profilini döndürür."""
+    session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
+    verify_room_access(session, x_room_token)
+
+    if not session.is_revealed:
+        raise HTTPException(
+            status_code=403,
+            detail="Anonimlik karşılıklı kaldırılmadan karşı tarafın profili görüntülenemez.",
+        )
+
+    viewer_clean = (viewer_username or "").strip().lower()
+    if not session.is_ai_companion and viewer_clean and viewer_clean == (session.user2_name or "").strip().lower():
+        partner_name = session.user1_name or "Kozmik Yolcu"
+        partner_arch = session.user1_archetype or "KOZMİK YOLCU"
+    else:
+        partner_name = session.user2_name or "Kozmik Yolcu"
+        partner_arch = session.user2_archetype or "KOZMİK YOLCU"
+
+    return _build_partial_public_profile(
+        target_username=partner_name,
+        db=db,
+        fallback_archetype=partner_arch,
+        compatibility=session.compatibility or 85,
+        is_ai_companion=bool(session.is_ai_companion),
+    )
+
+
+@app.post("/api/friends/request")
+async def send_friend_request(
+    req: FriendRequestPayload,
+    request: Request,
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    """Anonimliği bozulan yolcuya arkadaşlık isteği gönderir; karşılıklı veya yapay yolcuysa anında DM odası açar."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"friend_req:{client_ip}", max_requests=25, window_seconds=60)
+
+    requester = html.escape(req.requester_username.strip()[:40])
+    target = html.escape(req.target_username.strip()[:40])
+    if not requester or not target:
+        raise HTTPException(status_code=400, detail="Geçersiz kullanıcı adı.")
+    if requester.lower() == target.lower():
+        raise HTTPException(status_code=400, detail="Kendine arkadaşlık isteği gönderemezsin.")
+
+    is_ai_friend = False
+    resolved_archetype = html.escape((req.archetype or "").strip()[:50]) or "KOZMİK YOLCU"
+    resolved_compat = req.compatibility
+
+    if req.session_id:
+        session = db.query(models.MatchSession).filter(models.MatchSession.id == req.session_id).first()
+        verify_room_access(session, x_room_token)
+        if not session.is_revealed:
+            raise HTTPException(status_code=403, detail="Arkadaşlık isteği atabilmek için önce anonimliği bozmalısın.")
+        is_ai_friend = bool(session.is_ai_companion)
+        resolved_compat = session.compatibility or resolved_compat
+        if not req.archetype:
+            resolved_archetype = session.user2_archetype or resolved_archetype
+
+    existing = (
+        db.query(models.Friendship)
+        .filter(
+            (
+                (models.Friendship.requester_username == requester)
+                & (models.Friendship.addressee_username == target)
+            )
+            | (
+                (models.Friendship.requester_username == target)
+                & (models.Friendship.addressee_username == requester)
+            )
+        )
+        .first()
+    )
+
+    if existing:
+        if existing.status == "accepted":
+            return {
+                "status": "accepted",
+                "friendship_id": existing.id,
+                "dm_session_id": existing.dm_session_id,
+                "dm_room_secret": existing.dm_room_secret,
+                "message": f"{target} zaten arkadaş listende.",
+            }
+        # Karşı taraf bize zaten istek atmışsa otomatik kabul et ve DM aç
+        if existing.status == "pending" and existing.requester_username.lower() == target.lower():
+            dm_id, dm_secret = _create_permanent_dm_room(
+                requester, target, resolved_archetype, resolved_compat, is_ai_friend, db
+            )
+            existing.status = "accepted"
+            existing.dm_session_id = dm_id
+            existing.dm_room_secret = dm_secret
+            db.commit()
+            return {
+                "status": "accepted",
+                "friendship_id": existing.id,
+                "dm_session_id": dm_id,
+                "dm_room_secret": dm_secret,
+                "message": f"{target} ile arkadaş oldunuz! Artık Arkadaşlar bölümünden istediğin zaman konuşabilirsin.",
+            }
+        if existing.status == "pending":
+            return {
+                "status": "pending",
+                "friendship_id": existing.id,
+                "message": f"{target} için bekleyen bir arkadaşlık isteğin zaten var.",
+            }
+        # Daha önce reddedilmişse yeniden isteğe aç
+        existing.requester_username = requester
+        existing.addressee_username = target
+        existing.status = "accepted" if is_ai_friend else "pending"
+        existing.archetype = resolved_archetype
+        existing.compatibility = resolved_compat
+        existing.is_ai_friend = is_ai_friend
+        if is_ai_friend and not existing.dm_session_id:
+            dm_id, dm_secret = _create_permanent_dm_room(
+                requester, target, resolved_archetype, resolved_compat, True, db
+            )
+            existing.dm_session_id = dm_id
+            existing.dm_room_secret = dm_secret
+        db.commit()
+        return {
+            "status": existing.status,
+            "friendship_id": existing.id,
+            "dm_session_id": existing.dm_session_id,
+            "dm_room_secret": existing.dm_room_secret,
+            "message": (
+                f"{target} arkadaş listene eklendi! İstediğin zaman Arkadaşlar bölümünden yazabilirsin."
+                if is_ai_friend
+                else f"{target} kişisine arkadaşlık isteği gönderildi."
+            ),
+        }
+
+    dm_id = None
+    dm_secret = None
+    initial_status = "accepted" if is_ai_friend else "pending"
+    if is_ai_friend:
+        dm_id, dm_secret = _create_permanent_dm_room(
+            requester, target, resolved_archetype, resolved_compat, True, db
+        )
+
+    friendship = models.Friendship(
+        requester_username=requester,
+        addressee_username=target,
+        status=initial_status,
+        archetype=resolved_archetype,
+        compatibility=resolved_compat,
+        is_ai_friend=is_ai_friend,
+        dm_session_id=dm_id,
+        dm_room_secret=dm_secret,
+        created_at=datetime.utcnow(),
+    )
+    db.add(friendship)
+    db.commit()
+    db.refresh(friendship)
+
+    # Açık bir gerçek sohbet odası varsa karşı tarafa anlık bildirim gönder
+    if req.session_id and not is_ai_friend:
+        await manager.broadcast(
+            req.session_id,
+            {
+                "type": "friend_request",
+                "from_username": requester,
+                "friendship_id": friendship.id,
+            },
+        )
+
+    return {
+        "status": initial_status,
+        "friendship_id": friendship.id,
+        "dm_session_id": dm_id,
+        "dm_room_secret": dm_secret,
+        "message": (
+            f"{target} arkadaş listene eklendi! Artık istediğin zaman Arkadaşlar bölümünden konuşabilirsin."
+            if is_ai_friend
+            else f"{target} kişisine arkadaşlık isteği gönderildi. Kabul ettiğinde Arkadaşlar bölümünden istediğin zaman konuşabileceksiniz."
+        ),
+    }
+
+
+@app.get("/api/friends/list")
+def list_friends_and_requests(
+    username: str = Query(..., min_length=1, max_length=40),
+    db: Session = Depends(get_db),
+):
+    clean_user = html.escape(username.strip()[:40])
+    rows = (
+        db.query(models.Friendship)
+        .filter(
+            (models.Friendship.requester_username == clean_user)
+            | (models.Friendship.addressee_username == clean_user)
+        )
+        .order_by(models.Friendship.created_at.desc())
+        .all()
+    )
+
+    friends = []
+    incoming = []
+    outgoing = []
+
+    for row in rows:
+        is_requester = row.requester_username == clean_user
+        other_name = row.addressee_username if is_requester else row.requester_username
+
+        if row.status == "accepted":
+            last_text = None
+            last_time = None
+            if row.dm_session_id:
+                last_msg = (
+                    db.query(models.ChatMessage)
+                    .filter(models.ChatMessage.session_id == row.dm_session_id)
+                    .order_by(models.ChatMessage.id.desc())
+                    .first()
+                )
+                if last_msg:
+                    last_text = (last_msg.text or "")[:90]
+                    last_time = _format_tr_time(last_msg.timestamp)
+            friends.append({
+                "friendship_id": row.id,
+                "username": other_name,
+                "archetype": row.archetype or "KOZMİK YOLCU",
+                "compatibility": row.compatibility or 85,
+                "is_ai_friend": bool(row.is_ai_friend),
+                "dm_session_id": row.dm_session_id,
+                "dm_room_secret": row.dm_room_secret,
+                "last_message": last_text,
+                "last_message_time": last_time,
+            })
+        elif row.status == "pending":
+            entry = {
+                "friendship_id": row.id,
+                "username": other_name,
+                "archetype": row.archetype or "KOZMİK YOLCU",
+                "compatibility": row.compatibility or 85,
+                "created_at": _format_tr_time(row.created_at),
+            }
+            if is_requester:
+                outgoing.append(entry)
+            else:
+                incoming.append(entry)
+
+    return {
+        "friends": friends,
+        "incoming_requests": incoming,
+        "outgoing_requests": outgoing,
+    }
+
+
+@app.post("/api/friends/respond/{friendship_id}")
+def respond_friend_request(
+    friendship_id: int,
+    req: FriendRespondPayload,
+    db: Session = Depends(get_db),
+):
+    clean_user = html.escape(req.username.strip()[:40])
+    row = db.query(models.Friendship).filter(models.Friendship.id == friendship_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Arkadaşlık isteği bulunamadı.")
+    if row.addressee_username != clean_user:
+        raise HTTPException(status_code=403, detail="Bu arkadaşlık isteğine yanıt verme yetkin yok.")
+
+    if req.action == "decline":
+        row.status = "declined"
+        db.commit()
+        return {"status": "declined", "friendship_id": row.id}
+
+    if not row.dm_session_id:
+        dm_id, dm_secret = _create_permanent_dm_room(
+            row.requester_username,
+            row.addressee_username,
+            row.archetype or "KOZMİK YOLCU",
+            row.compatibility or 85,
+            bool(row.is_ai_friend),
+            db,
+        )
+        row.dm_session_id = dm_id
+        row.dm_room_secret = dm_secret
+
+    row.status = "accepted"
+    db.commit()
+    return {
+        "status": "accepted",
+        "friendship_id": row.id,
+        "username": row.requester_username,
+        "dm_session_id": row.dm_session_id,
+        "dm_room_secret": row.dm_room_secret,
+    }
+
+
+@app.delete("/api/friends/{friendship_id}")
+def remove_friendship(
+    friendship_id: int,
+    username: str = Query(..., min_length=1, max_length=40),
+    db: Session = Depends(get_db),
+):
+    clean_user = html.escape(username.strip()[:40])
+    row = db.query(models.Friendship).filter(models.Friendship.id == friendship_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Arkadaşlık kaydı bulunamadı.")
+    if row.requester_username != clean_user and row.addressee_username != clean_user:
+        raise HTTPException(status_code=403, detail="Bu kaydı silme yetkin yok.")
+    db.delete(row)
+    db.commit()
+    return {"status": "removed", "friendship_id": friendship_id}
+
+
+@app.get("/api/friends/profile/{target_username}")
+def get_friend_partial_profile(
+    target_username: str,
+    viewer_username: str = Query(..., min_length=1, max_length=40),
+    db: Session = Depends(get_db),
+):
+    """Yalnızca kabul edilmiş arkadaşların kısmi kamu profilini döndürür."""
+    viewer = html.escape(viewer_username.strip()[:40])
+    target = html.escape(target_username.strip()[:40])
+    row = (
+        db.query(models.Friendship)
+        .filter(
+            models.Friendship.status == "accepted",
+            (
+                (models.Friendship.requester_username == viewer)
+                & (models.Friendship.addressee_username == target)
+            )
+            | (
+                (models.Friendship.requester_username == target)
+                & (models.Friendship.addressee_username == viewer)
+            ),
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=403, detail="Yalnızca arkadaşlarının profil özetini görüntüleyebilirsin.")
+
+    return _build_partial_public_profile(
+        target_username=target,
+        db=db,
+        fallback_archetype=row.archetype or "KOZMİK YOLCU",
+        compatibility=row.compatibility or 85,
+        is_ai_companion=bool(row.is_ai_friend),
+    )
 
 async def _handle_reveal_action(
     session: models.MatchSession,
