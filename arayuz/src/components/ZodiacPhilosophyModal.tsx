@@ -1025,7 +1025,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
             ✦ BURÇ OKUMASI & YÜKSELEN · {today.displayDate}
           </span>
           <h3 className="kozmo-serif" style={{ color: '#FFE699', fontSize: 'clamp(20px, 5vw, 24px)', margin: '6px 0 4px 0', fontWeight: 500 }}>
-            {activeTab === 'daily' ? 'Bugünün Burç Yorumu & Mizacı' : 'Yükselen Burç Bul & Özellikleri'}
+            {activeTab === 'daily' ? 'Bugünün Burç Yorumu' : 'Yükselen Burç Bul & Özellikleri'}
           </h3>
           <p style={{ color: '#94a3b8', fontSize: '12.5px', margin: 0, lineHeight: 1.5 }}>
             {activeTab === 'daily'
@@ -1202,7 +1202,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                       cursor: 'pointer'
                     }}
                   >
-                    Burcunun Mizacını Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
+                    Burcunu Kendi İnancınla Harmanla · 12 Soruluk Hızlı Keşif
                   </button>
                 </div>
               </div>
@@ -1434,7 +1434,7 @@ export const ZodiacPhilosophyModal: React.FC<ZodiacPhilosophyModalProps> = ({
                     cursor: 'pointer'
                   }}
                 >
-                  Yükselen Mizacını Kendi İnancınla Harmanla · 12 Soruluk Keşif
+                  Yükselenini Kendi İnancınla Harmanla · 12 Soruluk Keşif
                 </button>
               </div>
             )}

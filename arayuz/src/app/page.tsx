@@ -1164,7 +1164,7 @@ export default function Home() {
                 color: '#FFE699',
                 fontSize: '12px'
               }}>
-                Burç & İnanç Harmanı · {selectedZodiac} mizacı ile {result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()} kesişimi
+                Burç & İnanç Harmanı · {selectedZodiac} ile {result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()} kesişimi
               </div>
             )}
             <p style={{ color: '#d1d5db', fontSize: '16px', fontStyle: 'italic', marginBottom: '25px', maxWidth: '580px', margin: '0 auto 25px auto' }}>"{result.description}"</p>
