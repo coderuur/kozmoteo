@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { playCosmicChime, playTone } from '../lib/audio';
 
 interface TarotCardDef {
@@ -404,7 +404,20 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const [pickedSlots, setPickedSlots] = useState<Record<number, { card: TarotCardDef; reversed: boolean }>>({});
   const [pickedOrder, setPickedOrder] = useState<number[]>([]);
   const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
+  const [pendingDrawn, setPendingDrawn] = useState<DrawnCard[] | null>(null);
+  const [isInterpreting, setIsInterpreting] = useState<boolean>(false);
+  const [interpretStep, setInterpretStep] = useState<number>(0);
   const [drawn, setDrawn] = useState<DrawnCard[]>([]);
+  const sequenceTimersRef = useRef<number[]>([]);
+
+  const clearSequenceTimers = () => {
+    sequenceTimersRef.current.forEach((t) => window.clearTimeout(t));
+    sequenceTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => clearSequenceTimers();
+  }, []);
 
   const neededCount = spread === 'single' ? 1 : 3;
   const isDealing = dealtCount < CIRCLE_CARD_COUNT;
@@ -455,9 +468,13 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   }, [dealSeed, soundEnabled]);
 
   const resetDeck = (nextSpread?: 'single' | 'three') => {
+    clearSequenceTimers();
     if (nextSpread) setSpread(nextSpread);
     setPickedSlots({});
     setPickedOrder([]);
+    setPendingDrawn(null);
+    setIsInterpreting(false);
+    setInterpretStep(0);
     setDrawn([]);
     setHoveredSlot(null);
     setDeckOrder(createShuffledDeck());
@@ -465,16 +482,37 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   };
 
   const finalizeSelection = (order: number[], slotMap: Record<number, { card: TarotCardDef; reversed: boolean }>) => {
+    clearSequenceTimers();
     const labels = neededCount === 1 ? ['Günün İşareti'] : ['Geçmiş İz', 'Şu Anki Hal', 'Yakın Yol'];
     const result: DrawnCard[] = order.map((sIdx, pos) => ({
       card: slotMap[sIdx].card,
       reversed: slotMap[sIdx].reversed,
       positionLabel: labels[pos],
     }));
-    window.setTimeout(() => {
+
+    // 1) Önce masadaki 3D kart dönüşü görünsün (650ms)
+    const t1 = window.setTimeout(() => {
+      setPendingDrawn(result);
+      setIsInterpreting(true);
+      setInterpretStep(0);
+      playTone(432, 'sine', 0.4, soundEnabled);
+    }, 650);
+
+    // 2) Ara sekansın yarısında yorum cümlesi güncellensin
+    const t2 = window.setTimeout(() => {
+      setInterpretStep(1);
+      playTone(528, 'triangle', 0.25, soundEnabled);
+    }, 1700);
+
+    // 3) ~2.2 saniyelik ara sekans bitince tam tarot yorumu açılsın
+    const t3 = window.setTimeout(() => {
+      setIsInterpreting(false);
+      setPendingDrawn(null);
       setDrawn(result);
       playCosmicChime(soundEnabled);
-    }, 900);
+    }, 2850);
+
+    sequenceTimersRef.current = [t1, t2, t3];
   };
 
   const handlePickSlot = (slotIdx: number) => {
@@ -641,7 +679,86 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           </button>
         </div>
 
-        {drawn.length === 0 ? (
+        {isInterpreting && pendingDrawn ? (
+          /* 2.2 SANİYELİK "TAROTUNA BAKILIYOR" ARA SEKANSI */
+          <div
+            style={{
+              minHeight: '320px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              padding: '26px 14px',
+              borderRadius: '14px',
+              background: 'radial-gradient(circle at 50% 45%, rgba(214, 180, 108, 0.14) 0%, rgba(12, 10, 19, 0.9) 70%)',
+              border: '1px solid rgba(214, 180, 108, 0.34)',
+            }}
+          >
+            {/* Dönen Altın Halka + Seçilen Kart Sembol(ler)i */}
+            <div style={{ position: 'relative', width: '164px', height: '164px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+              <svg
+                width="164"
+                height="164"
+                viewBox="0 0 164 164"
+                fill="none"
+                aria-hidden="true"
+                className="kozmo-anim-spiral-ccw"
+                style={{ position: 'absolute', inset: 0 }}
+              >
+                <circle cx="82" cy="82" r="74" stroke="rgba(214, 180, 108, 0.42)" strokeWidth="1.2" strokeDasharray="5 5" />
+                <circle cx="82" cy="82" r="56" stroke="rgba(234, 210, 156, 0.28)" strokeWidth="0.9" />
+                <circle cx="82" cy="8" r="3" fill="#ead29c" />
+                <circle cx="156" cy="82" r="2.2" fill="#d6b46c" />
+                <circle cx="8" cy="82" r="2.2" fill="#d6b46c" />
+              </svg>
+
+              <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                {pendingDrawn.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="kozmo-tarot-reading-card-pill"
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: '10px',
+                      backgroundColor: 'rgba(20, 16, 32, 0.95)',
+                      border: '1px solid rgba(234, 210, 156, 0.6)',
+                      boxShadow: '0 8px 22px rgba(0, 0, 0, 0.55)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '4px',
+                      animationDelay: `${idx * 140}ms`,
+                    }}
+                  >
+                    <div style={{ transform: item.reversed ? 'rotate(180deg)' : 'none' }}>
+                      <TarotSigil symbol={item.card.symbol} size={pendingDrawn.length === 1 ? 42 : 28} />
+                    </div>
+                    <span style={{ fontSize: '9.5px', color: '#ead29c', fontWeight: 600, maxWidth: '72px', lineHeight: 1.2 }}>
+                      {item.card.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="kozmo-serif" style={{ color: '#FFE699', fontSize: '20px', marginBottom: '6px' }}>
+              Tarotuna Bakılıyor...
+            </div>
+            <p style={{ color: '#cbd5e1', fontSize: '13px', fontStyle: 'italic', margin: '0 0 18px 0', minHeight: '20px' }}>
+              {interpretStep === 0
+                ? pendingDrawn.length === 1
+                  ? `${pendingDrawn[0].card.name} kartının kadim sembolleri çözümleniyor...`
+                  : 'Seçtiğin 3 kart arasındaki gizli bağ okunuyor...'
+                : 'Kartların sana fısıldadığı mesaj bir araya getiriliyor...'}
+            </p>
+
+            {/* 2.2 Saniyelik Altın İlerleme Şeridi */}
+            <div style={{ width: 'min(260px, 82%)', height: '4px', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: '999px', overflow: 'hidden' }}>
+              <div className="kozmo-tarot-interpret-bar" />
+            </div>
+          </div>
+        ) : drawn.length === 0 ? (
           <div>
             <div style={{ marginBottom: '12px' }}>
               <input

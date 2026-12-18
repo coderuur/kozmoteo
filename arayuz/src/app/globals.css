@@ -1049,6 +1049,27 @@ h3,
   animation: kozmoTarotRevealUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes kozmoTarotInterpretFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes kozmoTarotReadingFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.kozmo-tarot-interpret-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #b89146 0%, #ead29c 60%, #fff4d1 100%);
+  border-radius: 999px;
+  animation: kozmoTarotInterpretFill 2.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.kozmo-tarot-reading-card-pill {
+  animation: kozmoTarotReadingFloat 1.8s ease-in-out infinite;
+}
+
 /* Tactile micro-interactions & reduced-motion guard */
 button,
 a {
