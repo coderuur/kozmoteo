@@ -1333,29 +1333,29 @@ h3,
 .kozmo-tarot-intro-c4 { animation: kozmoTarotIntroDeck4 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .kozmo-tarot-intro-c5 { animation: kozmoTarotIntroDeck5 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-/* Daire / Yarım Ay (Yarım Dolunay) Kadife Tarot Masası & Üst Üste Yelpaze Kartlar */
+/* Yarım Ay (Müşteri Bakış Açısı - Ters Yarım Dolunay) Kadife Tarot Masası & Üst Üste Yelpaze Kartlar */
 .kozmo-tarot-table-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-  padding: 2px 0 0;
+  align-items: flex-start;
+  padding: 0 0 12px;
   position: relative;
 }
 
 .kozmo-tarot-halfmoon-table {
   position: relative;
   width: min(560px, 100%);
-  height: clamp(220px, 39dvh, 290px);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  height: clamp(220px, 38dvh, 285px);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
   background:
-    radial-gradient(ellipse at 50% 96%, #33131e 0%, #1d0c16 48%, #110912 80%, #09060c 100%);
+    radial-gradient(ellipse at 50% 6%, #33131e 0%, #1d0c16 48%, #110912 80%, #09060c 100%);
   border: 2px solid rgba(214, 180, 108, 0.62);
-  border-bottom: 1.5px solid rgba(214, 180, 108, 0.35);
+  border-top: 1.5px solid rgba(214, 180, 108, 0.36);
   box-shadow:
-    inset 0 18px 48px rgba(0, 0, 0, 0.78),
+    inset 0 -18px 48px rgba(0, 0, 0, 0.78),
     inset 0 0 30px rgba(214, 180, 108, 0.14),
-    0 -8px 36px rgba(102, 20, 34, 0.2);
+    0 10px 36px rgba(102, 20, 34, 0.22);
   overflow: visible;
 }
 
@@ -1393,24 +1393,6 @@ h3,
   box-shadow:
     0 16px 30px rgba(0, 0, 0, 0.88),
     0 0 24px rgba(234, 210, 156, 0.52);
-}
-
-/* Gerçekçi Kart Dağıtma & Açma Kadın Eli Animasyonları (İmleci Takip Etmez) */
-@keyframes kozmoHandRevealTouch {
-  0% { opacity: 0; transform: translate(42px, 46px) rotate(-14deg) scale(0.92); }
-  28% { opacity: 1; transform: translate(0px, 4px) rotate(-4deg) scale(1); }
-  62% { opacity: 1; transform: translate(-14px, -6px) rotate(6deg) scale(1.02); }
-  100% { opacity: 0; transform: translate(36px, 42px) rotate(-10deg) scale(0.9); }
-}
-
-.kozmo-tarot-reveal-hand {
-  position: absolute;
-  right: -22px;
-  bottom: -16px;
-  pointer-events: none;
-  z-index: 30;
-  animation: kozmoHandRevealTouch 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.82));
 }
 
 /* Sabit, Temiz Kızıl Kadife Çadır Tavanı (Ana Ekran & Tarot Üst Kenarlığı — Karartı/Titreşim Yok) */

@@ -36,8 +36,8 @@
   - 5 farklı açı yükleme yuvası (*Üstten/Dibi, Sağ Yan, Sol Yan, Ön Yan, Tabak*).
   - **Gerçek Türk Kahvesi Doğrulaması:** Kahve fincanı olmayan fotoğrafları reddeder, yalnızca görülen gerçek izleri yorumlar.
   - **4 Adımlı Yaşam Çizgisi Ritüel Sekansı:** *1. Fincanı Al → (saydamlaş) → 2. Ters Çevir → (saydamlaş) → 3. Bardağı Salla → (saydamlaş) → 4. Fincanı Aç* sıralı animasyonu ve bakır cezve/çekirdek/buhar temalı arka plan.
-- **🃏 Yarım Ay (Half-Moon) Tarot Açılımı:**
-  - Tek ekrana sığan kaydırmasız yarım ay masa, üst üste bindirilmiş 13 kartlık gerçekçi yelpaze, kartları dağıtan ve açan büyücü eli animasyonu, kadife çadır tavanı ve tekli/üçlü gizemli aşamalı açılım.
+- **🃏 Yarım Ay (Müşteri Bakış Açısı) Tarot Açılımı:**
+  - Tek ekrana sığan kaydırmasız, müşteriye dönük ters yarım daire kadife masa, üst üste bindirilmiş 13 kartlık gerçekçi yelpaze, sade kadife çadır tavanı ve tekli/üçlü gizemli aşamalı açılım.
 - **🌙 Rüya Analizi:**
   - Sembol tabanlı gerçekçi rüya yorumlama, kozmik spiral/bulut/yıldız atmosferi, rüya arşivi, geri alma ve kalıcı silme.
 - **♈ Günlük Burç & Küresel Yükselen Hesaplayıcı:**
@@ -116,7 +116,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.4.0-coffee-lifeline-groups-moderation`** | Kahve falı 4 adımlı yaşam çizgisi + Türk kahvesi arka planı, yarım ay Tarot + büyücü eli & çadır tavanı, `/u/[username]` davet sayfası, 3–9 kişilik anonim gruplar, 81 il/41 ülke yükselen hesabı, arkadaşlık & DM sohbeti, anlık güvenlik filtresi, anti-spam, moderasyon paneli ve güncel README |
+| **`v2.4.1-tarot-customer-pov-arc`** | Tarot ekranından el grafiği kaldırıldı; yarım daire masa ve 13 kartlık yelpaze yayılımı müşteri bakış açısına (bize dönük ters yarım daire) çevrildi |
+| `v2.4.0-coffee-lifeline-groups-moderation` | Kahve falı 4 adımlı yaşam çizgisi + Türk kahvesi arka planı, yarım ay Tarot & çadır tavanı, `/u/[username]` davet sayfası, 3–9 kişilik anonim gruplar, 81 il/41 ülke yükselen hesabı, arkadaşlık & DM sohbeti, anlık güvenlik filtresi, anti-spam, moderasyon paneli ve güncel README |
 | `v2.3.0-philosophies-and-recommendations` | 30+ görüş genişletmesi, kitap/film önerileri, editoryal dil iyileştirmesi |
 | `v2.2.0-editorial-and-perf` | Anlık ses kontrolü, performans ve editoryal arayüz cilası |
 | `v2.1.0-humanize-and-viral` | Viral persona kartları, popüler kültür ikizleri ve hikaye paylaşımı |
