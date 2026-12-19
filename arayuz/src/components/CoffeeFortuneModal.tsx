@@ -59,23 +59,23 @@ const FOCUS_OPTIONS = [
 const COFFEE_RITUAL_STEPS = [
   {
     short: 'Fincanı Al',
-    title: 'Fincan Alınıyor...',
-    subtitle: 'Kahve fincanı tabağından kavranıyor, niyetin sıcak buharla toplanıyor.',
+    title: '1. Fincan Alınıyor...',
+    subtitle: 'Türk kahvesi fincanı tabağından kavranıyor, niyetin sıcak buharla toplanıyor.',
   },
   {
     short: 'Ters Çevir',
-    title: 'Fincan Ters Çevriliyor...',
-    subtitle: 'Fincan tabağa kapatılıyor; koyu telve duvarlardan ağır ağır süzülüyor.',
+    title: '2. Fincan Ters Çevriliyor...',
+    subtitle: 'Fincan tabağa kapatılıyor; koyu telve porselen duvarlardan ağır ağır süzülüyor.',
   },
   {
-    short: 'Döndür',
-    title: 'Tabakta Döndürülüyor...',
-    subtitle: 'Fincan saat yönünde üç kez döndürülüp soğutuluyor; semboller yerleşiyor.',
+    short: 'Bardağı Salla',
+    title: '3. Fincan Sallanıp Döndürülüyor...',
+    subtitle: 'Fincan nazikçe sallanıp üç kez çevriliyor; telvedeki izler ve semboller yerleşiyor.',
   },
   {
     short: 'Fincanı Aç',
-    title: 'Fincan Açılıyor...',
-    subtitle: 'Telve haritası gün yüzüne çıktı; fincanındaki gerçek izler okunuyor.',
+    title: '4. Fincan Açılıyor...',
+    subtitle: 'Fincan kaldırıldı; telve haritasındaki gerçek şekiller ve yollar okunuyor.',
   },
 ] as const;
 
@@ -480,12 +480,75 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
           boxSizing: 'border-box',
         }}
       >
-        {/* Arka Plan Yükselen Sıcak Kahve Buharı Animasyonu */}
-        <div className="kozmo-modal-ambient" aria-hidden="true">
-          <svg width="100%" height="180" viewBox="0 0 600 180" fill="none" preserveAspectRatio="none">
-            <path className="kozmo-ambient-steam-1" d="M120 175 C95 130, 145 95, 118 45 C100 18, 125 6, 118 0" stroke="rgba(214,180,108,0.16)" strokeWidth="2.4" strokeLinecap="round" />
-            <path className="kozmo-ambient-steam-2" d="M310 175 C282 125, 340 85, 306 38 C290 14, 314 5, 308 0" stroke="rgba(201,122,99,0.15)" strokeWidth="2.8" strokeLinecap="round" />
-            <path className="kozmo-ambient-steam-3" d="M485 175 C460 132, 510 92, 482 42 C468 18, 492 6, 485 0" stroke="rgba(214,180,108,0.14)" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Arka Plan Türk Kahvesi Animasyonları: Bakır Cezve Köpüğü, Kavrulmuş Çekirdekler, Fincan & Buhar */}
+        <div className="kozmo-modal-ambient" aria-hidden="true" style={{ height: '240px' }}>
+          <svg width="100%" height="240" viewBox="0 0 640 240" fill="none" preserveAspectRatio="xMidYMin slice">
+            <defs>
+              <radialGradient id="turkishCoffeeWarmGlow" cx="50%" cy="28%" r="58%">
+                <stop offset="0%" stopColor="rgba(201, 122, 99, 0.16)" />
+                <stop offset="55%" stopColor="rgba(214, 180, 108, 0.06)" />
+                <stop offset="100%" stopColor="rgba(13, 13, 18, 0)" />
+              </radialGradient>
+            </defs>
+
+            <rect x="0" y="0" width="640" height="240" fill="url(#turkishCoffeeWarmGlow)" />
+
+            {/* Sol Üst: Bakır Türk Kahvesi Cezvesi & Kabaran Köpük */}
+            <g opacity="0.34" transform="translate(24, 34)">
+              {/* Cezve Uzun Sapı */}
+              <path d="M56 58 L108 32" stroke="#d6b46c" strokeWidth="3.2" strokeLinecap="round" />
+              <circle cx="110" cy="31" r="2.6" fill="#ead29c" />
+              {/* Cezve Bakır Gövde */}
+              <path
+                d="M16 54 L56 54 L62 96 C62 103 52 107 36 107 C20 107 10 103 10 96 L16 54 Z"
+                fill="rgba(201, 122, 99, 0.24)"
+                stroke="#d6b46c"
+                strokeWidth="1.5"
+              />
+              {/* Cezve İbriği / Ağız Kıvrımı */}
+              <path d="M16 54 C11 50, 9 47, 13 45 L56 54" stroke="#ead29c" strokeWidth="1.4" fill="none" />
+              {/* Kabaran Türk Kahvesi Köpüğü */}
+              <g className="kozmo-cezve-foam">
+                <ellipse cx="36" cy="52" rx="19" ry="6" fill="rgba(234, 210, 156, 0.36)" stroke="#ead29c" strokeWidth="1.1" />
+                <circle cx="28" cy="48" r="3.4" fill="rgba(255, 230, 153, 0.45)" />
+                <circle cx="38" cy="46" r="4.2" fill="rgba(255, 230, 153, 0.48)" />
+                <circle cx="46" cy="49" r="2.8" fill="rgba(234, 210, 156, 0.4)" />
+              </g>
+              {/* Cezveden Yükselen Buhar */}
+              <path className="kozmo-ambient-steam-1" d="M26 42 C20 28, 32 18, 25 4" stroke="rgba(234,210,156,0.55)" strokeWidth="1.7" strokeLinecap="round" />
+              <path className="kozmo-ambient-steam-2" d="M40 40 C34 24, 48 14, 40 0" stroke="rgba(201,122,99,0.52)" strokeWidth="2" strokeLinecap="round" />
+            </g>
+
+            {/* Sağ Üst: Osmanlı Fincan & Lokum Tepsisi Silüeti */}
+            <g opacity="0.28" transform="translate(520, 46)">
+              {/* Tepsi */}
+              <ellipse cx="48" cy="86" rx="44" ry="11" stroke="#d6b46c" strokeWidth="1.4" fill="rgba(214,180,108,0.06)" />
+              {/* Küçük Lokum Küpü */}
+              <rect x="68" y="72" width="12" height="10" rx="2" fill="rgba(201,122,99,0.32)" stroke="#ead29c" strokeWidth="1.1" />
+              {/* Geleneksel Fincan */}
+              <path d="M22 50 H58 L54 78 C53 83 46 86 40 86 C34 86 27 83 26 78 L22 50 Z" fill="rgba(28,22,40,0.45)" stroke="#ead29c" strokeWidth="1.5" />
+              <path d="M57 56 C66 56, 66 72, 55 73" stroke="#d6b46c" strokeWidth="1.6" fill="none" />
+              <path className="kozmo-ambient-steam-3" d="M40 44 C34 28, 48 18, 40 2" stroke="rgba(214,180,108,0.5)" strokeWidth="1.8" strokeLinecap="round" />
+            </g>
+
+            {/* Süzülen Kavrulmuş Türk Kahvesi Çekirdekleri */}
+            <g className="kozmo-coffee-bean-1">
+              <ellipse cx="188" cy="46" rx="11" ry="7.5" transform="rotate(-24 188 46)" fill="rgba(116, 68, 42, 0.55)" stroke="#d6b46c" strokeWidth="1.1" />
+              <path d="M180 50 C186 46, 190 46, 196 42" stroke="#ead29c" strokeWidth="1.1" strokeLinecap="round" />
+            </g>
+            <g className="kozmo-coffee-bean-2">
+              <ellipse cx="446" cy="54" rx="10" ry="6.8" transform="rotate(28 446 54)" fill="rgba(116, 68, 42, 0.52)" stroke="#d6b46c" strokeWidth="1.1" />
+              <path d="M439 50 C444 54, 448 54, 453 58" stroke="#ead29c" strokeWidth="1.1" strokeLinecap="round" />
+            </g>
+            <g className="kozmo-coffee-bean-3">
+              <ellipse cx="320" cy="30" rx="8.5" ry="5.8" transform="rotate(-12 320 30)" fill="rgba(116, 68, 42, 0.45)" stroke="rgba(214,180,108,0.8)" strokeWidth="1" />
+              <path d="M313 31 C318 30, 322 30, 327 29" stroke="#ead29c" strokeWidth="1" strokeLinecap="round" />
+            </g>
+
+            {/* Orta Geniş Sıcak Kahve Buharı Dalgaları */}
+            <path className="kozmo-ambient-steam-1" d="M225 225 C195 168, 250 120, 220 55 C204 22, 232 8, 224 0" stroke="rgba(214,180,108,0.14)" strokeWidth="2.2" strokeLinecap="round" />
+            <path className="kozmo-ambient-steam-2" d="M325 225 C295 162, 355 112, 320 48 C304 18, 330 6, 322 0" stroke="rgba(201,122,99,0.15)" strokeWidth="2.6" strokeLinecap="round" />
+            <path className="kozmo-ambient-steam-3" d="M425 225 C398 170, 448 122, 420 54 C406 24, 432 8, 424 0" stroke="rgba(214,180,108,0.13)" strokeWidth="2.1" strokeLinecap="round" />
           </svg>
         </div>
 
@@ -587,170 +650,22 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
           )}
 
           {isReading ? (
-            /* 4 AŞAMALI KAHVE FALI ARA SEKANSI: Al -> Ters Çevir -> Tabakta Döndür -> Fincanı Aç */
+            /* 4 ADIMLI STEP-BY-STEP YAŞAM ÇİZGİSİ RİTÜELİ: 1. Al -> (saydamlaş) -> 2. Ters Çevir -> (saydamlaş) -> 3. Salla -> (saydamlaş) -> 4. Aç */
             <div
               role="status"
               aria-live="polite"
               style={{
                 position: 'relative',
                 borderRadius: '14px',
-                padding: '22px 16px 20px',
+                padding: '20px 14px 18px',
                 border: '1px solid rgba(214, 180, 108, 0.34)',
                 background:
-                  'radial-gradient(circle at 50% 38%, rgba(201, 122, 99, 0.16) 0%, rgba(16, 13, 24, 0.96) 66%)',
+                  'radial-gradient(circle at 50% 28%, rgba(201, 122, 99, 0.16) 0%, rgba(16, 13, 24, 0.96) 68%)',
                 textAlign: 'center',
                 overflow: 'hidden',
               }}
             >
-              {/* Canlı Fincan Ritüel Sahnesi */}
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
-                <svg
-                  width="280"
-                  height="220"
-                  viewBox="0 0 280 220"
-                  fill="none"
-                  aria-hidden="true"
-                  style={{ maxWidth: '100%', height: 'auto', overflow: 'visible' }}
-                >
-                  <defs>
-                    <radialGradient id="coffeeSeqAura" cx="50%" cy="55%" r="50%">
-                      <stop offset="0%" stopColor="rgba(214, 180, 108, 0.34)" />
-                      <stop offset="60%" stopColor="rgba(201, 122, 99, 0.12)" />
-                      <stop offset="100%" stopColor="rgba(201, 122, 99, 0)" />
-                    </radialGradient>
-                    <radialGradient id="coffeeGroundsGrad" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="rgba(234, 210, 156, 0.52)" />
-                      <stop offset="55%" stopColor="rgba(120, 74, 46, 0.45)" />
-                      <stop offset="100%" stopColor="rgba(42, 24, 16, 0)" />
-                    </radialGradient>
-                  </defs>
-
-                  {/* Sıcak Kehribar Aura */}
-                  <circle cx="140" cy="120" r="96" fill="url(#coffeeSeqAura)" />
-
-                  {/* Aşama 2 (Döndürme): Tabağın Etrafında Dönen Altın Ok Halkası */}
-                  {ritualStage === 2 && (
-                    <g className="kozmo-coffee-orbit-ring">
-                      <ellipse
-                        cx="140"
-                        cy="154"
-                        rx="82"
-                        ry="24"
-                        stroke="#ead29c"
-                        strokeWidth="1.5"
-                        strokeDasharray="16 10"
-                        opacity="0.88"
-                      />
-                      <path d="M219 148 L225 154 L216 158" stroke="#FFE699" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                      <path d="M61 160 L55 154 L64 150" stroke="#FFE699" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </g>
-                  )}
-
-                  {/* Aşama 1 (Ters Çevirme): Fincan Tabağa Kapanınca Çıkan Dalga */}
-                  {ritualStage === 1 && (
-                    <ellipse
-                      className="kozmo-coffee-flip-ripple"
-                      cx="140"
-                      cy="154"
-                      rx="66"
-                      ry="16"
-                      stroke="#ead29c"
-                      strokeWidth="1.4"
-                      fill="none"
-                    />
-                  )}
-
-                  {/* Alt Kahve Tabağı */}
-                  <ellipse cx="140" cy="158" rx="70" ry="16" fill="#13101d" stroke="#d6b46c" strokeWidth="1.7" />
-                  <ellipse cx="140" cy="156" rx="44" ry="8.5" fill="#1b1626" stroke="rgba(214, 180, 108, 0.36)" strokeWidth="1.1" />
-
-                  {/* Aşama 3 (Fincan Açıldı): Tabakta Parlayan Telve Haritası & Yükselen Kıvılcımlar */}
-                  {ritualStage === 3 && (
-                    <g className="kozmo-coffee-grounds-reveal">
-                      <ellipse cx="140" cy="154" rx="42" ry="9" fill="url(#coffeeGroundsGrad)" />
-                      <path
-                        d="M114 155 C122 146, 134 148, 140 153 C147 146, 159 147, 166 155"
-                        stroke="#FFE699"
-                        strokeWidth="1.4"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="128" cy="151" r="2.2" fill="#FFE699" />
-                      <circle cx="142" cy="148" r="2.8" fill="#ead29c" />
-                      <circle cx="155" cy="152" r="2" fill="#FFE699" />
-
-                      {/* Yükselen Altın Telve Kıvılcımları */}
-                      <circle className="kozmo-coffee-sparkle" cx="122" cy="138" r="2.2" fill="#FFE699" />
-                      <circle className="kozmo-coffee-sparkle" cx="140" cy="132" r="2.8" fill="#ead29c" style={{ animationDelay: '0.35s' }} />
-                      <circle className="kozmo-coffee-sparkle" cx="157" cy="138" r="2" fill="#c97a63" style={{ animationDelay: '0.7s' }} />
-                      <path
-                        className="kozmo-coffee-sparkle"
-                        d="M132 142 C128 128, 138 118, 134 106"
-                        stroke="rgba(255, 230, 153, 0.72)"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        style={{ animationDelay: '0.2s' }}
-                      />
-                      <path
-                        className="kozmo-coffee-sparkle"
-                        d="M148 140 C144 126, 154 116, 150 104"
-                        stroke="rgba(214, 180, 108, 0.65)"
-                        strokeWidth="1.4"
-                        strokeLinecap="round"
-                        style={{ animationDelay: '0.55s' }}
-                      />
-                    </g>
-                  )}
-
-                  {/* Hareketli Türk Kahvesi Fincanı (stage-0: Al -> stage-1: Ters Çevir -> stage-2: Döndür -> stage-3: Aç) */}
-                  <g className={`kozmo-coffee-seq-cup stage-${ritualStage}`}>
-                    {/* Aşama 0'da fincandan yükselen sıcak kahve buharı */}
-                    {ritualStage === 0 && (
-                      <g>
-                        <path className="kozmo-ambient-steam-1" d="M122 82 C116 70, 128 60, 122 48" stroke="rgba(234, 210, 156, 0.7)" strokeWidth="1.6" strokeLinecap="round" />
-                        <path className="kozmo-ambient-steam-2" d="M140 78 C134 64, 146 54, 140 40" stroke="#FFE699" strokeWidth="1.8" strokeLinecap="round" />
-                        <path className="kozmo-ambient-steam-3" d="M158 82 C152 70, 164 60, 158 48" stroke="rgba(234, 210, 156, 0.65)" strokeWidth="1.6" strokeLinecap="round" />
-                      </g>
-                    )}
-
-                    {/* Kulp (Döndürme aşamasında fincanın etrafında 360° döner) */}
-                    <g className={`kozmo-coffee-seq-handle ${ritualStage === 2 ? 'is-spinning' : ''}`}>
-                      <path
-                        d="M178 100 C198 100, 199 130, 174 132"
-                        stroke="#ead29c"
-                        strokeWidth="2.8"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                    </g>
-
-                    {/* Porselen Fincan Gövdesi */}
-                    <path
-                      d="M100 92 H180 L172 142 C170 151, 157 156, 140 156 C123 156, 110 151, 108 142 L100 92 Z"
-                      fill="#1d182b"
-                      stroke="#ead29c"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                    {/* Geleneksel Altın Fincan Deseni */}
-                    <path d="M116 118 L140 128 L164 118" stroke="rgba(214, 180, 108, 0.65)" strokeWidth="1.3" strokeLinecap="round" />
-                    <circle cx="140" cy="116" r="2.6" fill="#d6b46c" />
-
-                    {/* Fincan Ağız İçi ve Koyu Türk Kahvesi / Telve */}
-                    <ellipse cx="140" cy="92" rx="40" ry="10.5" fill="#2a1912" stroke="#ead29c" strokeWidth="1.6" />
-                    <path d="M118 93 C129 88, 151 88, 162 93" stroke="rgba(214, 180, 108, 0.55)" strokeWidth="1.2" strokeLinecap="round" />
-
-                    {/* Aşama 2'de Ters Fincanın Dibindeki Soğutma Yüzüğü / Altın Para */}
-                    {ritualStage === 2 && (
-                      <g>
-                        <ellipse cx="140" cy="159" rx="11" ry="4" fill="rgba(255, 230, 153, 0.25)" stroke="#FFE699" strokeWidth="1.6" />
-                        <circle cx="140" cy="159" r="2.4" fill="#FFE699" />
-                      </g>
-                    )}
-                  </g>
-                </svg>
-              </div>
-
-              {/* Aşama Başlığı ve Açıklaması */}
+              {/* Üst Başlık */}
               <div
                 style={{
                   fontSize: '10.5px',
@@ -758,19 +673,19 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                   letterSpacing: '2px',
                   textTransform: 'uppercase',
                   fontWeight: 700,
-                  marginBottom: '6px',
+                  marginBottom: '4px',
                 }}
               >
                 {ritualDone
                   ? 'FİNCAN AÇILDI · TELVE ÇÖZÜMLENİYOR'
-                  : `RİTÜEL AŞAMASI ${ritualStage + 1} / 4`}
+                  : `TÜRK KAHVESİ RİTÜEL ÇİZGİSİ · ADIM ${ritualStage + 1} / 4`}
               </div>
               <h4
                 className="kozmo-serif"
                 style={{
                   color: '#FFE699',
-                  fontSize: '20px',
-                  margin: '0 0 6px 0',
+                  fontSize: '19px',
+                  margin: '0 0 4px 0',
                   fontWeight: 500,
                 }}
               >
@@ -779,10 +694,10 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
               <p
                 style={{
                   color: '#cbd5e1',
-                  fontSize: '12.5px',
-                  margin: '0 auto 16px',
-                  maxWidth: '420px',
-                  lineHeight: 1.55,
+                  fontSize: '12px',
+                  margin: '0 auto 14px',
+                  maxWidth: '460px',
+                  lineHeight: 1.5,
                 }}
               >
                 {ritualDone
@@ -790,51 +705,246 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                   : COFFEE_RITUAL_STEPS[ritualStage].subtitle}
               </p>
 
-              {/* 4 Adımlı İlerleme Rozetleri */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                  gap: '6px',
-                  marginBottom: '14px',
-                }}
-              >
+              {/* 4 İstasyonlu Yaşam Çizgisi (1 -> 2 -> 3 -> 4, Tamamlanan Adım Saydamlaşır) */}
+              <div className="kozmo-coffee-lifeline-grid">
+                {/* İstasyonları Bağlayan Altın Yaşam Çizgisi */}
+                <div className="kozmo-coffee-lifeline-track" aria-hidden="true">
+                  <div
+                    className="kozmo-coffee-lifeline-fill"
+                    style={{
+                      width: ritualDone ? '100%' : `${(ritualStage / 3) * 100}%`,
+                    }}
+                  />
+                </div>
+
                 {COFFEE_RITUAL_STEPS.map((st, idx) => {
-                  const isActive = ritualStage === idx;
-                  const isPassed = ritualStage > idx || ritualDone;
+                  const isDone = idx < ritualStage || (ritualDone && idx < 3);
+                  const isActive = (!ritualDone && idx === ritualStage) || (ritualDone && idx === 3);
+                  const stateClass = isActive ? 'is-active' : isDone ? 'is-done' : 'is-upcoming';
+
                   return (
-                    <div
-                      key={st.short}
-                      style={{
-                        padding: '7px 6px',
-                        borderRadius: '8px',
-                        fontSize: '11px',
-                        fontWeight: isActive ? 700 : 500,
-                        border: isActive
-                          ? '1px solid #ead29c'
-                          : isPassed
-                          ? '1px solid rgba(214, 180, 108, 0.38)'
-                          : '1px solid rgba(255, 255, 255, 0.08)',
-                        backgroundColor: isActive
-                          ? 'rgba(214, 180, 108, 0.18)'
-                          : isPassed
-                          ? 'rgba(214, 180, 108, 0.07)'
-                          : 'rgba(255, 255, 255, 0.02)',
-                        color: isActive ? '#FFE699' : isPassed ? '#d6b46c' : '#64748b',
-                        transition: 'all 0.3s ease',
-                      }}
-                    >
-                      {idx + 1}. {st.short}
+                    <div key={st.short} className={`kozmo-coffee-lifeline-step ${stateClass}`}>
+                      {/* Yaşam Çizgisi Düğümü (Numara veya ✓) */}
+                      <div
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          borderRadius: '999px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          marginBottom: '6px',
+                          backgroundColor: isActive
+                            ? '#ead29c'
+                            : isDone
+                            ? 'rgba(214, 180, 108, 0.25)'
+                            : 'rgba(255, 255, 255, 0.06)',
+                          color: isActive ? '#0c0a12' : isDone ? '#FFE699' : '#64748b',
+                          border: isActive
+                            ? '2px solid #fff4d1'
+                            : isDone
+                            ? '1px solid rgba(214, 180, 108, 0.6)'
+                            : '1px solid rgba(255, 255, 255, 0.14)',
+                          boxShadow: isActive ? '0 0 12px rgba(234, 210, 156, 0.7)' : 'none',
+                        }}
+                      >
+                        {isDone ? '✓' : idx + 1}
+                      </div>
+
+                      {/* Her Adıma Özel Animasyonlu Mini Türk Kahvesi Sahnesi */}
+                      <svg
+                        width="96"
+                        height="86"
+                        viewBox="0 0 96 86"
+                        fill="none"
+                        aria-hidden="true"
+                        style={{ overflow: 'visible', marginBottom: '4px' }}
+                      >
+                        {/* Alt Kahve Tabağı */}
+                        <ellipse cx="48" cy="68" rx="30" ry="7.5" fill="#13101d" stroke="#d6b46c" strokeWidth="1.2" />
+                        <ellipse cx="48" cy="67" rx="18" ry="4" fill="#1b1626" stroke="rgba(214, 180, 108, 0.34)" strokeWidth="0.9" />
+
+                        {/* Adım 2 (Ters Çevir): Tabağa Kapanma Dalgası */}
+                        {idx === 1 && isActive && (
+                          <ellipse
+                            className="kozmo-coffee-flip-ripple"
+                            cx="48"
+                            cy="67"
+                            rx="26"
+                            ry="6.5"
+                            stroke="#ead29c"
+                            strokeWidth="1.2"
+                            fill="none"
+                          />
+                        )}
+
+                        {/* Adım 3 (Salla & Döndür): Hareket Okları */}
+                        {idx === 2 && (isActive || isDone) && (
+                          <g opacity={isActive ? 0.9 : 0.45}>
+                            <path
+                              d="M14 48 C10 42, 10 34, 15 29"
+                              stroke="#FFE699"
+                              strokeWidth="1.3"
+                              strokeLinecap="round"
+                              strokeDasharray="3 3"
+                            />
+                            <path
+                              d="M82 48 C86 42, 86 34, 81 29"
+                              stroke="#FFE699"
+                              strokeWidth="1.3"
+                              strokeLinecap="round"
+                              strokeDasharray="3 3"
+                            />
+                            <ellipse
+                              cx="48"
+                              cy="67"
+                              rx="34"
+                              ry="9.5"
+                              stroke="rgba(234, 210, 156, 0.55)"
+                              strokeWidth="1.1"
+                              strokeDasharray="6 5"
+                            />
+                          </g>
+                        )}
+
+                        {/* Adım 4 (Fincanı Aç): Tabakta Altın Telve Haritası & Kıvılcımlar */}
+                        {idx === 3 && (isActive || isDone) && (
+                          <g className={isActive ? 'kozmo-coffee-grounds-reveal' : undefined}>
+                            <ellipse cx="48" cy="66" rx="18" ry="4.5" fill="rgba(234, 210, 156, 0.32)" />
+                            <path
+                              d="M36 67 C41 62, 46 63, 49 66 C53 62, 57 63, 60 67"
+                              stroke="#FFE699"
+                              strokeWidth="1.2"
+                              strokeLinecap="round"
+                            />
+                            <circle className={isActive ? 'kozmo-coffee-sparkle' : undefined} cx="40" cy="56" r="1.6" fill="#FFE699" />
+                            <circle
+                              className={isActive ? 'kozmo-coffee-sparkle' : undefined}
+                              cx="49"
+                              cy="52"
+                              r="2"
+                              fill="#ead29c"
+                              style={{ animationDelay: '0.3s' }}
+                            />
+                            <circle
+                              className={isActive ? 'kozmo-coffee-sparkle' : undefined}
+                              cx="57"
+                              cy="57"
+                              r="1.5"
+                              fill="#c97a63"
+                              style={{ animationDelay: '0.6s' }}
+                            />
+                          </g>
+                        )}
+
+                        {/* Adıma Göre Konumlanan / Hareket Eden Türk Kahvesi Fincanı */}
+                        <g
+                          className={
+                            isActive
+                              ? `kozmo-coffee-mini-cup anim-${idx}`
+                              : 'kozmo-coffee-mini-cup'
+                          }
+                          style={
+                            !isActive && isDone
+                              ? {
+                                  transform:
+                                    idx === 0
+                                      ? 'translateY(-8px) rotate(-4deg)'
+                                      : idx === 1 || idx === 2
+                                      ? 'translateY(6px) rotate(180deg)'
+                                      : 'translate(12px, -16px) rotate(142deg)',
+                                }
+                              : undefined
+                          }
+                        >
+                          {/* Adım 1'de Sıcak Buhar */}
+                          {idx === 0 && (isActive || isDone) && (
+                            <g>
+                              <path
+                                className={isActive ? 'kozmo-ambient-steam-1' : undefined}
+                                d="M40 31 C37 24, 43 19, 40 13"
+                                stroke="rgba(234, 210, 156, 0.72)"
+                                strokeWidth="1.3"
+                                strokeLinecap="round"
+                              />
+                              <path
+                                className={isActive ? 'kozmo-ambient-steam-2' : undefined}
+                                d="M49 29 C46 21, 52 16, 49 9"
+                                stroke="#FFE699"
+                                strokeWidth="1.4"
+                                strokeLinecap="round"
+                              />
+                              <path
+                                className={isActive ? 'kozmo-ambient-steam-3' : undefined}
+                                d="M57 31 C54 24, 60 19, 57 13"
+                                stroke="rgba(234, 210, 156, 0.65)"
+                                strokeWidth="1.3"
+                                strokeLinecap="round"
+                              />
+                            </g>
+                          )}
+
+                          {/* Fincan Kulpu */}
+                          <path
+                            d="M65 40 C75 40, 75 54, 63 55"
+                            stroke="#ead29c"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            fill="none"
+                          />
+                          {/* Fincan Gövdesi */}
+                          <path
+                            d="M31 36 H65 L61 59 C60 63, 55 66, 48 66 C41 66, 36 63, 35 59 L31 36 Z"
+                            fill="#1d182b"
+                            stroke="#ead29c"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                          {/* Geleneksel Altın Şerit Deseni */}
+                          <path d="M38 48 L48 53 L58 48" stroke="rgba(214, 180, 108, 0.68)" strokeWidth="1.1" strokeLinecap="round" />
+                          <circle cx="48" cy="47" r="1.7" fill="#d6b46c" />
+                          {/* Fincan Ağzı & Koyu Telve */}
+                          <ellipse cx="48" cy="36" rx="17" ry="4.5" fill="#2a1912" stroke="#ead29c" strokeWidth="1.2" />
+
+                          {/* Adım 3'te Fincan Dibindeki Soğutma Yüzüğü / Madeni Para */}
+                          {idx === 2 && (isActive || isDone) && (
+                            <ellipse cx="48" cy="68" rx="6" ry="2.2" fill="rgba(255, 230, 153, 0.28)" stroke="#FFE699" strokeWidth="1.2" />
+                          )}
+                        </g>
+                      </svg>
+
+                      {/* İstasyon Adı */}
+                      <div
+                        style={{
+                          fontSize: '11.5px',
+                          fontWeight: isActive ? 700 : 600,
+                          color: isActive ? '#FFE699' : isDone ? '#d6b46c' : '#94a3b8',
+                          lineHeight: 1.25,
+                        }}
+                      >
+                        {st.short}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '9.5px',
+                          marginTop: '2px',
+                          color: isActive ? '#ead29c' : isDone ? '#94a3b8' : '#64748b',
+                        }}
+                      >
+                        {isActive ? 'Şimdi' : isDone ? 'Tamamlandı' : 'Sırada'}
+                      </div>
                     </div>
                   );
                 })}
               </div>
 
-              {/* Pürüzsüz İlerleme Çubuğu */}
+              {/* Pürüzsüz Genel İlerleme Çubuğu */}
               <div
                 style={{
                   width: '100%',
-                  maxWidth: '380px',
+                  maxWidth: '420px',
                   height: '4px',
                   borderRadius: '999px',
                   backgroundColor: 'rgba(255, 255, 255, 0.08)',

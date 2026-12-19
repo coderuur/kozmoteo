@@ -1,64 +1,150 @@
-# 🌌 Kozmos: Bilinçaltı İnanç Eşleştirme & Anonim Felsefi Ağ
+# 🌌 Kozmos: Bilinçaltı İnanç Analizi, Felsefi Eşleştirme & Anonim Ağ
 
 <p align="center">
   <a href="https://kozmoss.vercel.app" target="_blank">
-    <img src="https://img.shields.io/badge/Canlı%20Demo-Vercel-black?style=for-the-badge&logo=vercel" alt="Vercel Canlı Demo" />
+    <img src="https://img.shields.io/badge/Canlı%20Platform-Vercel-black?style=for-the-badge&logo=vercel" alt="Vercel Canlı Platform" />
   </a>
   <a href="https://github.com/coderuur/kozmoteo" target="_blank">
     <img src="https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github" alt="GitHub Repo" />
   </a>
+  <img src="https://img.shields.io/badge/Felsefi%20G%C3%B6r%C3%BC%C5%9F-45%20Ak%C4%B1m-D4AF37?style=for-the-badge" alt="45 Felsefi Görüş" />
+  <img src="https://img.shields.io/badge/Soru%20Havuzu-220%20Soru-8A6D3B?style=for-the-badge" alt="220 Soru" />
 </p>
 
 <p align="center">
-  🚀 <strong>Vercel Canlı Dağıtım:</strong> <a href="https://kozmoss.vercel.app">https://kozmoss.vercel.app</a>
+  🚀 <strong>Canlı Platform:</strong> <a href="https://kozmoss.vercel.app">https://kozmoss.vercel.app</a>
 </p>
 
 <p align="center">
-  <strong>Kozmos</strong>, bireylerin bilinçaltındaki teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, 45 farklı felsefi ve düşünsel akımla matematiksel benzerliklerini hesaplayan ve benzer ya da zıt frekanstaki insanları ses doğrulamalı <strong>Anonim Felsefi Ağ</strong> üzerinde buluşturan tam kapsamlı bir web platformudur.
+  <strong>Kozmos</strong>, bireylerin teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, <strong>45 farklı felsefi ve inanç geleneğiyle</strong> hibrit matematiksel yakınlığını hesaplayan; rüya analizi, günlük burç & yükselen hesabı, çok açılı gerçek Türk kahvesi falı, yarım ay tarot açılımı ve sıfır kayıt (zero-logging) ilkeli <strong>Anonim P2P & Grup Sohbet Ağı</strong> sunan tam kapsamlı bir web platformudur.
 </p>
 
 ---
 
-## ✨ Temel Özellikler
+## ✨ Öne Çıkan Özellikler
 
-- **150 Soruluk Genişletilmiş Soru Havuzu:**
-  - 5 ana boyut: *Tektanrıcılık, Ritüelizm, Ölüm Sonrası, Dogma/Kutsal Metin, Doğa Bütünlüğü*.
-  - 10 derin ontolojik ikilem senaryosu.
-  - **Fisher-Yates** karıştırma algoritması sayesinde 100 soruluk testte dahi **sıfır tekrar** garantisi.
-- **5 Boyutlu Vektör & İnteraktif Radar Grafiği:**
-  - Kullanıcının felsefi profilini hesaplar; ideal inanç profili ve geçmiş profiliyle SVG radar grafiğinde üst üste bindirerek görselleştirir.
-- **🎙️ Sesli Canlılık & Frekans Doğrulaması (Voice Liveness Test):**
-  - Web Audio API ile mikrofon kaydı alır.
-  - Backend spektral analiz ve otokorelasyon ile temel insan ses frekansını (Hz) ölçerek botları ve sahte profilleri engeller.
-- **💬 Gerçek Zamanlı Anonim Sohbet Odası (WebSockets):**
-  - Kullanıcılar niyet (arkadaşlık/flört) ve yönelim belirterek eşleşir.
-  - WebSocket tabanlı anlık mesajlaşma. Eşleşilen arketip, kullanıcının mesajlarına Stoacılık, Taoizm, Sufizm gibi kadim felsefelerden ilhamla derin yanıtlar verir.
-  - Çift taraflı *"Anonimliği Kaldır"* mekanizması.
-- **🧠 Kesintisiz Yapay Zeka Kozmik Okuması:**
-  - Gemini 1.5 Flash desteği veya API anahtarı olmadan da kullanıcının 5D vektörüne göre çalışan derinlikli yerleşik felsefi sentez motoru.
-- **📸 Hikayede Paylaş (Instagram/TikTok Story Kartı):**
-  - HTML5 Canvas ile **1080x1920** dikey çözünürlükte, altın çerçeveli, yıldız efektli ve felsefi alıntılı kart oluşturur; Web Share API veya PNG olarak indirir.
-- **🔊 432 Hz / 528 Hz Mistik Web Audio Sentezleyici:**
-  - Test bitiminde ve eşleşmelerde göksel Tibet çanı akorları çalar (ses aç/kapa destekli).
-- **∞ İkili Arkadaşlık Kodu:**
-  - 10 haneli benzersiz sayısal kodla iki arkadaş aralarındaki teolojik uyumu ve çatışma noktalarını ölçebilir.
+### 🧠 5 Boyutlu Bilinçaltı & Felsefe Motoru
+- **220 Soruluk Tekrarsız Havuz:** Fisher-Yates karıştırma algoritması ve `-1` ile `+1` arası sabit 5'li katılım ölçeği.
+- **3 Farklı Test Modu:**
+  - **Hızlı Keşif:** 12 Soru + 1 Hayati İkilem
+  - **Derinleşme (Önerilen):** 24 Soru + 2 Hayati İkilem
+  - **Kapsamlı Analiz:** 36 Soru + 3 Hayati İkilem
+- **45 Felsefi & İnanç Görüşü:** Kalibre edilmiş 5 boyutlu profiller, hibrit RMSE + MAE yakınlık hesabı, derin inceleme yazıları, kitap/film önerileri, zihin mührü (`MindSigil`), gölge paradoksu ve Sokrates Mahkemesi.
+
+### 🔮 Dört Mistik Portal (Ana Sayfa Yan Panelleri)
+- **☕ Çok Açılı Türk Kahvesi Falı:**
+  - 5 farklı açı yükleme yuvası (*Üstten/Dibi, Sağ Yan, Sol Yan, Ön Yan, Tabak*).
+  - **Gerçek Türk Kahvesi Doğrulaması:** Kahve fincanı olmayan fotoğrafları reddeder, yalnızca görülen gerçek izleri yorumlar.
+  - **4 Adımlı Yaşam Çizgisi Ritüel Sekansı:** *1. Fincanı Al → (saydamlaş) → 2. Ters Çevir → (saydamlaş) → 3. Bardağı Salla → (saydamlaş) → 4. Fincanı Aç* sıralı animasyonu ve bakır cezve/çekirdek/buhar temalı arka plan.
+- **🃏 Yarım Ay (Half-Moon) Tarot Açılımı:**
+  - Tek ekrana sığan kaydırmasız yarım ay masa, üst üste bindirilmiş 13 kartlık gerçekçi yelpaze, kartları dağıtan ve açan büyücü eli animasyonu, kadife çadır tavanı ve tekli/üçlü gizemli aşamalı açılım.
+- **🌙 Rüya Analizi:**
+  - Sembol tabanlı gerçekçi rüya yorumlama, kozmik spiral/bulut/yıldız atmosferi, rüya arşivi, geri alma ve kalıcı silme.
+- **♈ Günlük Burç & Küresel Yükselen Hesaplayıcı:**
+  - Her gün yenilenen 12 burç yorumu, takımyıldız çizim animasyonları, **41 ülke** ve **Türkiye'nin 81 ili** için koordinat + yaz/kış saati (DST) destekli gerçek gökyüzü yükselen hesabı.
+
+### 💬 Anonim Felsefi Ağ, Arkadaşlık & Grup Sohbetleri
+- **🎙️ Sesli Canlılık Doğrulaması (F0):** Mikrofon kaydından temel insan ses frekansı analizi.
+- **🎭 Sıkı Anonimlik & Çift Taraflı İfşa:** Karşılıklı onay verilene kadar tüm kullanıcılar yalnızca *"✦ Anonim Yolcu"* olarak görünür; onay sonrası kısmi profil kartı açılır ve arkadaşlık isteği gönderilebilir.
+- **🔄 Kapat & Yeni Yolcu Bul + Anti-Spam:** Mevcut eşleşmeyi kapatıp farklı bir yolcuyla yeniden eşleşme, çift katmanlı hız/spam koruması ve şikayet bildirimi.
+- **👥 3–9 Kişilik Anonim Grup Sohbetleri:** Arkadaşlarla tamamen anonim grup kurma; sohbet mesajları veritabanına kaydedilmez, yalnızca bellek içi geçici (ephemeral) olarak iletilir.
+- **🔗 Kişisel Davet Bağlantısı (`/u/[username]`):** Profil bağlantısı paylaşıldığında doğrudan arkadaş ekleme ekranı açılır.
+- **💬 Kalıcı Arkadaş DM Sohbeti & Gece Fısıltıları:** Arkadaşlarla özel mesajlaşma, en çok yankılanan fısıltı için canlı kayan şerit.
+
+### 🎨 Arayüz, Ses ve Paylaşım
+- **🎵 Kozmos Noktürn (Telifsiz):** Web Audio API ile gerçek zamanlı sentezlenen katedral yankılı çello, arp ve piyano ambiyans müziği.
+- **📸 Story Paylaşım Kartı & İkili Uyum (Duo Match):** 1080×1920 dikey paylaşım PNG'si ve iki kişinin felsefi uyum/çatışma raporu.
+
+---
+
+## 📊 Soru Havuzu Dağılımı (Türlere Göre)
+
+Soru havuzu [`arayuz/src/lib/questions.ts`](arayuz/src/lib/questions.ts) içerisinde toplam **220 soru** olarak yapılandırılmıştır:
+
+| Soru Türü / Boyut | Soru Sayısı | Oran | Açıklama |
+| :--- | :---: | :---: | :--- |
+| **Tektanrıcılık** | 40 | %18.2 | Aşkın yaratıcı, bilinçli tasarım, ilahi irade ve evrenin kökeni |
+| **Ritüelizm** | 40 | %18.2 | İbadet, meditasyon, sembolik eylemler, sessizlik ve manevi pratik |
+| **Ölüm Sonrası** | 40 | %18.2 | Bilincin sürekliliği, ruh, ahiret, reenkarnasyon ve kozmik dönüşüm |
+| **Dogma & Gelenek** | 40 | %18.2 | Kutsal metinler, kadim otorite, ahlakın kaynağı ve özgür yorum |
+| **Doğa Bütünlüğü** | 40 | %18.2 | Evrenle birlik, panteistik duyarlılık, ekolojik bilinç ve içkinlik |
+| **Hayati İkilemler (Senaryolar)** | 20 | %9.1 | 3 şıklı derin etik, varoluşsal ve karar temelli senaryolar |
+| **TOPLAM** | **220** | **%100** | **Fisher-Yates ile tekrarsız seçki (-1 ile +1 arası ölçek)** |
+
+---
+
+## 🧭 Platformdaki 45 Felsefi & İnanç Görüşü
+
+Analiz motoru ([`backend/main.py`](backend/main.py)) kullanıcının 5 boyutlu profilini aşağıdaki **45 görüş** ile karşılaştırır:
+
+| # | Görüş Adı | # | Görüş Adı | # | Görüş Adı |
+| :-: | :--- | :-: | :--- | :-: | :--- |
+| 1 | İslam / Geleneksel Tektanrıcılık | 16 | Transhümanizm | 31 | Zen Budizmi / Sessiz Farkındalık |
+| 2 | Hristiyanlık / İnayet ve Kurtuluş | 17 | LaVeyan Satanizm | 32 | Konfüçyüsçülük / Toplumsal Erdem |
+| 3 | Musevilik / Ahit ve Gelenek | 18 | Neo-Paganizm (Wicca) | 33 | Sihizm / Tek Gerçek ve Hizmet |
+| 4 | Budizm / İçsel Uyanış | 19 | Agnostisizm | 34 | Cainizm / Mutlak Şiddetsizlik |
+| 5 | Hinduizm / Evrensel Döngü | 20 | Sufizm / Evrensel Mistisizm | 35 | Tengricilik / Gök ve Yer Dengesi |
+| 6 | Taoizm / Akış ve Uyum | 21 | Varoluşçuluk / Radikal Özgürlük | 36 | Yeni Platonculuk / Bir'den Taşma |
+| 7 | Şamanizm / Doğa Ruhları | 22 | Sinik Felsefe / Yalın Doğallık | 37 | Kabala / Gizli Hayat Ağacı |
+| 8 | Zerdüştlük / Işık ve Karanlık | 23 | Epikürizm / Bahçe Felsefesi | 38 | Pironcu Şüphecilik / Yargıdan Kaçınma |
+| 9 | Deizm / Akılcı Yaratılış | 24 | Hermetizm / Zihinsel Simya | 39 | Rasyonalizm / Saf Akıl Mimarisi |
+| 10 | Panteizm / Kozmik Birlik | 25 | Şintoizm / Doğa Ruhlarının Uyumu | 40 | Empirizm / Deneyim ve Gözlem |
+| 11 | Stoacılık / Rasyonel İrade | 26 | İşrakilik / Nur Felsefesi | 41 | Romantik İdealizm / Ruhun Estetiği |
+| 12 | Seküler Hümanizm | 27 | Alevi-Bektaşi Geleneği / İnsan-ı Kâmil | 42 | Kozmik İyimserlik / Evrimsel Bilinç |
+| 13 | Gnostisizm / Gizli Bilgi | 28 | Pragmatizm / Yaşamsal Eylem | 43 | Faydacı Etik / Ortak İyilik |
+| 14 | Nihilizm / Kozmik Boşluk | 29 | Panenteizm / Diyalektik Kozmik Akıl | 44 | Derin Ekoloji / Biyosentrik Varlık |
+| 15 | Absürdizm / Başkaldırı | 30 | Solipsizm / Bilinç Aynası | 45 | Klasik Materyalizm / Madde ve Hareket |
+
+---
+
+## 🛡️ Güvenlik ve Gizlilik Mimarisi
+
+- **Sıfır Kayıt (Zero-Logging) Anonim Sohbet:** Normal P2P ve 3–9 kişilik grup sohbetleri veritabanına yazılmaz; yalnızca bellek içi (ephemeral) olarak aktarılır.
+- **Anlık Kritik Tehlike Koruması:** Sohbet akışı yalnızca yasal yükümlülük gerektiren kritik tehlike kategorilerine (çocuk istismarı, terör, ağır taciz/tehdit) karşı anlık filtrelenir; yalnızca kritik ihlal tespit edildiğinde ilgili kayıt resmi mercilere iletilmek üzere yetkili moderasyon kutusuna düşer.
+- **14 Noktalı Uygulama Güvenliği:**
+  - Sunucu taraflı rol ve oturum doğrulaması (Bearer token + Google OAuth ID token doğrulaması, IDOR engellemesi).
+  - Tüm gizli anahtarlar (`GEMINI_API_KEY`, `DATABASE_URL`, oturum sırları) yalnızca backend ortam değişkenlerinde tutulur; `.env` dosyaları `.gitignore` ile korunur.
+  - Parametreli SQLAlchemy ORM sorguları (SQL injection koruması), katı allowlist şema doğrulaması (Mass Assignment koruması), hız sınırlama (Rate Limiting & Anti-Spam).
+  - Dosya yüklemelerinde MIME tipi + dosya içeriği (magic bytes) doğrulaması ve boyut sınırı.
+  - XSS temizleme ve yapay zeka çağrılarında sistem/kullanıcı prompt izolasyonu.
+
+---
+
+## 🏷️ GitHub Değişim Noktaları (Checkpoint Tags) & Geri Dönüş Rehberi
+
+Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annotated tag)** olarak işaretlenir. İstediğiniz herhangi bir sürüme tek komutla geri dönebilirsiniz:
+
+| Etiket (Tag) | Özet |
+| :--- | :--- |
+| **`v2.4.0-coffee-lifeline-groups-moderation`** | Kahve falı 4 adımlı yaşam çizgisi + Türk kahvesi arka planı, yarım ay Tarot + büyücü eli & çadır tavanı, `/u/[username]` davet sayfası, 3–9 kişilik anonim gruplar, 81 il/41 ülke yükselen hesabı, arkadaşlık & DM sohbeti, anlık güvenlik filtresi, anti-spam, moderasyon paneli ve güncel README |
+| `v2.3.0-philosophies-and-recommendations` | 30+ görüş genişletmesi, kitap/film önerileri, editoryal dil iyileştirmesi |
+| `v2.2.0-editorial-and-perf` | Anlık ses kontrolü, performans ve editoryal arayüz cilası |
+| `v2.1.0-humanize-and-viral` | Viral persona kartları, popüler kültür ikizleri ve hikaye paylaşımı |
+| `v2.0.0-cosmic-evolution` | Kozmos v2.0 çok katmanlı keşif motoru |
+| `v1.4.0-viral-masterpiece` | Duo 2.0, Ruh Düellosu, Sokrates, 3'lü Story ve Gece Fısıltıları |
+| `v1.2.0-cosmic-passport` | Çiftli giriş (Google + Anonim Mahlas) ve Kozmik Pasaport |
+| `v1.0-checkpoint` | İlk kararlı sürüm ve Story paylaşım kartı |
+
+### Herhangi Bir Değişim Noktasına Geri Dönme
+```bash
+# Tüm değişim noktalarını listele
+git tag -l --sort=-creatordate -n1
+
+# Belirli bir noktayı incelemek için geç (güvenli önizleme)
+git checkout v2.4.0-coffee-lifeline-groups-moderation
+
+# Ana dalı doğrudan o noktaya döndürmek istersen
+git reset --hard <etiket-adi>
+```
 
 ---
 
 ## 🛠️ Teknoloji Yığını
 
-### Frontend
-- **Framework:** Next.js 15 (App Router), React 19, TypeScript
-- **Stil & Tasarım:** Responsive Dark/Gold Mistik Tema
-- **Grafik & Ses:** HTML5 Canvas API, SVG Radar Grafiği, Web Audio API, MediaRecorder API
-- **İletişim:** Native WebSockets + REST API Client
-
-### Backend
-- **Framework:** FastAPI, Uvicorn (ASGI)
-- **Veritabanı:** SQLAlchemy ORM (SQLite yerel / PostgreSQL canlı uyumlu)
-- **Sinyal & Ses İşleme:** NumPy, Librosa, Wave
-- **Gerçek Zamanlı Ağ:** Native WebSockets Connection Manager
-- **Yapay Zeka:** Google Gemini API Entegrasyonu + Hibrit Yerleşik Analiz Motoru
+- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Lenis Smooth Scroll, GSAP ScrollTrigger, HTML5 Canvas, SVG, Web Audio API
+- **Backend:** FastAPI, Uvicorn (ASGI), SQLAlchemy ORM, Psycopg v3 (Neon PostgreSQL / yerel SQLite), NumPy, Native WebSockets
+- **Yapay Zeka & Görsel Analiz:** Google Gemini API (Multimodal Vision + Text) + Yerleşik Hibrit Felsefe Sentez Motoru
+- **Dağıtım:** Frontend → Vercel (`kozmoss.vercel.app`) · Backend → Render · Veritabanı → Neon PostgreSQL
 
 ---
 
@@ -66,39 +152,24 @@
 
 ```text
 PROJELER/
-├── arayuz/                  # Next.js Frontend Uygulaması
-│   ├── src/
-│   │   ├── app/             # App Router (layout.tsx, page.tsx, globals.css)
-│   │   ├── components/      # Modüler React Bileşenleri
-│   │   │   ├── RadarChart.tsx
-│   │   │   ├── ArchetypeModal.tsx
-│   │   │   ├── BeliefDetailModal.tsx
-│   │   │   ├── VoiceVerification.tsx
-│   │   │   └── ChatRoom.tsx
-│   │   └── lib/             # Yardımcı Fonksiyonlar & Tip Tanımları
-│   │       ├── api.ts       # Dinamik API & WebSocket URL Yöneticisi
-│   │       ├── audio.ts     # Web Audio Sentezleyici
-│   │       ├── canvas.ts    # 1080x1920 Story PNG Oluşturucu
-│   │       ├── dictionary.tsx # Teoloji Sözlüğü & Tooltip Motoru
-│   │       ├── questions.ts # 150 Soruluk Havuz & Fisher-Yates Algoritması
-│   │       └── types.ts     # TypeScript Arayüzleri
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── .env.example
-│
-├── backend/                 # FastAPI Backend Uygulaması
-│   ├── main.py              # API Endpoint'leri & WebSocket Yöneticisi
-│   ├── database.py          # PostgreSQL / SQLite Veritabanı Bağlantısı
-│   ├── models.py            # SQLAlchemy Veritabanı Modelleri
-│   ├── security.py          # Ses Frekansı (Hz) & Biyometrik Analiz
-│   ├── matching.py          # Vektör Eşleştirme Motoru
-│   ├── requirements.txt     # Python Paket Bağımlılıkları
-│   └── .env.example
-│
-├── KOZMO_TEO_BASLAT.bat     # Tek Tıkla Her İki Servisi Birden Başlatıcı
-├── baslat_backend.bat       # Sadece Backend Başlatıcı
-├── baslat_arayuz.bat        # Sadece Frontend Başlatıcı
-├── .gitignore               # Kapsamlı Git Yoksayma Listesi
+├── arayuz/                        # Next.js Frontend
+│   └── src/
+│       ├── app/
+│       │   ├── page.tsx           # Ana ekran, test akışı, sonuçlar ve portal bağlantıları
+│       │   ├── globals.css        # Tema, animasyonlar, Tarot/Kahve/Rüya/Burç stilleri
+│       │   └── u/[username]/      # Kişisel profil & arkadaş ekleme davet rotası
+│       ├── components/            # CoffeeFortuneModal, TarotCardModal, DreamAnalysisModal,
+│       │                          # ZodiacPhilosophyModal, ChatRoom, FriendsModal,
+│       │                          # PartialProfileCard, ModerationModal, RadarChart, ...
+│       └── lib/                   # questions.ts (220 soru), worldLocations.ts (41 ülke / 81 il),
+│                                  # audio.ts (Kozmos Noktürn), api.ts, canvas.ts, dictionary.tsx
+├── backend/                       # FastAPI Backend
+│   ├── main.py                    # REST & WebSocket API, 45 görüş kataloğu, güvenlik filtresi
+│   ├── models.py                  # SQLAlchemy tabloları (User, Friendship, AnonGroup, SafetyAlert, ...)
+│   ├── database.py                # Neon PostgreSQL / SQLite motoru
+│   ├── security.py                # Ses F0 doğrulama, token & güvenlik yardımcıları
+│   └── matching.py                # 5D hibrit RMSE + MAE eşleştirme motoru
+├── AGENTS.md                      # Kalıcı sürüm, etiketleme, README ve güvenlik kuralları
 └── README.md
 ```
 
@@ -106,71 +177,25 @@ PROJELER/
 
 ## 🚀 Yerel Kurulum ve Çalıştırma
 
-### 1. Ön Koşullar
-- **Node.js** (v18+) ve **npm**
-- **Python** (3.11+)
-
-### 2. Kolay Başlatma (Windows)
-Proje kök dizinindeki **`KOZMO_TEO_BASLAT.bat`** dosyasına çift tıklayarak her iki servisi birden başlatabilir ve tarayıcıda `http://localhost:3000` adresini otomatik açabilirsiniz.
-
-### 3. Manuel Başlatma
-
-#### Backend'i Başlatma:
+### Backend
 ```bash
 cd backend
 python -m venv .venv
-# Windows:
-.\.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
+.\.venv\Scripts\activate      # Windows
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
-Backend `http://127.0.0.1:8000` adresinde çalışacak, Swagger dokümantasyonuna `http://127.0.0.1:8000/docs` üzerinden erişilebilir.
 
-#### Frontend'i Başlatma:
+### Frontend
 ```bash
 cd arayuz
 npm install
 npm run dev
 ```
-Arayüz `http://localhost:3000` adresinde açılacaktır.
 
----
-
-## ⚙️ Ortam Değişkenleri (.env)
-
-### Frontend (`arayuz/.env`)
-```env
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
-```
-
-### Backend (`backend/.env`)
-```env
-DATABASE_URL=sqlite:///./inanc_app.db
-# Canlı PostgreSQL için: postgresql://kullanici:sifre@host:5432/veritabani
-
-GEMINI_API_KEY=AIzaSy_KENDI_ANAHTARINIZ
-ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-```
-
----
-
-## 🌐 Canlıya Alma (Production Deployment)
-
-1. **Frontend (Vercel):**
-   - GitHub deposunu Vercel'e bağlayın.
-   - Root directory olarak `arayuz` seçin.
-   - `NEXT_PUBLIC_API_URL` ortam değişkenine yayındaki backend adresinizi girin (örn. `https://api.kozmoteo.com`).
-
-2. **Backend (Render / Railway / Fly.io):**
-   - Root directory olarak `backend` seçin.
-   - Başlatma komutu: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-   - `DATABASE_URL` (Supabase PostgreSQL bağlantısı) ve `ALLOWED_ORIGINS` değişkenlerini tanımlayın.
-
-3. **Veritabanı (Supabase / Neon PostgreSQL):**
-   - Ücretsiz PostgreSQL veritabanı oluşturun ve bağlantı dizesini backend `DATABASE_URL` değişkenine yapıştırın.
+### Ortam Değişkenleri Şablonu (Örnek — Gerçek Anahtarları Asla Commit Etmeyin)
+- **`arayuz/.env.local`**: `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`
+- **`backend/.env`**: `DATABASE_URL`, `GEMINI_API_KEY`, `ALLOWED_ORIGINS`, `GOOGLE_CLIENT_ID`, `SECRET_KEY`
 
 ---
 
