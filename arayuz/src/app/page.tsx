@@ -13,6 +13,7 @@ import { BeliefDetailModal } from '../components/BeliefDetailModal';
 import { VoiceVerification } from '../components/VoiceVerification';
 import { ChatRoom } from '../components/ChatRoom';
 import { FriendsModal } from '../components/FriendsModal';
+import { ModerationModal } from '../components/ModerationModal';
 import { AuthModal } from '../components/AuthModal';
 import { ProfileModal } from '../components/ProfileModal';
 import { FooterPolicyModal } from '../components/FooterPolicyModal';
@@ -174,6 +175,28 @@ export default function Home() {
   const [friendsFocusDmId, setFriendsFocusDmId] = useState<string | null>(null);
   const [pendingFriendCount, setPendingFriendCount] = useState(0);
   const [guestSocialHandle, setGuestSocialHandle] = useState('KozmikYolcu');
+  const [showModerationModal, setShowModerationModal] = useState(false);
+  const [moderationOpenCount, setModerationOpenCount] = useState(0);
+
+  const isUgurModerator = (currentUser?.username || '').trim().toLowerCase() === 'ugur';
+
+  useEffect(() => {
+    if (!isUgurModerator || !authToken) {
+      setModerationOpenCount(0);
+      return;
+    }
+    fetch(`${getApiUrl()}/api/moderation/inbox`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.open_count === 'number') {
+          setModerationOpenCount(data.open_count);
+        }
+      })
+      .catch(() => {});
+  }, [isUgurModerator, authToken]);
 
   useEffect(() => {
     try {
@@ -878,6 +901,24 @@ export default function Home() {
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 
+      {/* Ana Ekranda Zarif, Sabit Kızıl Kadife Çadır Tavan Şeridi */}
+      {!testType && !result && (
+        <div className="kozmo-tent-canopy" aria-hidden="true">
+          <svg width="100%" height="54" viewBox="0 0 1440 54" fill="none" preserveAspectRatio="none">
+            <path
+              d="M0 0 H1440 V14 Q1360 44 1280 14 Q1200 44 1120 14 Q1040 44 960 14 Q880 44 800 14 Q720 44 640 14 Q560 44 480 14 Q400 44 320 14 Q240 44 160 14 Q80 44 0 14 Z"
+              fill="rgba(78, 16, 30, 0.74)"
+            />
+            <path
+              d="M0 14 Q80 44 160 14 Q240 44 320 14 Q400 44 480 14 Q560 44 640 14 Q720 44 800 14 Q880 44 960 14 Q1040 44 1120 14 Q1200 44 1280 14 Q1360 44 1440 14"
+              stroke="rgba(214, 180, 108, 0.48)"
+              strokeWidth="1.25"
+              fill="none"
+            />
+          </svg>
+        </div>
+      )}
+
       <style dangerouslySetInnerHTML={{__html: `
         .hide-scroll::-webkit-scrollbar { display: none; }
         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
@@ -978,6 +1019,43 @@ export default function Home() {
               </span>
             )}
           </button>
+          {isUgurModerator && (
+            <button
+              type="button"
+              onClick={() => setShowModerationModal(true)}
+              style={{
+                backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                border: '1px solid rgba(244, 63, 94, 0.48)',
+                color: '#fda4af',
+                padding: '6px 10px',
+                borderRadius: '8px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              <span>Moderasyon</span>
+              {moderationOpenCount > 0 && (
+                <span
+                  style={{
+                    backgroundColor: '#e11d48',
+                    color: '#fff',
+                    borderRadius: '999px',
+                    padding: '0 6px',
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    lineHeight: '16px',
+                  }}
+                >
+                  {moderationOpenCount}
+                </span>
+              )}
+            </button>
+          )}
         </div>
 
         {/* Orta: Büyük KOZMOS Başlığı */}
@@ -2859,6 +2937,16 @@ export default function Home() {
             setShowFriendsModal(false);
             setFriendsFocusDmId(null);
           }}
+        />
+      )}
+
+      {/* 24. @UGUR MODERASYON & GÜVENLİK PANELİ */}
+      {showModerationModal && isUgurModerator && authToken && (
+        <ModerationModal
+          token={authToken}
+          soundEnabled={soundEnabled}
+          onOpenCountChange={(cnt) => setModerationOpenCount(cnt)}
+          onClose={() => setShowModerationModal(false)}
         />
       )}
 

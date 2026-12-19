@@ -1183,34 +1183,36 @@ h3,
 .kozmo-tarot-intro-c4 { animation: kozmoTarotIntroDeck4 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .kozmo-tarot-intro-c5 { animation: kozmoTarotIntroDeck5 1.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-/* Daire Kadife Tarot Masası (Gerçekçi Koyu Çuha & Altın İşleme) */
+/* Daire / Yarım Ay (Yarım Dolunay) Kadife Tarot Masası & Üst Üste Yelpaze Kartlar */
 .kozmo-tarot-table-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 6px 0;
+  align-items: flex-end;
+  padding: 2px 0 0;
+  position: relative;
 }
 
-.kozmo-tarot-round-table {
+.kozmo-tarot-halfmoon-table {
   position: relative;
-  width: min(404px, 84vw);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  width: min(560px, 100%);
+  height: clamp(220px, 39dvh, 290px);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background:
-    radial-gradient(circle at 50% 42%, #241826 0%, #150e19 52%, #0d0911 84%, #08060c 100%);
-  border: 2px solid rgba(214, 180, 108, 0.56);
+    radial-gradient(ellipse at 50% 96%, #33131e 0%, #1d0c16 48%, #110912 80%, #09060c 100%);
+  border: 2px solid rgba(214, 180, 108, 0.62);
+  border-bottom: 1.5px solid rgba(214, 180, 108, 0.35);
   box-shadow:
-    inset 0 0 56px rgba(0, 0, 0, 0.88),
-    inset 0 0 22px rgba(214, 180, 108, 0.12),
-    0 20px 52px rgba(0, 0, 0, 0.85);
+    inset 0 18px 48px rgba(0, 0, 0, 0.78),
+    inset 0 0 30px rgba(214, 180, 108, 0.14),
+    0 -8px 36px rgba(102, 20, 34, 0.2);
   overflow: visible;
 }
 
-.kozmo-tarot-circle-card {
+.kozmo-tarot-fan-card {
   position: absolute;
-  width: clamp(46px, 11.5vw, 58px);
-  height: clamp(70px, 17.5vw, 88px);
+  width: clamp(50px, 11vw, 66px);
+  height: clamp(78px, 17vw, 104px);
   perspective: 950px;
   background: transparent;
   border: none;
@@ -1218,29 +1220,72 @@ h3,
   opacity: 0;
   pointer-events: none;
   transition:
-    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease;
+    left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
 }
 
-.kozmo-tarot-circle-card.is-dealt {
+.kozmo-tarot-fan-card.is-dealt {
   opacity: 1;
   pointer-events: auto;
 }
 
-.kozmo-tarot-circle-card:hover:not(:disabled) .kozmo-tarot-3d-back {
-  border-color: #f3dca8;
+.kozmo-tarot-fan-card:hover:not(:disabled) .kozmo-tarot-3d-back {
+  border-color: #ffe699;
   box-shadow:
-    0 14px 26px rgba(0, 0, 0, 0.8),
-    0 0 18px rgba(214, 180, 108, 0.32);
+    0 16px 28px rgba(0, 0, 0, 0.85),
+    0 0 20px rgba(234, 210, 156, 0.38);
 }
 
-.kozmo-tarot-circle-card.is-sealed .kozmo-tarot-3d-back {
-  border-color: #FFE699;
+.kozmo-tarot-fan-card.is-sealed .kozmo-tarot-3d-back {
+  border-color: #ffe699;
   box-shadow:
-    0 14px 28px rgba(0, 0, 0, 0.85),
-    0 0 22px rgba(234, 210, 156, 0.45);
+    0 16px 30px rgba(0, 0, 0, 0.88),
+    0 0 24px rgba(234, 210, 156, 0.52);
+}
+
+/* Gerçekçi Kart Dağıtma & Açma Kadın Eli Animasyonları (İmleci Takip Etmez) */
+@keyframes kozmoHandRevealTouch {
+  0% { opacity: 0; transform: translate(42px, 46px) rotate(-14deg) scale(0.92); }
+  28% { opacity: 1; transform: translate(0px, 4px) rotate(-4deg) scale(1); }
+  62% { opacity: 1; transform: translate(-14px, -6px) rotate(6deg) scale(1.02); }
+  100% { opacity: 0; transform: translate(36px, 42px) rotate(-10deg) scale(0.9); }
+}
+
+.kozmo-tarot-reveal-hand {
+  position: absolute;
+  right: -22px;
+  bottom: -16px;
+  pointer-events: none;
+  z-index: 30;
+  animation: kozmoHandRevealTouch 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.82));
+}
+
+/* Sabit, Temiz Kızıl Kadife Çadır Tavanı (Ana Ekran & Tarot Üst Kenarlığı — Karartı/Titreşim Yok) */
+.kozmo-tent-canopy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+  opacity: 0.82;
+}
+
+.kozmo-tent-canopy-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
 }
 
 /* Gerçekçi 3D Büyük Açılım Kartları (Tekli & Üçlü Mühürlü Sahne) */

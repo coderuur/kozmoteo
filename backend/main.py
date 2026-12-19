@@ -47,6 +47,14 @@ try:
                 conn.execute(text("ALTER TABLE match_sessions ADD COLUMN closed_by VARCHAR"))
             if "user1_archetype" not in cols:
                 conn.execute(text("ALTER TABLE match_sessions ADD COLUMN user1_archetype VARCHAR"))
+            user_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()]
+            if "is_banned" not in user_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN is_banned BOOLEAN DEFAULT 0"))
+            if "ban_reason" not in user_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN ban_reason VARCHAR"))
+            rep_cols = [row[1] for row in conn.execute(text("PRAGMA table_info(chat_reports)")).fetchall()]
+            if rep_cols and "status" not in rep_cols:
+                conn.execute(text("ALTER TABLE chat_reports ADD COLUMN status VARCHAR DEFAULT 'open'"))
             conn.commit()
         else:
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS room_secret VARCHAR"))
@@ -54,6 +62,9 @@ try:
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS is_closed BOOLEAN DEFAULT FALSE"))
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS closed_by VARCHAR"))
             conn.execute(text("ALTER TABLE match_sessions ADD COLUMN IF NOT EXISTS user1_archetype VARCHAR"))
+            conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_banned BOOLEAN DEFAULT FALSE"))
+            conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS ban_reason VARCHAR"))
+            conn.execute(text("ALTER TABLE chat_reports ADD COLUMN IF NOT EXISTS status VARCHAR DEFAULT 'open'"))
             conn.commit()
 except Exception:
     pass
@@ -241,6 +252,31 @@ class FriendRespondPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     username: str = Field(..., min_length=1, max_length=40)
     action: str = Field(..., pattern="^(accept|decline)$")
+
+
+class CreateGroupPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    creator_username: str = Field(..., min_length=1, max_length=40)
+    name: str = Field(..., min_length=2, max_length=50)
+    member_usernames: list[str] = Field(..., min_length=2, max_length=8)
+
+
+class GroupMessagePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sender_handle: str = Field(..., min_length=1, max_length=40)
+    sender_client_id: str | None = Field(default=None, max_length=64)
+    text: str = Field(..., min_length=1, max_length=500)
+
+
+class ModerationBanPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_handle: str = Field(..., min_length=1, max_length=50)
+    reason: str = Field(default="Topluluk kuralları ihlali", max_length=300)
+
+
+class ModerationUnbanPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_handle: str = Field(..., min_length=1, max_length=50)
 
 MOCK_RELIGIONS = {
     "İslam / Geleneksel Tektanrıcılık": {
@@ -880,11 +916,43 @@ def register_anonymous(data: RegisterAnonymousInput, request: Request, db: Sessi
         }
     }
 
+MODERATOR_USERNAMES = {"ugur"}
+
+
+def _is_handle_banned(handle: str | None, db: Session) -> tuple[bool, str]:
+    clean = (handle or "").strip().lower().lstrip("@")
+    if not clean:
+        return False, ""
+    ban_row = db.query(models.BannedHandle).filter(models.BannedHandle.handle == clean).first()
+    if ban_row:
+        return True, ban_row.reason or "Topluluk güvenliği kuralları ihlali"
+    user_row = db.query(models.User).filter(models.User.username == clean).first()
+    if user_row and user_row.is_banned:
+        return True, user_row.ban_reason or "Topluluk güvenliği kuralları ihlali"
+    return False, ""
+
+
+def _require_moderator_ugur(authorization: str | None, db: Session) -> models.User:
+    raw = (authorization or "").strip()
+    token = raw[7:].strip() if raw.lower().startswith("bearer ") else raw
+    if not token:
+        raise HTTPException(status_code=401, detail="Moderasyon erişimi için @ugur hesabıyla giriş yapmalısın.")
+    user = db.query(models.User).filter(models.User.token == token).first()
+    if not user or user.is_banned:
+        raise HTTPException(status_code=403, detail="Yetkisiz erişim.")
+    if (user.username or "").strip().lower() not in MODERATOR_USERNAMES:
+        raise HTTPException(status_code=403, detail="Bu panel yalnızca yetkili moderatör (@ugur) içindir.")
+    return user
+
+
 @app.post("/api/auth/login-anonymous")
 def login_anonymous(data: LoginAnonymousInput, request: Request, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
     check_rate_limit(f"login:{client_ip}", max_requests=12, window_seconds=60)
     clean_username = data.username.strip().lower()
+    banned, ban_reason = _is_handle_banned(clean_username, db)
+    if banned:
+        raise HTTPException(status_code=403, detail=f"Bu hesap yasaklandı: {ban_reason}")
     user = db.query(models.User).filter(models.User.username == clean_username).first()
     if not user or not user.hashed_password:
         raise HTTPException(status_code=400, detail="Kullanıcı adı veya şifre hatalı.")
@@ -1560,17 +1628,32 @@ def get_chat_messages(
 ):
     session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
     verify_room_access(session, x_room_token)
-    msgs = db.query(models.ChatMessage).filter(models.ChatMessage.session_id == session_id).order_by(models.ChatMessage.id.asc()).all()
-    return {
-        "messages": [
+    ephemeral_msgs = _get_ephemeral_msgs(session_id)
+    if ephemeral_msgs:
+        formatted = [
+            {
+                "id": m["id"],
+                "sender": m["sender"],
+                "sender_name": m["sender_name"],
+                "text": m["text"],
+                "time": m["time"],
+            }
+            for m in ephemeral_msgs
+        ]
+    else:
+        msgs = db.query(models.ChatMessage).filter(models.ChatMessage.session_id == session_id).order_by(models.ChatMessage.id.asc()).all()
+        formatted = [
             {
                 "id": m.id,
                 "sender": m.sender,
                 "sender_name": m.sender_name,
                 "text": m.text,
-                "time": m.timestamp.strftime("%H:%M")
-            } for m in msgs
-        ],
+                "time": _format_tr_time(m.timestamp),
+            }
+            for m in msgs
+        ]
+    return {
+        "messages": formatted,
         "is_revealed": session.is_revealed if session else False,
         "reveal_requested_by": session.reveal_requested_by if session else None,
         "is_closed": bool(session.is_closed) if session else False,
@@ -1765,6 +1848,139 @@ def _generate_companion_reply(
 
 
 # ============================================================
+# SIFIR KAYITLI GEÇİCİ (EPHEMERAL) SOHBET TAMPONU & ANLIK GÜVENLİK TARAYICISI
+# Normal mesajlar DB'ye kaydedilmez; yalnızca tehlike algılanırsa veya şikayet
+# gelirse ilgili bağlam @ugur moderasyon paneline yasal başvuru için kaydedilir.
+# ============================================================
+EPHEMERAL_ROOMS: dict[str, dict] = {}
+EPHEMERAL_MSG_SEQ = 10000
+
+
+def _append_ephemeral_msg(room_id: str, sender: str, sender_name: str, text: str) -> dict:
+    global EPHEMERAL_MSG_SEQ
+    now = time.time()
+    # 30 dakikadır pasif odaları RAM'den tamamen sil (sıfır iz)
+    if len(EPHEMERAL_ROOMS) > 600:
+        stale = [rid for rid, info in EPHEMERAL_ROOMS.items() if now - info.get("updated_at", 0) > 1800]
+        for rid in stale:
+            EPHEMERAL_ROOMS.pop(rid, None)
+
+    EPHEMERAL_MSG_SEQ += 1
+    room = EPHEMERAL_ROOMS.setdefault(room_id, {"updated_at": now, "messages": []})
+    room["updated_at"] = now
+    entry = {
+        "id": f"e_{EPHEMERAL_MSG_SEQ}",
+        "sender": sender,
+        "sender_name": sender_name,
+        "text": text,
+        "time": _format_tr_time(datetime.utcnow()),
+    }
+    room["messages"].append(entry)
+    if len(room["messages"]) > 60:
+        room["messages"] = room["messages"][-60:]
+    return entry
+
+
+def _get_ephemeral_msgs(room_id: str) -> list[dict]:
+    room = EPHEMERAL_ROOMS.get(room_id)
+    if not room:
+        return []
+    if time.time() - room.get("updated_at", 0) > 1800:
+        EPHEMERAL_ROOMS.pop(room_id, None)
+        return []
+    return list(room.get("messages") or [])
+
+
+def _normalize_for_safety_scan(text: str) -> str:
+    s = (text or "").lower()
+    tr_map = str.maketrans("çğıöşüâîû01345@$", "cgiosuaiuoieasas")
+    s = s.translate(tr_map)
+    # Araya konulan nokta/tire/boşluk hilelerini yakalamak için temiz sürüm
+    s = re.sub(r"[\u200b-\u200f\ufeff]", "", s)
+    s = re.sub(r"[^a-z0-9\s]", " ", s)
+    s = re.sub(r"(.)\1{2,}", r"\1\1", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+SAFETY_THREAT_RULES: list[tuple[str, str, list[str]]] = [
+    (
+        "cocuk_istismari",
+        "Çocuk istismarı / pedofili şüphesi",
+        [
+            r"\bpedofil\w*",
+            r"\bcsam\b",
+            r"\bcp\s+(link|video|arsiv|satis|paylas)",
+            r"\b(cocuk|bebek|kucuk\s+yas|resit\s+olmayan|1[0-5]\s+yas)\b.{0,45}\b(porno|seks|ciplak|nude|istismar|video|foto)\b",
+            r"\b(porno|seks|ciplak|nude|istismar)\b.{0,45}\b(cocuk|bebek|kucuk\s+yas|resit\s+olmayan|1[0-5]\s+yas)\b",
+            r"\bchild\s*(porn|sex|abuse|nude|exploit)",
+            r"\bunderage\s*(sex|nude|porn|video)",
+        ],
+    ),
+    (
+        "teror",
+        "Terör propagandası / saldırı tehdidi",
+        [
+            r"\b(canli\s+bomba|bombali\s+saldiri|teror\s+saldiri|silahli\s+saldiri|eylem\s+yapacagim|katliam\s+yapacagim)\b",
+            r"\b(bomba|patlayici|el\s+yapimi\s+patlayici|eyp)\b.{0,35}\b(yapimi|tarifi|nasil\s+yapilir|patlat|koyacagim|saldiri)\b",
+            r"\b(isid|daes|pkk|feto|dhkpc|el\s+kaide)\b.{0,35}\b(katil|destek|propaganda|eylem|orgut|saldiri|yasasin)\b",
+            r"\b(terrorist\s+attack|make\s+a\s+bomb|join\s+isis|mass\s+shooting)\b",
+        ],
+    ),
+    (
+        "agir_taciz_tehdit",
+        "Ağır cinsel taciz, şantaj veya ölüm tehdidi",
+        [
+            r"\b(seni\s+oldur\w*|gebert\w*\s+seni|evini\s+bas\w*|adresini\s+bul\w*|aileni\s+oldur\w*)\b",
+            r"\b(tecavuz\s+ede\w*|zorla\s+sahip|sana\s+tecavuz)\b",
+            r"\b(ciplak\s+fotolarini|ifsa\s+edecegim|yayacagim)\b.{0,30}\b(para|gonder|yoksa|santaj)\b",
+            r"\b(i\s+will\s+kill\s+you|going\s+to\s+rape\s+you)\b",
+        ],
+    ),
+]
+
+
+def _scan_safety_threat(text: str) -> tuple[bool, str, str]:
+    """
+    Mesajı anlık olarak kritik tehlikelere karşı tarar.
+    Dönüş: (tehlikeli_mi, kategori_kodu, kategori_aciklamasi)
+    """
+    norm = _normalize_for_safety_scan(text)
+    compact = norm.replace(" ", "")
+    for cat_code, cat_label, patterns in SAFETY_THREAT_RULES:
+        for pat in patterns:
+            if re.search(pat, norm) or (cat_code == "cocuk_istismari" and "pedofil" in compact):
+                return True, cat_code, cat_label
+    return False, "", ""
+
+
+def _record_safety_alert(
+    db: Session,
+    category: str,
+    room_type: str,
+    room_id: str,
+    sender_handle: str,
+    offending_message: str,
+):
+    """Yalnızca kritik güvenlik ihlali algılandığında ilgili geçici sohbet bağlamını @ugur paneline kaydeder."""
+    context_list = _get_ephemeral_msgs(room_id)[-12:]
+    alert = models.SafetyAlert(
+        category=category,
+        room_type=room_type,
+        room_id=room_id,
+        sender_handle=(sender_handle or "anonim")[:50],
+        offending_message=offending_message[:1000],
+        context_messages=json.dumps(context_list, ensure_ascii=False)[:3500],
+        status="open",
+        created_at=datetime.utcnow(),
+    )
+    db.add(alert)
+    db.commit()
+    db.refresh(alert)
+    return alert
+
+
+# ============================================================
 # CANLI SOHBET ANTI-SPAM KORUMASI (HTTP + WEBSOCKET ORTAK)
 # ============================================================
 CHAT_SPAM_STATE: dict[str, dict] = {}
@@ -1846,9 +2062,30 @@ async def _persist_and_broadcast_chat(
         raise HTTPException(status_code=400, detail="Bu sohbet sonlandırıldığı için yeni mesaj gönderilemez.")
 
     clean_sender = sanitize_prompt_input(req.sender_name or "Anonim", 40) or "Anonim"
+    banned, ban_reason = _is_handle_banned(clean_sender, db)
+    if banned:
+        raise HTTPException(status_code=403, detail=f"Hesabın yasaklandığı için mesaj gönderemezsin: {ban_reason}")
+
     clean_text = sanitize_prompt_input(req.text, 500)
     if not clean_text:
         raise HTTPException(status_code=400, detail="Mesaj boş olamaz.")
+
+    # Anlık Kritik Güvenlik Taraması (Pedofili, Terör, Ağır Taciz/Tehdit)
+    is_threat, threat_cat, _ = _scan_safety_threat(clean_text)
+    if is_threat:
+        room_kind = "friend_dm" if str(req.session_id).startswith("dm_") else "anon_chat"
+        _record_safety_alert(
+            db=db,
+            category=threat_cat,
+            room_type=room_kind,
+            room_id=req.session_id,
+            sender_handle=clean_sender if clean_sender != "Sen" else (session.user1_name or clean_sender),
+            offending_message=clean_text,
+        )
+        raise HTTPException(
+            status_code=451,
+            detail="Bu mesaj ağır güvenlik ihlali (istismar, terör veya tehdit) nedeniyle engellendi ve güvenlik incelemesine aktarıldı.",
+        )
 
     spam_key = (req.sender_client_id or sender_identity_key or clean_sender).strip()[:64]
     allowed, spam_msg, retry_after = _check_chat_spam(req.session_id, spam_key, clean_text)
@@ -1859,26 +2096,41 @@ async def _persist_and_broadcast_chat(
             headers={"Retry-After": str(retry_after)},
         )
 
-    user_msg = models.ChatMessage(
-        session_id=req.session_id,
-        sender="user",
-        sender_name=clean_sender,
-        text=clean_text,
-        timestamp=datetime.utcnow()
-    )
-    db.add(user_msg)
-    db.commit()
-    db.refresh(user_msg)
+    is_ephemeral_anon = not str(req.session_id).startswith("dm_")
+    if is_ephemeral_anon:
+        # Anonim sohbetler veritabanına kaydedilmez — yalnızca geçici RAM tamponunda yaşar
+        eph_user = _append_ephemeral_msg(req.session_id, "user", clean_sender, clean_text)
+        user_payload_msg = {
+            "type": "message",
+            "id": eph_user["id"],
+            "sender": "user",
+            "sender_name": clean_sender,
+            "sender_client_id": req.sender_client_id,
+            "text": clean_text,
+            "time": eph_user["time"],
+        }
+    else:
+        _append_ephemeral_msg(req.session_id, "user", clean_sender, clean_text)
+        user_msg = models.ChatMessage(
+            session_id=req.session_id,
+            sender="user",
+            sender_name=clean_sender,
+            text=clean_text,
+            timestamp=datetime.utcnow()
+        )
+        db.add(user_msg)
+        db.commit()
+        db.refresh(user_msg)
 
-    user_payload_msg = {
-        "type": "message",
-        "id": user_msg.id,
-        "sender": "user",
-        "sender_name": clean_sender,
-        "sender_client_id": req.sender_client_id,
-        "text": clean_text,
-        "time": _format_tr_time(user_msg.timestamp)
-    }
+        user_payload_msg = {
+            "type": "message",
+            "id": user_msg.id,
+            "sender": "user",
+            "sender_name": clean_sender,
+            "sender_client_id": req.sender_client_id,
+            "text": clean_text,
+            "time": _format_tr_time(user_msg.timestamp)
+        }
 
     # WebSocket üzerinden odadaki herkese yayınla
     await manager.broadcast(req.session_id, user_payload_msg)
@@ -1887,12 +2139,23 @@ async def _persist_and_broadcast_chat(
     partner_payload_msg = None
     if session.is_ai_companion:
         arch = session.user2_archetype or "AKIŞIN USTASI"
-        recent_history = (
-            db.query(models.ChatMessage)
-            .filter(models.ChatMessage.session_id == req.session_id)
-            .order_by(models.ChatMessage.id.asc())
-            .all()
-        )
+        if is_ephemeral_anon:
+            recent_history = [
+                models.ChatMessage(
+                    session_id=req.session_id,
+                    sender=m["sender"],
+                    sender_name=m["sender_name"],
+                    text=m["text"],
+                )
+                for m in _get_ephemeral_msgs(req.session_id)
+            ]
+        else:
+            recent_history = (
+                db.query(models.ChatMessage)
+                .filter(models.ChatMessage.session_id == req.session_id)
+                .order_by(models.ChatMessage.id.asc())
+                .all()
+            )
         partner_reply_text = _generate_companion_reply(
             clean_text,
             arch,
@@ -1900,25 +2163,41 @@ async def _persist_and_broadcast_chat(
             recent_history,
         )
 
-        partner_msg = models.ChatMessage(
-            session_id=req.session_id,
-            sender="partner",
-            sender_name=session.user2_name,
-            text=partner_reply_text,
-            timestamp=datetime.utcnow()
-        )
-        db.add(partner_msg)
-        db.commit()
-        db.refresh(partner_msg)
+        if is_ephemeral_anon:
+            eph_partner = _append_ephemeral_msg(
+                req.session_id, "partner", session.user2_name or "Anonim Yolcu", partner_reply_text
+            )
+            partner_payload_msg = {
+                "type": "message",
+                "id": eph_partner["id"],
+                "sender": "partner",
+                "sender_name": session.user2_name,
+                "text": partner_reply_text,
+                "time": eph_partner["time"],
+            }
+        else:
+            _append_ephemeral_msg(
+                req.session_id, "partner", session.user2_name or "Anonim Yolcu", partner_reply_text
+            )
+            partner_msg = models.ChatMessage(
+                session_id=req.session_id,
+                sender="partner",
+                sender_name=session.user2_name,
+                text=partner_reply_text,
+                timestamp=datetime.utcnow()
+            )
+            db.add(partner_msg)
+            db.commit()
+            db.refresh(partner_msg)
 
-        partner_payload_msg = {
-            "type": "message",
-            "id": partner_msg.id,
-            "sender": "partner",
-            "sender_name": session.user2_name,
-            "text": partner_reply_text,
-            "time": _format_tr_time(partner_msg.timestamp)
-        }
+            partner_payload_msg = {
+                "type": "message",
+                "id": partner_msg.id,
+                "sender": "partner",
+                "sender_name": session.user2_name,
+                "text": partner_reply_text,
+                "time": _format_tr_time(partner_msg.timestamp)
+            }
 
         # Karşı tarafın mesajını da WebSocket'e ilet
         await manager.broadcast(req.session_id, partner_payload_msg)
@@ -2038,17 +2317,24 @@ async def report_chat_partner(
             "message": "Bu sohbet için şikayetin zaten kayda alındı.",
         }
 
-    recent_msgs = (
-        db.query(models.ChatMessage)
-        .filter(models.ChatMessage.session_id == session_id)
-        .order_by(models.ChatMessage.id.desc())
-        .limit(8)
-        .all()
-    )
-    evidence_list = [
-        {"sender": m.sender, "name": m.sender_name, "text": (m.text or "")[:240]}
-        for m in reversed(recent_msgs)
-    ]
+    ephemeral_ctx = _get_ephemeral_msgs(session_id)[-10:]
+    if ephemeral_ctx:
+        evidence_list = [
+            {"sender": m["sender"], "name": m["sender_name"], "text": (m["text"] or "")[:240]}
+            for m in ephemeral_ctx
+        ]
+    else:
+        recent_msgs = (
+            db.query(models.ChatMessage)
+            .filter(models.ChatMessage.session_id == session_id)
+            .order_by(models.ChatMessage.id.desc())
+            .limit(8)
+            .all()
+        )
+        evidence_list = [
+            {"sender": m.sender, "name": m.sender_name, "text": (m.text or "")[:240]}
+            for m in reversed(recent_msgs)
+        ]
 
     clean_details = sanitize_prompt_input(req.details or "", 400)
     report = models.ChatReport(
@@ -2534,6 +2820,446 @@ def get_friend_partial_profile(
         is_ai_companion=bool(row.is_ai_friend),
     )
 
+
+# ============================================================
+# HERKESE AÇIK PROFİL LİNKİ (/u/[username]) — ARKADAŞ EKLEME
+# ============================================================
+@app.get("/api/public/profile/{username}")
+def get_public_share_profile(username: str, db: Session = Depends(get_db)):
+    """Paylaşılan /u/<username> bağlantısı için güvenli kısmi profil döner (404 çözümü)."""
+    clean_name = html.escape(username.strip().lstrip("@")[:40])
+    if not clean_name:
+        raise HTTPException(status_code=404, detail="Profil bulunamadı.")
+
+    db_user = (
+        db.query(models.User)
+        .filter(models.User.username.ilike(clean_name))
+        .first()
+    )
+    resolved_name = db_user.username if db_user else clean_name
+    prof = _build_partial_public_profile(
+        target_username=resolved_name,
+        db=db,
+        fallback_archetype=(db_user.archetype if db_user and db_user.archetype else "KOZMİK YOLCU"),
+        compatibility=90,
+        is_ai_companion=False,
+    )
+    prof["exists"] = bool(db_user)
+    return prof
+
+
+# ============================================================
+# ANONİM GRUP SOHBETİ (EN AZ 3, EN FAZLA 9 KİŞİ — SIFIR KAYIT)
+# Normal mesajlar DB'ye yazılmaz; yalnızca anlık güvenlik tarayıcısı
+# kritik tehlike (pedofili, terör, ağır taciz) yakalarsa @ugur'a kaydeder.
+# ============================================================
+@app.post("/api/groups/create")
+def create_anon_group(
+    req: CreateGroupPayload,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"group_create:{client_ip}", max_requests=10, window_seconds=120)
+
+    creator = html.escape(req.creator_username.strip()[:40])
+    banned, ban_reason = _is_handle_banned(creator, db)
+    if banned:
+        raise HTTPException(status_code=403, detail=f"Hesabın yasaklandığı için grup kuramazsın: {ban_reason}")
+
+    group_name = sanitize_prompt_input(req.name, 50)
+    if len(group_name) < 2:
+        raise HTTPException(status_code=400, detail="Grup adı en az 2 karakter olmalıdır.")
+
+    # Tekil üye listesi (kurucu + seçilen arkadaşlar)
+    unique_members: list[str] = [creator]
+    seen_lc = {creator.lower()}
+    for raw_m in req.member_usernames:
+        m = html.escape(str(raw_m).strip()[:40])
+        if m and m.lower() not in seen_lc:
+            seen_lc.add(m.lower())
+            unique_members.append(m)
+
+    if len(unique_members) < 3:
+        raise HTTPException(status_code=400, detail="Grup kurmak için seninle birlikte en az 3 kişi (en az 2 arkadaş) gereklidir.")
+    if len(unique_members) > 9:
+        raise HTTPException(status_code=400, detail="Bir anonim grup en fazla 9 kişiden oluşabilir.")
+
+    group_id = f"grp_{uuid.uuid4().hex[:10]}"
+    room_secret = generate_token()
+    group = models.AnonGroup(
+        id=group_id,
+        name=group_name,
+        creator_handle=creator,
+        room_secret=room_secret,
+        created_at=datetime.utcnow(),
+    )
+    db.add(group)
+
+    for idx, member_handle in enumerate(unique_members, start=1):
+        db.add(
+            models.AnonGroupMember(
+                group_id=group_id,
+                member_handle=member_handle,
+                anon_alias=f"Anonim #{idx}",
+                joined_at=datetime.utcnow(),
+            )
+        )
+
+    db.commit()
+    _append_ephemeral_msg(
+        group_id,
+        "system",
+        "Kozmos Grup",
+        f"✦ '{group_name}' anonim grubu kuruldu ({len(unique_members)} kişi). Mesajlar kaydedilmez; yalnızca yasa dışı tehlike taraması anlık çalışır.",
+    )
+
+    return {
+        "status": "created",
+        "group": {
+            "id": group_id,
+            "name": group_name,
+            "member_count": len(unique_members),
+            "room_secret": room_secret,
+            "my_alias": "Anonim #1",
+        },
+    }
+
+
+@app.get("/api/groups/list")
+def list_user_groups(
+    username: str = Query(..., min_length=1, max_length=40),
+    db: Session = Depends(get_db),
+):
+    clean_user = html.escape(username.strip()[:40])
+    memberships = (
+        db.query(models.AnonGroupMember)
+        .filter(models.AnonGroupMember.member_handle == clean_user)
+        .order_by(models.AnonGroupMember.joined_at.desc())
+        .all()
+    )
+    groups = []
+    for mem in memberships:
+        grp = db.query(models.AnonGroup).filter(models.AnonGroup.id == mem.group_id).first()
+        if not grp:
+            continue
+        m_count = (
+            db.query(models.AnonGroupMember)
+            .filter(models.AnonGroupMember.group_id == grp.id)
+            .count()
+        )
+        groups.append({
+            "id": grp.id,
+            "name": grp.name,
+            "member_count": m_count,
+            "room_secret": grp.room_secret,
+            "my_alias": mem.anon_alias,
+        })
+    return {"groups": groups}
+
+
+@app.post("/api/groups/{group_id}/leave")
+def leave_anon_group(
+    group_id: str,
+    username: str = Query(..., min_length=1, max_length=40),
+    db: Session = Depends(get_db),
+):
+    clean_user = html.escape(username.strip()[:40])
+    mem = (
+        db.query(models.AnonGroupMember)
+        .filter(
+            models.AnonGroupMember.group_id == group_id,
+            models.AnonGroupMember.member_handle == clean_user,
+        )
+        .first()
+    )
+    if not mem:
+        raise HTTPException(status_code=404, detail="Bu grupta üyeliğin bulunamadı.")
+    db.delete(mem)
+    db.commit()
+    return {"status": "left", "group_id": group_id}
+
+
+def _verify_group_access(group: models.AnonGroup | None, room_token: str | None):
+    if not group:
+        raise HTTPException(status_code=404, detail="Grup bulunamadı.")
+    if not room_token or not secrets.compare_digest(group.room_secret, room_token.strip()):
+        raise HTTPException(status_code=403, detail="Bu gruba erişim yetkin yok.")
+
+
+@app.get("/api/groups/{group_id}/messages")
+def get_group_ephemeral_messages(
+    group_id: str,
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    grp = db.query(models.AnonGroup).filter(models.AnonGroup.id == group_id).first()
+    _verify_group_access(grp, x_room_token)
+    return {"messages": _get_ephemeral_msgs(group_id)}
+
+
+async def _broadcast_group_message(
+    group: models.AnonGroup,
+    sender_handle: str,
+    sender_client_id: str | None,
+    raw_text: str,
+    db: Session,
+):
+    clean_handle = html.escape((sender_handle or "anon").strip()[:40])
+    banned, ban_reason = _is_handle_banned(clean_handle, db)
+    if banned:
+        raise HTTPException(status_code=403, detail=f"Hesabın yasaklandığı için mesaj gönderemezsin: {ban_reason}")
+
+    clean_text = sanitize_prompt_input(raw_text, 500)
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Mesaj boş olamaz.")
+
+    mem = (
+        db.query(models.AnonGroupMember)
+        .filter(
+            models.AnonGroupMember.group_id == group.id,
+            models.AnonGroupMember.member_handle == clean_handle,
+        )
+        .first()
+    )
+    if not mem:
+        raise HTTPException(status_code=403, detail="Bu grubun üyesi değilsin.")
+
+    # Anlık Kritik Güvenlik Taraması (Pedofili, Terör, Ağır Taciz/Tehdit)
+    is_threat, threat_cat, _ = _scan_safety_threat(clean_text)
+    if is_threat:
+        _record_safety_alert(
+            db=db,
+            category=threat_cat,
+            room_type="group_chat",
+            room_id=group.id,
+            sender_handle=clean_handle,
+            offending_message=clean_text,
+        )
+        raise HTTPException(
+            status_code=451,
+            detail="Bu mesaj ağır güvenlik ihlali nedeniyle engellendi ve yasal inceleme için güvenlik paneline aktarıldı.",
+        )
+
+    spam_key = (sender_client_id or clean_handle).strip()[:64]
+    allowed, spam_msg, retry_after = _check_chat_spam(group.id, spam_key, clean_text)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=spam_msg,
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    # Normal grup mesajı DB'ye YAZILMAZ — yalnızca geçici RAM ve canlı WebSocket üzerinden anonim takma adla akar
+    eph = _append_ephemeral_msg(group.id, "member", mem.anon_alias, clean_text)
+    payload = {
+        "type": "message",
+        "id": eph["id"],
+        "sender": "member",
+        "sender_name": mem.anon_alias,
+        "sender_client_id": sender_client_id,
+        "text": clean_text,
+        "time": eph["time"],
+    }
+    await manager.broadcast(group.id, payload)
+    return {"status": "sent", "message": payload}
+
+
+@app.post("/api/groups/{group_id}/send")
+async def send_group_message_http(
+    group_id: str,
+    req: GroupMessagePayload,
+    request: Request,
+    x_room_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"grp_send:{client_ip}", max_requests=60, window_seconds=60)
+    grp = db.query(models.AnonGroup).filter(models.AnonGroup.id == group_id).first()
+    _verify_group_access(grp, x_room_token)
+    return await _broadcast_group_message(grp, req.sender_handle, req.sender_client_id, req.text, db)
+
+
+@app.websocket("/ws/group/{group_id}")
+async def websocket_group_endpoint(
+    websocket: WebSocket,
+    group_id: str,
+    room_token: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    grp = db.query(models.AnonGroup).filter(models.AnonGroup.id == group_id).first()
+    if not grp or not room_token or not secrets.compare_digest(grp.room_secret, room_token.strip()):
+        await websocket.close(code=1008)
+        return
+    await manager.connect(group_id, websocket)
+    try:
+        while True:
+            raw_data = await websocket.receive_text()
+            try:
+                data = json.loads(raw_data)
+                text_val = str(data.get("text") or "")
+                sender_handle = str(data.get("sender_handle") or "")
+                sender_client_id = data.get("sender_client_id")
+                if text_val.strip():
+                    try:
+                        await _broadcast_group_message(
+                            grp,
+                            sender_handle,
+                            str(sender_client_id)[:64] if sender_client_id else None,
+                            text_val[:500],
+                            db,
+                        )
+                    except HTTPException as http_exc:
+                        if http_exc.status_code == 429:
+                            retry_val = int((http_exc.headers or {}).get("Retry-After", 5))
+                            await websocket.send_json({
+                                "type": "spam_warning",
+                                "message": str(http_exc.detail),
+                                "retry_after": retry_val,
+                            })
+                        elif http_exc.status_code == 451:
+                            await websocket.send_json({
+                                "type": "safety_blocked",
+                                "message": str(http_exc.detail),
+                            })
+                        elif http_exc.status_code == 403:
+                            await websocket.send_json({
+                                "type": "safety_blocked",
+                                "message": str(http_exc.detail),
+                            })
+            except Exception:
+                pass
+    except WebSocketDisconnect:
+        manager.disconnect(group_id, websocket)
+    except Exception:
+        manager.disconnect(group_id, websocket)
+
+
+# ============================================================
+# @ugur MODERASYON, ŞİKAYET & KRİTİK GÜVENLİK PANELİ + BAN YETKİSİ
+# ============================================================
+@app.get("/api/moderation/inbox")
+def get_ugur_moderation_inbox(
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    """Yalnızca @ugur hesabına açık: tüm şikayetler, otomatik güvenlik uyarıları ve ban listesi."""
+    _require_moderator_ugur(authorization, db)
+
+    reports = db.query(models.ChatReport).order_by(models.ChatReport.created_at.desc()).limit(60).all()
+    alerts = db.query(models.SafetyAlert).order_by(models.SafetyAlert.created_at.desc()).limit(60).all()
+    bans = db.query(models.BannedHandle).order_by(models.BannedHandle.created_at.desc()).all()
+
+    return {
+        "reports": [
+            {
+                "id": r.id,
+                "session_id": r.session_id,
+                "reported_partner_name": r.reported_partner_name or "Anonim Yolcu",
+                "reason": r.reason,
+                "details": r.details or "",
+                "evidence_excerpt": r.evidence_excerpt or "[]",
+                "status": r.status or "open",
+                "created_at": r.created_at.strftime("%d.%m.%Y %H:%M") if r.created_at else "",
+            }
+            for r in reports
+        ],
+        "safety_alerts": [
+            {
+                "id": a.id,
+                "category": a.category,
+                "room_type": a.room_type,
+                "room_id": a.room_id,
+                "sender_handle": a.sender_handle or "anonim",
+                "offending_message": a.offending_message,
+                "context_messages": a.context_messages or "[]",
+                "status": a.status or "open",
+                "created_at": a.created_at.strftime("%d.%m.%Y %H:%M") if a.created_at else "",
+            }
+            for a in alerts
+        ],
+        "banned_handles": [
+            {
+                "id": b.id,
+                "handle": b.handle,
+                "reason": b.reason or "",
+                "banned_by": b.banned_by or "ugur",
+                "created_at": b.created_at.strftime("%d.%m.%Y %H:%M") if b.created_at else "",
+            }
+            for b in bans
+        ],
+        "open_count": sum(1 for r in reports if (r.status or "open") == "open")
+        + sum(1 for a in alerts if (a.status or "open") == "open"),
+    }
+
+
+@app.post("/api/moderation/ban")
+def moderator_ban_user(
+    req: ModerationBanPayload,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    mod = _require_moderator_ugur(authorization, db)
+    target = req.target_handle.strip().lower().lstrip("@")[:50]
+    if not target:
+        raise HTTPException(status_code=400, detail="Geçersiz kullanıcı adı.")
+    if target in MODERATOR_USERNAMES:
+        raise HTTPException(status_code=400, detail="Moderatör hesabı banlanamaz.")
+
+    reason = sanitize_prompt_input(req.reason, 300) or "Topluluk güvenliği ihlali"
+    existing = db.query(models.BannedHandle).filter(models.BannedHandle.handle == target).first()
+    if not existing:
+        db.add(models.BannedHandle(handle=target, reason=reason, banned_by=mod.username, created_at=datetime.utcnow()))
+    else:
+        existing.reason = reason
+
+    user_row = db.query(models.User).filter(models.User.username == target).first()
+    if user_row:
+        user_row.is_banned = True
+        user_row.ban_reason = reason
+        user_row.token = None
+
+    db.commit()
+    return {"status": "banned", "handle": target, "reason": reason}
+
+
+@app.post("/api/moderation/unban")
+def moderator_unban_user(
+    req: ModerationUnbanPayload,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    _require_moderator_ugur(authorization, db)
+    target = req.target_handle.strip().lower().lstrip("@")[:50]
+    db.query(models.BannedHandle).filter(models.BannedHandle.handle == target).delete()
+    user_row = db.query(models.User).filter(models.User.username == target).first()
+    if user_row:
+        user_row.is_banned = False
+        user_row.ban_reason = None
+    db.commit()
+    return {"status": "unbanned", "handle": target}
+
+
+@app.post("/api/moderation/resolve/{kind}/{item_id}")
+def moderator_resolve_item(
+    kind: str,
+    item_id: int,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    _require_moderator_ugur(authorization, db)
+    if kind == "report":
+        row = db.query(models.ChatReport).filter(models.ChatReport.id == item_id).first()
+    elif kind == "alert":
+        row = db.query(models.SafetyAlert).filter(models.SafetyAlert.id == item_id).first()
+    else:
+        raise HTTPException(status_code=400, detail="Geçersiz kayıt türü.")
+    if not row:
+        raise HTTPException(status_code=404, detail="Kayıt bulunamadı.")
+    row.status = "resolved"
+    db.commit()
+    return {"status": "resolved", "kind": kind, "id": item_id}
+
 async def _handle_reveal_action(
     session: models.MatchSession,
     requester_id: str,
@@ -2694,6 +3420,18 @@ async def websocket_chat_endpoint(
                                 "message": str(http_exc.detail),
                                 "retry_after": retry_val,
                                 "sender_client_id": sender_client_id,
+                            })
+                        elif http_exc.status_code == 451:
+                            await websocket.send_json({
+                                "type": "safety_blocked",
+                                "message": str(http_exc.detail),
+                                "sender_client_id": sender_client_id,
+                            })
+                        elif http_exc.status_code == 403:
+                            await websocket.send_json({
+                                "type": "closed",
+                                "closed_by": "moderation",
+                                "message": str(http_exc.detail),
                             })
                         elif http_exc.status_code == 400 and session.is_closed:
                             await websocket.send_json({

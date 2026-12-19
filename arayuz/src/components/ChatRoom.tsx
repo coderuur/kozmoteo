@@ -26,13 +26,6 @@ const REPORT_REASONS: { id: ReportReasonId; label: string }[] = [
   { id: 'diger', label: 'Diğer' },
 ];
 
-const ICEBREAKERS = [
-  'Evren sence bir simülasyon mu, yoksa aşkın bir bilinç mi?',
-  'Kader mi yoksa kendi seçimlerimiz mi hayatı yönlendirir?',
-  'Ölüm son mu, yoksa kozmik bir dönüşüm mü?',
-  'Ahlak evrensel bir gerçeklik midir, yoksa toplumsal icat mı?',
-];
-
 export const ChatRoom: React.FC<ChatRoomProps> = ({
   session,
   initialMessages,
@@ -231,6 +224,16 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
               return prev.filter((_, i) => i !== actualIdx);
             });
             playTone(220, 'sawtooth', 0.16, soundEnabled);
+          } else if (data.type === 'safety_blocked') {
+            setSpamWarning(String(data.message || 'Bu mesaj güvenlik nedeniyle engellendi ve incelemeye alındı.'));
+            setIsPartnerTyping(false);
+            setMessages((prev) => {
+              const lastOptIdx = [...prev].reverse().findIndex((m) => m.sender === 'user' && String(m.id).startsWith('u-'));
+              if (lastOptIdx === -1) return prev;
+              const actualIdx = prev.length - 1 - lastOptIdx;
+              return prev.filter((_, i) => i !== actualIdx);
+            });
+            playTone(180, 'sawtooth', 0.24, soundEnabled);
           } else if (data.type === 'typing') {
             setIsPartnerTyping(true);
           }
@@ -398,6 +401,13 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           setMessages((prev) => prev.filter((m) => m.id !== optId));
           setIsPartnerTyping(false);
           playTone(220, 'sawtooth', 0.16, soundEnabled);
+          return;
+        }
+        if (res.status === 451 || res.status === 403) {
+          setSpamWarning(String(data?.detail || 'Bu mesaj güvenlik kuralları nedeniyle engellendi.'));
+          setMessages((prev) => prev.filter((m) => m.id !== optId));
+          setIsPartnerTyping(false);
+          playTone(180, 'sawtooth', 0.24, soundEnabled);
           return;
         }
         if (res.status === 400 && String(data?.detail || '').toLowerCase().includes('sonlandır')) {
@@ -1109,38 +1119,9 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
 
       {!isClosed ? (
         <>
-          {/* Felsefi Buz Kırıcılar */}
-          <div style={{ marginBottom: '12px' }}>
-            <div style={{ fontSize: '11px', color: '#9ca3af', marginBottom: '6px' }}>
-              Felsefi Buz Kırıcılar (Tek Tıkla Sor):
-            </div>
-            <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '4px' }}>
-              {ICEBREAKERS.map((q, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSendText(q)}
-                  disabled={isSending || spamCooldown > 0}
-                  style={{
-                    flexShrink: 0,
-                    padding: '6px 12px',
-                    backgroundColor: '#1b1926',
-                    border: '1px solid #3d3558',
-                    borderRadius: '16px',
-                    color: '#d1d5db',
-                    fontSize: '11px',
-                    cursor: isSending || spamCooldown > 0 ? 'not-allowed' : 'pointer',
-                    opacity: spamCooldown > 0 ? 0.55 : 1,
-                    whiteSpace: 'nowrap',
-                    transition: 'border-color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#D4AF37')}
-                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#3d3558')}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
+          {/* Gizlilik & Anlık Güvenlik Notu */}
+          <div style={{ fontSize: '10.5px', color: '#7c788a', marginBottom: '10px', lineHeight: 1.45, textAlign: 'center' }}>
+            Anonim sohbetler veritabanına kaydedilmez. Yalnızca yasa dışı tehlike (istismar, terör, ağır tehdit) algılanırsa anlık güvenlik koruması devreye girer.
           </div>
 
           {/* Mesaj Girişi */}
