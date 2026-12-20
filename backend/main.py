@@ -3200,8 +3200,10 @@ def get_ugur_moderation_inbox(
     reports = db.query(models.ChatReport).order_by(models.ChatReport.created_at.desc()).limit(60).all()
     alerts = db.query(models.SafetyAlert).order_by(models.SafetyAlert.created_at.desc()).limit(60).all()
     bans = db.query(models.BannedHandle).order_by(models.BannedHandle.created_at.desc()).all()
+    total_users = db.query(models.User).count()
 
     return {
+        "total_users": total_users,
         "reports": [
             {
                 "id": r.id,

@@ -116,7 +116,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.5.0-moderator-user-audit-panel`** | Moderasyon paneline yalnızca yetkili hesap için güvenli Kullanıcı Hesap Kontrolü sekmesi (arama, hesap durumu, test özeti, şikayet/ihlal kaydı ve tek tıkla yasaklama/kaldırma) eklendi |
+| **`v2.5.1-moderation-console-upgrade`** | Moderasyon paneli gerçek bir Güvenlik & Moderasyon Konsoluna dönüştürüldü (canlı 4'lü KPI özeti, filtreli Hesap Yönetimi, Yenile butonu, `@ugur` başlığı kaldırıldı, tüm hata mesajları %100 Türkçe) |
+| `v2.5.0-moderator-user-audit-panel` | Moderasyon paneline yalnızca yetkili hesap için güvenli Kullanıcı Hesap Kontrolü sekmesi (arama, hesap durumu, test özeti, şikayet/ihlal kaydı ve tek tıkla yasaklama/kaldırma) eklendi |
 | `v2.4.5-moderation-stale-session-relogin` | Moderasyon panelinde eski/geçersiz oturum belirteci net `401` mesajıyla ayrıştırıldı ve tek tıkla yeniden giriş butonu eklendi |
 | `v2.4.4-coffee-saucer-3x-swirl` | Kahve falı 3. adımda tabak ve ters fincan birlikte tutularak kendi etrafında 3 kez dairesel döndürme animasyonu eklendi |
 | `v2.4.3-tarot-curtain-frame-fix` | Tarot yan kadife perdeleri dış sabit çerçeveye sabitlendi; kaydırma sırasında üstte boşluk kalması ve altta kesilmesi giderildi |
