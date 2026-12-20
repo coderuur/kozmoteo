@@ -641,19 +641,58 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           boxSizing: 'border-box',
         }}
       >
-        {/* Sabit Kızıl Kadife Çadır Tavan Şeridi (Simetrik, Temiz, Karartısız) */}
-        <div className="kozmo-tent-canopy-modal" aria-hidden="true">
-          <svg width="100%" height="44" viewBox="0 0 700 44" fill="none" preserveAspectRatio="none">
+        {/* Sadece Tarot Modalına Özel Sabit, Simetrik Sol & Sağ Kızıl Kadife Perdeler */}
+        <div className="kozmo-tarot-side-curtain left" aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 56 600" fill="none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="tarotCurtainLeftGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#2c0812" />
+                <stop offset="55%" stopColor="#4c1021" />
+                <stop offset="100%" stopColor="#260710" />
+              </linearGradient>
+            </defs>
             <path
-              d="M0 0 H700 V14 Q641 36 583 14 Q525 36 466 14 Q408 36 350 14 Q291 36 233 14 Q175 36 116 14 Q58 36 0 14 Z"
-              fill="#3d0d1a"
+              d="M0 0 H52 C44 120, 26 210, 14 275 C28 360, 44 475, 50 600 H0 Z"
+              fill="url(#tarotCurtainLeftGrad)"
             />
+            <path d="M16 0 C14 140, 8 220, 6 275 C12 360, 18 470, 20 600" stroke="rgba(16, 4, 8, 0.5)" strokeWidth="4" />
+            <path d="M34 0 C28 130, 16 215, 10 275 C20 360, 32 475, 36 600" stroke="rgba(116, 28, 52, 0.35)" strokeWidth="2.5" />
             <path
-              d="M0 14 Q58 36 116 14 Q175 36 233 14 Q291 36 350 14 Q408 36 466 14 Q525 36 583 14 Q641 36 700 14"
-              stroke="rgba(214, 180, 108, 0.52)"
-              strokeWidth="1.2"
+              d="M52 0 C44 120, 26 210, 14 275 C28 360, 44 475, 50 600"
+              stroke="rgba(214, 180, 108, 0.56)"
+              strokeWidth="1.5"
               fill="none"
             />
+            {/* Altın Perde Bağlama Kordonu */}
+            <path d="M0 268 Q12 276 16 275" stroke="#ead29c" strokeWidth="2.6" strokeLinecap="round" />
+            <circle cx="15" cy="276" r="3" fill="#FFE699" />
+          </svg>
+        </div>
+
+        <div className="kozmo-tarot-side-curtain right" aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 56 600" fill="none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="tarotCurtainRightGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#2c0812" />
+                <stop offset="55%" stopColor="#4c1021" />
+                <stop offset="100%" stopColor="#260710" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M56 0 H4 C12 120, 30 210, 42 275 C28 360, 12 475, 6 600 H56 Z"
+              fill="url(#tarotCurtainRightGrad)"
+            />
+            <path d="M40 0 C42 140, 48 220, 50 275 C44 360, 38 470, 36 600" stroke="rgba(16, 4, 8, 0.5)" strokeWidth="4" />
+            <path d="M22 0 C28 130, 40 215, 46 275 C36 360, 24 475, 20 600" stroke="rgba(116, 28, 52, 0.35)" strokeWidth="2.5" />
+            <path
+              d="M4 0 C12 120, 30 210, 42 275 C28 360, 12 475, 6 600"
+              stroke="rgba(214, 180, 108, 0.56)"
+              strokeWidth="1.5"
+              fill="none"
+            />
+            {/* Altın Perde Bağlama Kordonu */}
+            <path d="M56 268 Q44 276 40 275" stroke="#ead29c" strokeWidth="2.6" strokeLinecap="round" />
+            <circle cx="41" cy="276" r="3" fill="#FFE699" />
           </svg>
         </div>
 

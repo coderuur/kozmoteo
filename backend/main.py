@@ -846,6 +846,11 @@ class LoginAnonymousInput(BaseModel):
     username: str = Field(..., min_length=3, max_length=30)
     password: str = Field(..., min_length=4, max_length=128)
 
+class ChangePasswordInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str = Field(default="", max_length=128)
+    new_password: str = Field(..., min_length=4, max_length=128)
+
 class GoogleAuthInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id_token: str = Field(..., min_length=10, max_length=4096)
@@ -974,6 +979,46 @@ def login_anonymous(data: LoginAnonymousInput, request: Request, db: Session = D
             "auth_provider": user.auth_provider or "anonymous",
             "created_at": user.created_at.isoformat()
         }
+    }
+
+
+@app.post("/api/auth/change-password")
+def change_password(
+    data: ChangePasswordInput,
+    request: Request,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db)
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"change_pwd:{client_ip}", max_requests=8, window_seconds=60)
+
+    auth_token = extract_bearer_token(authorization)
+    if not auth_token:
+        raise HTTPException(status_code=401, detail="Oturum doğrulaması gerekli.")
+
+    user = db.query(models.User).filter(models.User.token == auth_token).first()
+    if not user or user.is_banned:
+        raise HTTPException(status_code=401, detail="Geçersiz veya kısıtlı oturum.")
+
+    if len(data.new_password.strip()) < 4:
+        raise HTTPException(status_code=400, detail="Yeni şifre en az 4 karakter olmalıdır.")
+
+    # Hesapta mevcut şifre varsa mutlaka doğrula (sabit zamanlı PBKDF2-SHA256)
+    if user.hashed_password:
+        if not data.current_password:
+            raise HTTPException(status_code=400, detail="Lütfen mevcut şifreni gir.")
+        if not verify_password(data.current_password, user.hashed_password):
+            raise HTTPException(status_code=400, detail="Mevcut şifren hatalı.")
+        if data.new_password == data.current_password:
+            raise HTTPException(status_code=400, detail="Yeni şifre mevcut şifrenle aynı olamaz.")
+
+    user.hashed_password = hash_password(data.new_password)
+    db.commit()
+
+    return {
+        "status": "ok",
+        "has_password": True,
+        "message": "Şifren güvenli şekilde güncellendi."
     }
 
 @app.get("/api/auth/google-config")
@@ -1136,6 +1181,7 @@ def get_user_profile(
             "email": user.email,
             "archetype": user.archetype,
             "auth_provider": user.auth_provider,
+            "has_password": bool(user.hashed_password),
             "created_at": user.created_at.strftime("%d.%m.%Y")
         },
         "history": past_tests,

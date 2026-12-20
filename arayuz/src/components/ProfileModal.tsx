@@ -71,6 +71,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
   const [isOfflineFallback, setIsOfflineFallback] = useState(false);
   const [copyToast, setCopyToast] = useState(false);
 
+  // Güvenli şifre görünürlük ve değiştirme durumları
+  const [showPasswordPanel, setShowPasswordPanel] = useState(false);
+  const [showHashInfo, setShowHashInfo] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
+  const [pwdBusy, setPwdBusy] = useState(false);
+  const [pwdFeedback, setPwdFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [sessionUpdatedPwd, setSessionUpdatedPwd] = useState<string | null>(null);
+  const [revealSessionPwd, setRevealSessionPwd] = useState(false);
+
   useEffect(() => {
     let active = true;
     const fetchProfile = async () => {
@@ -129,6 +143,65 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
     }
   };
 
+  const hasPassword = profileData?.user?.has_password !== false && profileData?.user?.auth_provider !== 'google'
+    ? true
+    : Boolean(profileData?.user?.has_password);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pwdBusy) return;
+    setPwdFeedback(null);
+
+    if (hasPassword && !currentPassword) {
+      setPwdFeedback({ type: 'err', text: 'Lütfen mevcut şifreni gir.' });
+      return;
+    }
+    if (newPassword.trim().length < 4) {
+      setPwdFeedback({ type: 'err', text: 'Yeni şifre en az 4 karakter olmalıdır.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwdFeedback({ type: 'err', text: 'Yeni şifreler birbiriyle eşleşmiyor.' });
+      return;
+    }
+
+    setPwdBusy(true);
+    try {
+      const res = await fetch(`${getApiUrl()}/api/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          current_password: hasPassword ? currentPassword : '',
+          new_password: newPassword,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setPwdFeedback({ type: 'err', text: String(data?.detail || 'Şifre güncellenemedi.') });
+        playTone(250, 'sawtooth', 0.16, soundEnabled);
+        return;
+      }
+
+      setSessionUpdatedPwd(newPassword);
+      setRevealSessionPwd(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setProfileData((prev: any) =>
+        prev ? { ...prev, user: { ...prev.user, has_password: true } } : prev
+      );
+      setPwdFeedback({ type: 'ok', text: data?.message || 'Şifren güvenli şekilde güncellendi.' });
+      playTone(620, 'sine', 0.25, soundEnabled);
+    } catch {
+      setPwdFeedback({ type: 'err', text: 'Sunucuya ulaşılamadı. Lütfen tekrar dene.' });
+    } finally {
+      setPwdBusy(false);
+    }
+  };
+
   return (
     <div onClick={onClose} style={{
       position: 'fixed',
@@ -144,7 +217,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
       padding: '20px',
       overflowY: 'auto'
     }}>
-      <div onClick={(e) => e.stopPropagation()} style={{
+      <div onClick={(e) => e.stopPropagation()} data-lenis-prevent="" style={{
         width: '100%',
         maxWidth: '560px',
         maxHeight: '90vh',
@@ -251,6 +324,278 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onLogout, t
             >
               {copyToast ? '✓ Kişisel Link Panoya Kopyalandı!' : '🔗 Kişisel Profil Bağlantını Kopyala'}
             </button>
+
+            {/* ŞİFRE & HESAP GÜVENLİĞİ BÖLÜMÜ */}
+            <div
+              style={{
+                backgroundColor: '#0a0912',
+                border: '1px solid #2d2645',
+                borderRadius: '10px',
+                padding: '14px 16px',
+                marginBottom: '24px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                <div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#FFE699', letterSpacing: '0.4px' }}>
+                    🔐 Şifre & Hesap Güvenliği
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '3px' }}>
+                    Mevcut Şifre:{' '}
+                    <span style={{ color: '#e2e8f0', fontFamily: 'monospace', letterSpacing: '1px' }}>
+                      {sessionUpdatedPwd
+                        ? revealSessionPwd
+                          ? sessionUpdatedPwd
+                          : '••••••••'
+                        : hasPassword
+                        ? '••••••••••••'
+                        : 'Henüz belirlenmedi'}
+                    </span>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                  {sessionUpdatedPwd ? (
+                    <button
+                      type="button"
+                      onClick={() => setRevealSessionPwd((v) => !v)}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: '7px',
+                        border: '1px solid rgba(214, 180, 108, 0.35)',
+                        backgroundColor: 'rgba(214, 180, 108, 0.1)',
+                        color: '#FFE699',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {revealSessionPwd ? 'Gizle' : '👁 Göster'}
+                    </button>
+                  ) : hasPassword ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowHashInfo((v) => !v)}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: '7px',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                        color: '#cbd5e1',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      👁 Göster
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPasswordPanel((v) => !v);
+                      setPwdFeedback(null);
+                    }}
+                    style={{
+                      padding: '6px 11px',
+                      borderRadius: '7px',
+                      border: '1px solid rgba(214, 180, 108, 0.48)',
+                      backgroundColor: showPasswordPanel ? '#d6b46c' : 'rgba(214, 180, 108, 0.14)',
+                      color: showPasswordPanel ? '#09080d' : '#FFE699',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {showPasswordPanel ? 'Kapat' : hasPassword ? 'Değiştir' : 'Şifre Belirle'}
+                  </button>
+                </div>
+              </div>
+
+              {showHashInfo && !sessionUpdatedPwd && (
+                <div
+                  style={{
+                    marginTop: '10px',
+                    padding: '9px 11px',
+                    borderRadius: '8px',
+                    backgroundColor: 'rgba(214, 180, 108, 0.08)',
+                    border: '1px solid rgba(214, 180, 108, 0.25)',
+                    fontSize: '11.5px',
+                    color: '#cbd5e1',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  Güvenliğin için şifren sunucuda tek yönlü kriptografik özet (PBKDF2-SHA256) ile saklanır; eski şifreni kimse (biz dahil) açık metin olarak göremez. <strong>Değiştir</strong> kısmından yeni şifreni göz ikonuyla görerek anında güncelleyebilirsin.
+                </div>
+              )}
+
+              {showPasswordPanel && (
+                <form
+                  onSubmit={handleChangePassword}
+                  style={{
+                    marginTop: '12px',
+                    paddingTop: '12px',
+                    borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '9px',
+                  }}
+                >
+                  {hasPassword && (
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type={showCurrentPwd ? 'text' : 'password'}
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        placeholder="Mevcut şifren"
+                        maxLength={128}
+                        autoComplete="current-password"
+                        style={{
+                          width: '100%',
+                          padding: '9px 68px 9px 12px',
+                          backgroundColor: '#12101a',
+                          border: '1px solid #352d52',
+                          borderRadius: '8px',
+                          color: '#f8fafc',
+                          fontSize: '12.5px',
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPwd((v) => !v)}
+                        style={{
+                          position: 'absolute',
+                          right: '8px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#94a3b8',
+                          fontSize: '11px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {showCurrentPwd ? 'Gizle' : 'Göster'}
+                      </button>
+                    </div>
+                  )}
+
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showNewPwd ? 'text' : 'password'}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Yeni şifre (en az 4 karakter)"
+                      maxLength={128}
+                      autoComplete="new-password"
+                      style={{
+                        width: '100%',
+                        padding: '9px 68px 9px 12px',
+                        backgroundColor: '#12101a',
+                        border: '1px solid #352d52',
+                        borderRadius: '8px',
+                        color: '#f8fafc',
+                        fontSize: '12.5px',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPwd((v) => !v)}
+                      style={{
+                        position: 'absolute',
+                        right: '8px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#94a3b8',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {showNewPwd ? 'Gizle' : 'Göster'}
+                    </button>
+                  </div>
+
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showConfirmPwd ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Yeni şifre tekrar"
+                      maxLength={128}
+                      autoComplete="new-password"
+                      style={{
+                        width: '100%',
+                        padding: '9px 68px 9px 12px',
+                        backgroundColor: '#12101a',
+                        border: '1px solid #352d52',
+                        borderRadius: '8px',
+                        color: '#f8fafc',
+                        fontSize: '12.5px',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPwd((v) => !v)}
+                      style={{
+                        position: 'absolute',
+                        right: '8px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#94a3b8',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {showConfirmPwd ? 'Gizle' : 'Göster'}
+                    </button>
+                  </div>
+
+                  {pwdFeedback && (
+                    <div
+                      style={{
+                        fontSize: '11.5px',
+                        padding: '7px 10px',
+                        borderRadius: '7px',
+                        backgroundColor:
+                          pwdFeedback.type === 'ok'
+                            ? 'rgba(34, 197, 94, 0.12)'
+                            : 'rgba(239, 68, 68, 0.12)',
+                        border:
+                          pwdFeedback.type === 'ok'
+                            ? '1px solid rgba(34, 197, 94, 0.35)'
+                            : '1px solid rgba(239, 68, 68, 0.35)',
+                        color: pwdFeedback.type === 'ok' ? '#86efac' : '#fca5a5',
+                      }}
+                    >
+                      {pwdFeedback.text}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={pwdBusy}
+                    style={{
+                      padding: '9px 14px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: '#d6b46c',
+                      color: '#09080d',
+                      fontWeight: 700,
+                      fontSize: '12.5px',
+                      cursor: pwdBusy ? 'wait' : 'pointer',
+                      opacity: pwdBusy ? 0.65 : 1,
+                    }}
+                  >
+                    {pwdBusy ? 'Güncelleniyor...' : hasPassword ? 'Şifremi Güncelle' : 'Şifremi Kaydet'}
+                  </button>
+                </form>
+              )}
+            </div>
 
             {/* İNANÇ EVRİMİ (Felsefi Zaman Çizelgesi & Radar) */}
             {profileData.history && profileData.history.length >= 2 && (

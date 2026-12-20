@@ -1395,29 +1395,26 @@ h3,
     0 0 24px rgba(234, 210, 156, 0.52);
 }
 
-/* Sabit, Temiz Kızıl Kadife Çadır Tavanı (Ana Ekran & Tarot Üst Kenarlığı — Karartı/Titreşim Yok) */
-.kozmo-tent-canopy {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 54px;
-  pointer-events: none;
-  z-index: 6;
-  overflow: hidden;
-  opacity: 0.82;
-}
-
-.kozmo-tent-canopy-modal {
+/* Sadece Tarot Modalı İçinde Sabit, Simetrik İki Yan Kadife Perde (Karartı/Titreşim Yok) */
+.kozmo-tarot-side-curtain {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 44px;
+  bottom: 0;
+  width: clamp(32px, 6.5vw, 56px);
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
-  border-radius: 16px 16px 0 0;
+  opacity: 0.92;
+}
+
+.kozmo-tarot-side-curtain.left {
+  left: 0;
+  border-radius: 16px 0 0 16px;
+}
+
+.kozmo-tarot-side-curtain.right {
+  right: 0;
+  border-radius: 0 16px 16px 0;
 }
 
 /* Gerçekçi 3D Büyük Açılım Kartları (Tekli & Üçlü Mühürlü Sahne) */

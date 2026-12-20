@@ -901,24 +901,6 @@ export default function Home() {
       {/* 🌌 Canlı Kozmik Arka Plan Parçacıkları */}
       <CosmicBackground />
 
-      {/* Ana Ekranda Zarif, Sabit Kızıl Kadife Çadır Tavan Şeridi */}
-      {!testType && !result && (
-        <div className="kozmo-tent-canopy" aria-hidden="true">
-          <svg width="100%" height="54" viewBox="0 0 1440 54" fill="none" preserveAspectRatio="none">
-            <path
-              d="M0 0 H1440 V14 Q1360 44 1280 14 Q1200 44 1120 14 Q1040 44 960 14 Q880 44 800 14 Q720 44 640 14 Q560 44 480 14 Q400 44 320 14 Q240 44 160 14 Q80 44 0 14 Z"
-              fill="rgba(78, 16, 30, 0.74)"
-            />
-            <path
-              d="M0 14 Q80 44 160 14 Q240 44 320 14 Q400 44 480 14 Q560 44 640 14 Q720 44 800 14 Q880 44 960 14 Q1040 44 1120 14 Q1200 44 1280 14 Q1360 44 1440 14"
-              stroke="rgba(214, 180, 108, 0.48)"
-              strokeWidth="1.25"
-              fill="none"
-            />
-          </svg>
-        </div>
-      )}
-
       <style dangerouslySetInnerHTML={{__html: `
         .hide-scroll::-webkit-scrollbar { display: none; }
         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
