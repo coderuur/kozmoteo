@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { getApiUrl } from '../lib/api';
 import { playCosmicChime, playTone } from '../lib/audio';
+
+interface TarotAiReading {
+  main_reading: string;
+  love: string;
+  path: string;
+  action_advice: string;
+  question: string;
+  ai_generated?: boolean;
+}
 
 interface TarotCardDef {
   numeral: string;
@@ -391,6 +401,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   // reveal_stage durumları (her kart tek tek çevrilir ve ara sekanstan geçer)
   const [flippedSlots, setFlippedSlots] = useState<Record<number, boolean>>({});
   const [revealedSlots, setRevealedSlots] = useState<Record<number, boolean>>({});
+  const [cardReadings, setCardReadings] = useState<Record<number, TarotAiReading>>({});
   const [readingSlot, setReadingSlot] = useState<number | null>(null);
   const [readingStep, setReadingStep] = useState<number>(0);
   const [activeDetailSlot, setActiveDetailSlot] = useState<number | null>(null);
@@ -398,6 +409,14 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const sequenceTimersRef = useRef<number[]>([]);
   const dealingTimersRef = useRef<number[]>([]);
   const detailPanelRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const clearSequenceTimers = () => {
     sequenceTimersRef.current.forEach((t) => window.clearTimeout(t));
@@ -457,6 +476,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     setSelectedCards([]);
     setFlippedSlots({});
     setRevealedSlots({});
+    setCardReadings({});
     setReadingSlot(null);
     setReadingStep(0);
     setActiveDetailSlot(null);
@@ -514,7 +534,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     proceedToRevealStage(slots, spread);
   };
 
-  // Mühürlü kartlardan birini seçip yavaş 3D dönüş + "Kartına Bakılıyor..." ara sekansıyla tek tek aç
+  // Mühürlü kartlardan birini seçip yavaş 3D dönüş + "Kartına Bakılıyor..." ara sekansı + Gerçek AI Yorumu ile tek tek aç
   const handleRevealOneCard = (slotIdx: number) => {
     if (readingSlot !== null) return;
 
@@ -526,6 +546,9 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     }
 
     if (flippedSlots[slotIdx]) return;
+    const targetItem = selectedCards[slotIdx];
+    if (!targetItem) return;
+
     clearSequenceTimers();
 
     // 1) Kart ağır, gerçekçi 3D dönüşle yüzünü açar (1.15s)
@@ -533,25 +556,83 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     setActiveDetailSlot(null);
     playTone(420, 'sine', 0.36, soundEnabled);
 
-    // 2) Dönüş yerleşirken "Kartına bakılıyor..." gizemli ara sekansı başlar
+    // 2) Ara sekans oynarken paralel olarak sunucudan niyet + konum + yayılıma özel gerçek Tarot yorumu çek
+    const otherCards = selectedCards
+      .map((c, idx) => ({ c, idx }))
+      .filter(({ idx }) => idx !== slotIdx)
+      .map(({ c }) => ({
+        name: c.card.name,
+        reversed: c.reversed,
+        position_label: c.positionLabel,
+      }));
+
+    const aiFetchPromise: Promise<TarotAiReading | null> = (async () => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+      try {
+        const res = await fetch(`${getApiUrl()}/api/tarot-interpret`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            spread,
+            intention: intention.trim(),
+            card_name: targetItem.card.name,
+            card_numeral: targetItem.card.numeral,
+            archetype: targetItem.card.archetype,
+            reversed: targetItem.reversed,
+            position_label: targetItem.positionLabel,
+            base_meaning: targetItem.reversed ? targetItem.card.reversed : targetItem.card.upright,
+            other_cards: otherCards,
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok) return null;
+        const data = await res.json().catch(() => null);
+        if (data && typeof data.main_reading === 'string' && data.main_reading.trim()) {
+          return {
+            main_reading: String(data.main_reading),
+            love: String(data.love || targetItem.card.love),
+            path: String(data.path || targetItem.card.path),
+            action_advice: String(data.action_advice || ''),
+            question: String(data.question || targetItem.card.question),
+            ai_generated: Boolean(data.ai_generated),
+          };
+        }
+        return null;
+      } catch {
+        return null;
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    })();
+
+    // 3) Dönüş yerleşirken "Kartına bakılıyor..." gizemli ara sekansı başlar
     const t1 = window.setTimeout(() => {
+      if (!mountedRef.current) return;
       setReadingSlot(slotIdx);
       setReadingStep(0);
       playTone(392, 'triangle', 0.24, soundEnabled);
     }, 1050);
 
     const t2 = window.setTimeout(() => {
+      if (!mountedRef.current) return;
       setReadingStep(1);
       playTone(494, 'triangle', 0.22, soundEnabled);
     }, 1950);
 
     const t3 = window.setTimeout(() => {
+      if (!mountedRef.current) return;
       setReadingStep(2);
       playTone(587, 'sine', 0.22, soundEnabled);
     }, 2800);
 
-    // 3) Sekans bitince bu kartın derin yorumu açılır
-    const t4 = window.setTimeout(() => {
+    // 4) Minimum 3.45s gizemli sekans + AI yorumu hazır olduğunda kartın derin yorumu açılır
+    const t4 = window.setTimeout(async () => {
+      const aiResult = await aiFetchPromise;
+      if (!mountedRef.current) return;
+      if (aiResult) {
+        setCardReadings((prev) => ({ ...prev, [slotIdx]: aiResult }));
+      }
       setReadingSlot(null);
       setRevealedSlots((prev) => ({ ...prev, [slotIdx]: true }));
       setActiveDetailSlot(slotIdx);
@@ -1282,63 +1363,96 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                     </span>
                   </div>
 
-                  <p style={{ margin: '0 0 12px 0', fontSize: '13.5px', color: '#f2efe9', lineHeight: 1.68 }}>
-                    {activeDetailCard.reversed ? activeDetailCard.card.reversed : activeDetailCard.card.upright}
-                  </p>
+                  {(() => {
+                    const aiReading = activeDetailSlot !== null ? cardReadings[activeDetailSlot] : undefined;
+                    const mainText = aiReading?.main_reading || (activeDetailCard.reversed ? activeDetailCard.card.reversed : activeDetailCard.card.upright);
+                    const loveText = aiReading?.love || activeDetailCard.card.love;
+                    const pathText = aiReading?.path || activeDetailCard.card.path;
+                    const actionText = aiReading?.action_advice || '';
+                    const questionText = aiReading?.question || activeDetailCard.card.question;
 
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
-                      gap: '8px',
-                      marginBottom: '12px',
-                    }}
-                  >
-                    <div
-                      style={{
-                        backgroundColor: '#161322',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: '9px',
-                        padding: '10px 12px',
-                      }}
-                    >
-                      <div style={{ fontSize: '10px', color: '#d48770', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
-                        Gönül & İlişki
-                      </div>
-                      <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>
-                        {activeDetailCard.card.love}
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        backgroundColor: '#161322',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: '9px',
-                        padding: '10px 12px',
-                      }}
-                    >
-                      <div style={{ fontSize: '10px', color: '#7ec2ad', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
-                        Yol & Karar
-                      </div>
-                      <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>
-                        {activeDetailCard.card.path}
-                      </div>
-                    </div>
-                  </div>
+                    return (
+                      <>
+                        <p style={{ margin: '0 0 12px 0', fontSize: '13.5px', color: '#f2efe9', lineHeight: 1.72, whiteSpace: 'pre-line' }}>
+                          {mainText}
+                        </p>
 
-                  <div
-                    style={{
-                      backgroundColor: '#171423',
-                      borderLeft: '2px solid #d6b46c',
-                      padding: '9px 12px',
-                      borderRadius: '0 8px 8px 0',
-                      fontSize: '12.5px',
-                      color: '#cbd5e1',
-                    }}
-                  >
-                    <strong style={{ color: '#ead29c' }}>Kartın Sana Sorusu: </strong>
-                    {activeDetailCard.card.question}
-                  </div>
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
+                            gap: '8px',
+                            marginBottom: '12px',
+                          }}
+                        >
+                          <div
+                            style={{
+                              backgroundColor: '#161322',
+                              border: '1px solid rgba(255,255,255,0.08)',
+                              borderRadius: '9px',
+                              padding: '10px 12px',
+                            }}
+                          >
+                            <div style={{ fontSize: '10px', color: '#d48770', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                              Gönül & İlişki
+                            </div>
+                            <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.58 }}>
+                              {loveText}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              backgroundColor: '#161322',
+                              border: '1px solid rgba(255,255,255,0.08)',
+                              borderRadius: '9px',
+                              padding: '10px 12px',
+                            }}
+                          >
+                            <div style={{ fontSize: '10px', color: '#7ec2ad', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                              Yol & Karar
+                            </div>
+                            <div style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.58 }}>
+                              {pathText}
+                            </div>
+                          </div>
+                        </div>
+
+                        {actionText && (
+                          <div
+                            style={{
+                              backgroundColor: 'rgba(214, 180, 108, 0.08)',
+                              border: '1px solid rgba(214, 180, 108, 0.28)',
+                              borderRadius: '9px',
+                              padding: '10px 12px',
+                              marginBottom: '10px',
+                              fontSize: '12.5px',
+                              color: '#e2e8f0',
+                              lineHeight: 1.58,
+                            }}
+                          >
+                            <div style={{ fontSize: '10px', color: '#FFE699', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '4px' }}>
+                              Önümüzdeki 48 Saat İçin Somut Tavsiye
+                            </div>
+                            {actionText}
+                          </div>
+                        )}
+
+                        <div
+                          style={{
+                            backgroundColor: '#171423',
+                            borderLeft: '2px solid #d6b46c',
+                            padding: '9px 12px',
+                            borderRadius: '0 8px 8px 0',
+                            fontSize: '12.5px',
+                            color: '#cbd5e1',
+                          }}
+                        >
+                          <strong style={{ color: '#ead29c' }}>Kartın Sana Sorusu: </strong>
+                          {questionText}
+                        </div>
+                      </>
+                    );
+                  })()}
 
                   {/* Üçlü Açılımda Hâlâ Kapalı Kart Varsa Sıradakini Seçme Daveti */}
                   {spread === 'three' && unrevealedIndices.length > 0 && (

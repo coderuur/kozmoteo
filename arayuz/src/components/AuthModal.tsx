@@ -39,6 +39,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
   const [isRegister, setIsRegister] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -415,26 +416,46 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess, soundE
 
             <div style={{ marginBottom: '22px' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', marginBottom: '6px' }}>
-                Şifre
+                Şifre (en az 4 karakter)
               </label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                minLength={6}
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  backgroundColor: '#0a0912',
-                  border: '1px solid #3d3558',
-                  borderRadius: '6px',
-                  color: '#f8fafc',
-                  fontSize: '14px',
-                  outline: 'none'
-                }}
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  minLength={4}
+                  style={{
+                    width: '100%',
+                    padding: '12px 66px 12px 12px',
+                    backgroundColor: '#0a0912',
+                    border: '1px solid #3d3558',
+                    borderRadius: '6px',
+                    color: '#f8fafc',
+                    fontSize: '14px',
+                    outline: 'none',
+                    boxSizing: 'border-box'
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(v => !v)}
+                  style={{
+                    position: 'absolute',
+                    right: '10px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#9ca3af',
+                    fontSize: '11.5px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {showPassword ? 'Gizle' : 'Göster'}
+                </button>
+              </div>
             </div>
 
             <button

@@ -17,7 +17,9 @@ interface DreamEntry {
   text: string;
   archetype: string;
   symbols?: string[];
+  emotionalTone?: string;
   interpretation: string;
+  wakingLifeClue?: string;
   resonance: string;
   timestamp: number;
 }
@@ -199,15 +201,21 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
     }, 1050);
 
     let symbols: string[] = [];
+    let emotionalTone = '';
     let interpretation = '';
+    let wakingLifeClue = '';
     let resonance = '';
 
     try {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 16000);
       const res = await fetch(`${getApiUrl()}/api/dream-interpret`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dream_text: cleanText, archetype, vector: vector5d })
+        body: JSON.stringify({ dream_text: cleanText, archetype, vector: vector5d }),
+        signal: controller.signal,
       });
+      window.clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
         const rawInterp = String(data.interpretation || '');
@@ -217,7 +225,9 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
           throw new Error('generic_fallback');
         }
         symbols = Array.isArray(data.symbols) ? data.symbols : [];
+        emotionalTone = String(data.emotional_tone || '');
         interpretation = rawInterp;
+        wakingLifeClue = String(data.waking_life_clue || '');
         resonance = String(data.resonance || '');
       } else {
         throw new Error('API hatası');
@@ -225,7 +235,9 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
     } catch {
       const local = analyzeDreamLocally(archetype, cleanText, vector5d);
       symbols = local.symbols;
+      emotionalTone = 'Bilinçaltı Sembol Çözümlemesi';
       interpretation = local.interpretation;
+      wakingLifeClue = 'Uyandığında aklında ilk kalan duyguyu bugün kısa bir not olarak yazmak, rüyadaki sahnenin gerçek hayatındaki karşılığını netleştirecektir.';
       resonance = local.resonance;
     }
 
@@ -241,7 +253,9 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
       text: cleanText,
       archetype,
       symbols,
+      emotionalTone: emotionalTone || undefined,
       interpretation,
+      wakingLifeClue: wakingLifeClue || undefined,
       resonance,
       timestamp: Date.now()
     };
@@ -640,9 +654,24 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                       &ldquo;{dream.text}&rdquo;
                     </p>
 
-                    {dream.symbols && dream.symbols.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-                        {dream.symbols.map((sym, idx) => (
+                    {(dream.emotionalTone || (dream.symbols && dream.symbols.length > 0)) && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px', alignItems: 'center' }}>
+                        {dream.emotionalTone && (
+                          <span
+                            style={{
+                              fontSize: '10.5px',
+                              fontWeight: 700,
+                              color: '#FFE699',
+                              backgroundColor: 'rgba(201, 122, 99, 0.16)',
+                              border: '1px solid rgba(201, 122, 99, 0.42)',
+                              borderRadius: '6px',
+                              padding: '2px 9px'
+                            }}
+                          >
+                            {dream.emotionalTone}
+                          </span>
+                        )}
+                        {dream.symbols?.map((sym, idx) => (
                           <span
                             key={idx}
                             style={{
@@ -660,10 +689,17 @@ export const DreamArchiveModal: React.FC<DreamArchiveModalProps> = ({
                       </div>
                     )}
 
-                    <div style={{ backgroundColor: 'rgba(212,175,55,0.08)', borderRadius: '8px', padding: '12px', marginBottom: '8px' }}>
-                      <div style={{ fontSize: '10px', color: GOLD, letterSpacing: '2px', marginBottom: '6px' }}>FELSEFİ YORUM</div>
-                      <p style={{ color: '#e2e8f0', fontSize: '13px', lineHeight: '1.65', margin: 0 }}>{dream.interpretation}</p>
+                    <div style={{ backgroundColor: 'rgba(212,175,55,0.08)', borderRadius: '8px', padding: '13px', marginBottom: '9px' }}>
+                      <div style={{ fontSize: '10px', color: GOLD, letterSpacing: '2px', marginBottom: '7px', fontWeight: 700 }}>DERİN RÜYA ÇÖZÜMLEMESİ</div>
+                      <p style={{ color: '#e2e8f0', fontSize: '13.2px', lineHeight: '1.7', margin: 0, whiteSpace: 'pre-line' }}>{dream.interpretation}</p>
                     </div>
+
+                    {dream.wakingLifeClue && (
+                      <div style={{ backgroundColor: 'rgba(111, 168, 148, 0.08)', borderLeft: '2px solid #7ec2ad', borderRadius: '0 8px 8px 0', padding: '10px 12px', marginBottom: '9px' }}>
+                        <div style={{ fontSize: '10px', color: '#7ec2ad', letterSpacing: '1.4px', marginBottom: '4px', fontWeight: 700 }}>GÜNDELİK HAYAT İPUCU</div>
+                        <p style={{ color: '#cbd5e1', fontSize: '12.5px', lineHeight: '1.6', margin: 0 }}>{dream.wakingLifeClue}</p>
+                      </div>
+                    )}
 
                     <div style={{ fontSize: '11px', color: '#9e99a8', fontStyle: 'italic' }}>↯ {dream.resonance}</div>
                   </div>

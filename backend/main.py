@@ -3866,7 +3866,7 @@ _DREAM_SYMBOL_LEXICON = [
 
 
 def _analyze_dream_symbolically(dream_text: str, archetype: str, vector: list[float]) -> dict:
-    """Gemini erişilemediğinde rüya metnindeki gerçek kelimeleri ve sembolleri analiz eder."""
+    """Gemini erişilemediğinde rüya metnindeki gerçek kelimeleri, duyguları ve sembolleri derinlikli analiz eder."""
     lower = dream_text.lower()
     matched = []
     for entry in _DREAM_SYMBOL_LEXICON:
@@ -3875,50 +3875,90 @@ def _analyze_dream_symbolically(dream_text: str, archetype: str, vector: list[fl
             matched.append((len(hits), entry, hits))
     matched.sort(key=lambda x: x[0], reverse=True)
 
+    # Duygu tonu tespiti
+    if any(k in lower for k in ["kork", "panik", "kaç", "kac", "kovala", "kabus", "karanlık", "karanlik", "dehşet", "tehlike"]):
+        emotional_tone = "Kaçınma Gerilimi & Gölgeyle Yüzleşme"
+        waking_clue = (
+            "Gündelik hayatında ertelediğin, konuşmaktan çekindiğin veya görmezden geldiğin bir mesele artık zihninde alarm veriyor. "
+            "Bugün o konuyu büyütmeden küçük, somut bir adımla masaya koymak içindeki baskıyı belirgin biçimde hafifletecektir."
+        )
+    elif any(k in lower for k in ["ağla", "agla", "üzül", "uzul", "özle", "ozle", "eski", "veda", "kayıp", "kayip", "yalnız", "yalniz"]):
+        emotional_tone = "Bastırılmış Özlem & Kapanmamış Hesap"
+        waking_clue = (
+            "Zihnin hâlâ tam vedalaşmadığın bir bağın ya da yarım kalmış bir cümlenin yasını tutuyor. "
+            "Kendine bu duyguyu bastırmadan yaşamak için kısa bir alan tanı; geçmişi kabul etmek bugünkü enerjini serbest bırakır."
+        )
+    elif any(k in lower for k in ["uç", "uc", "güneş", "gunes", "ışık", "isik", "huzur", "mutlu", "gül", "gul", "ferah", "deniz", "gök"]):
+        emotional_tone = "Genişleme İsteği & İçsel Ferahlama"
+        waking_clue = (
+            "Bilinçaltın mevcut sınırlarının ötesine geçmeye hazır olduğunu ve yeni bir nefes aradığını söylüyor. "
+            "Önümüzdeki günlerde seni heyecanlandıran ama sürekli ertelediğin o küçük değişikliği başlatmak için güçlü bir dönemdesin."
+        )
+    elif any(k in lower for k in ["sınav", "sinav", "geç kal", "gec kal", "yetiş", "yetis", "unut", "hata", "kontrol", "düş", "dus"]):
+        emotional_tone = "Performans Baskısı & Kontrol Kaygısı"
+        waking_clue = (
+            "Kendini sürekli dışarıdan bir ölçüye göre değerlendiriyor ve hata yapma korkusuyla gereğinden fazla geriliyorsun. "
+            "Her şeyi kusursuz yönetmek zorunda olmadığını hatırlayıp bugün tek bir önceliğe odaklanman zihnini rahatlatır."
+        )
+    else:
+        emotional_tone = "Bilinçaltı İşleme & Sessiz Dönüşüm"
+        waking_clue = (
+            "Rüyandaki sahne, gün içinde üzerinde fazla durmadan geçtiğin ama içinde iz bırakan bir deneyimi yeniden düzenliyor. "
+            "Uyandığında aklında ilk kalan duyguyu bir yere not etmek, son günlerde verdiğin kararların gerçek motivasyonunu netleştirecek."
+        )
+
     words = [w.strip(".,!?;:\"'()[]") for w in dream_text.split() if len(w.strip(".,!?;:\"'()[]")) >= 3]
-    unique_words = list(dict.fromkeys(words))[:4]
-    quoted_phrase = dream_text.strip()[:70]
+    unique_words = list(dict.fromkeys(words))[:5]
+    quoted_phrase = dream_text.strip()[:95]
 
     dim_names = ["Tektanrıcılık", "Ritüel ve Pratik", "Ölüm Sonrası", "Otorite ve Gelenek", "Doğa ve Kozmos"]
     dominant_dim = dim_names[vector.index(max(vector))] if vector and len(vector) >= 5 else "Doğa ve Kozmos"
 
     if matched:
-        top_entries = [m[1] for m in matched[:2]]
+        top_entries = [m[1] for m in matched[:3]]
+        top_hits = [m[2][0] for m in matched[:3]]
         symbols = [e["label"] for e in top_entries]
         if len(top_entries) >= 2:
-            interpretation = (
-                f'Rüyandaki "{quoted_phrase}" imgesinde iki belirgin iz öne çıkıyor: {top_entries[0]["label"]} ve {top_entries[1]["label"]}. '
-                f'{top_entries[0]["meaning"]} '
-                f'Aynı zamanda {top_entries[1]["meaning"][0].lower()}{top_entries[1]["meaning"][1:]} '
-                f'{archetype} mizacınla birleştiğinde bu rüya, yalnızca izleyici kalmak yerine hissettiğin duyguya isim koymanı istiyor.'
+            p1 = (
+                f'Rüyandaki "{quoted_phrase}" sahnesinde özellikle "{top_hits[0]}" ve "{top_hits[1]}" izleri üzerinden '
+                f'{top_entries[0]["label"]} ile {top_entries[1]["label"]} temaları birbirine bağlanıyor. '
+                f'{top_entries[0]["meaning"]} Buna eşlik eden ikinci katmanda ise {top_entries[1]["meaning"][0].lower()}{top_entries[1]["meaning"][1:]}'
+            )
+            p2 = (
+                f'Jungcu perspektiften bakıldığında bu iki sembolün aynı rüyada buluşması tesadüf değil; zihnin hem bir duyguyu dışarı vurmak '
+                f'hem de ona güvenli bir sınır çizmek istiyor. {archetype} eğiliminle birleştiğinde bu rüya, yalnızca olup biteni izlemek yerine '
+                f'şu an hayatında hangi dengenin değişmesi gerektiğini açıkça fark etmeni çağırıyor.'
             )
         else:
-            interpretation = (
-                f'Rüyandaki "{quoted_phrase}" sahnesinde en güçlü sembol {top_entries[0]["label"]}. '
-                f'{top_entries[0]["meaning"]} '
-                f'{archetype} bakış açın bu deneyimi aceleyle bastırmak yerine sakin bir farkındalıkla okumanı öneriyor.'
+            p1 = (
+                f'Rüyandaki "{quoted_phrase}" görüntüsünde "{top_hits[0]}" detayı etrafında şekillenen ana sembol {top_entries[0]["label"]}. '
+                f'{top_entries[0]["meaning"]}'
             )
+            p2 = (
+                f'Bilinçaltın bu görüntüyü özellikle gündüz zihnin meşgulken bastırdığın duygusal yükü görünür kılmak için sahneye koymuş. '
+                f'{archetype} bakış açın, bu işareti aceleyle geçiştirmek yerine sakin bir merakla incelediğinde gerçek anlamını kolayca çözecektir.'
+            )
+        interpretation = f"{p1}\n\n{p2}"
         resonance = f'Rüyan özellikle {top_entries[0]["dimension"]} temasıyla ve profilindeki {dominant_dim} ekseniyle doğrudan rezonans kuruyor.'
     else:
-        symbols = ["Serbest İmge", "Kişisel Hafıza"]
+        symbols = [w.capitalize() for w in unique_words[:3]] if unique_words else ["Kişisel İmge", "İçsel Sahne"]
         word_hint = ", ".join(f'"{w}"' for w in unique_words[:3]) if unique_words else f'"{quoted_phrase}"'
-        if len(words) < 4:
-            interpretation = (
-                f'Rüyanda özellikle {word_hint} ifadesi öne çıkıyor; metin çok kısa olduğu için bilinçaltın sana tam bir hikâye yerine tek bir anlık iz bırakmış. '
-                f'{archetype} perspektifinden bakıldığında bu kısa parça, gün içinde hızla geçiştirdiğin bir duygunun gece kısa bir flaş gibi geri dönmesine benziyor. '
-                f'Rüyadaki mekânı, yanında kimin olduğunu ve uyandığında hissettiğin duyguyu birkaç cümle daha eklersen çok daha derin bir sembol okuması çıkarabilirim.'
-            )
-        else:
-            interpretation = (
-                f'Rüyandaki {word_hint} vurguları, klasik kalıp sembollerden çok kişisel hafızandan beslenen özgün bir sahne kuruyor. '
-                f'{archetype} eğiliminle birleştiğinde bilinçaltın, gündüz mantıkla açıklayamadığın bir detayı bu görüntüler üzerinden yeniden işliyor. '
-                f'Bu sahnede seni en çok şaşırtan ya da huzursuz eden an hangisiydi — asıl mesaj tam olarak o kırılma noktasında saklı.'
-            )
+        p1 = (
+            f'Rüyanda {word_hint} etrafında kurulan sahne, kalıp rüya sembollerinden çok doğrudan kendi yakın dönem hafızandan ve içsel gündeminden besleniyor. '
+            f'Bilinçaltı çoğu zaman mantıkla çözemediği bir duyguyu tanıdık gündelik parçaları yan yana getirerek yeniden kurgular.'
+        )
+        p2 = (
+            f'{archetype} mizacın açısından bakıldığında bu görüntüde seni en çok şaşırtan, geren ya da rahatlatan kırılma anı asıl mesajı taşıyor. '
+            f'Rüyadaki mekânı, yanındaki kişileri ve uyandığın anki ilk hissi birkaç ayrıntıyla daha yazarsan çok daha keskin bir sembol çözümlemesi çıkarabilirim.'
+        )
+        interpretation = f"{p1}\n\n{p2}"
         resonance = f'Rüyan, profilindeki {dominant_dim} ekseniyle sessiz ama kişisel bir bağ kuruyor.'
 
     return {
         "symbols": symbols,
+        "emotional_tone": emotional_tone,
         "interpretation": interpretation,
+        "waking_life_clue": waking_clue,
         "resonance": resonance,
     }
 
@@ -3935,14 +3975,20 @@ async def interpret_dream(data: DreamRequest, request: Request):
     safe_dream = sanitize_prompt_input(data.dream_text, 1200)
 
     system_prompt = (
-        "Sen Jungian psikoloji ve felsefe alanında uzman, keskin gözlemli bir rüya analistisin. "
-        "ASLA genel geçer, her rüyaya uyabilecek klişe cümleler yazma. "
-        "Kullanıcının rüya metnindeki SOMUT kelimelere, nesnelere, eylemlere ve duygulara doğrudan atıf yaparak analiz et. "
-        "Eğer rüya metni çok kısaysa (ör. 2-4 kelime), yine o kelimelerin sembolik anlamını (örn. ıslaklık/su, geçip gitme, belirsizlik) gerçekçi biçimde çözümle ve daha derin okuma için ne eklenebileceğini kısaca belirt. "
-        "Türkçe kullan, 'sen' diliyle konuş, 3-4 akıcı cümlelik somut bir analiz yaz. "
-        "Ayrıca rüyadaki 1-3 ana sembolü (symbols dizisi) ve tek cümleyle kullanıcının 5D eksenlerinden "
-        "(Tektanrıcılık, Ritüel ve Pratik, Ölüm Sonrası, Otorite ve Gelenek, Doğa ve Kozmos) hangisiyle rezonans kurduğunu belirt.\n"
-        'Yanıtını yalnızca şu JSON formatında ver: {"symbols": ["..."], "interpretation": "...", "resonance": "..."}'
+        "Sen Jungian derinlik psikolojisi, rüya sembolizmi ve insan ruhu konusunda usta, son derece gözlemci ve sahici bir Türk rüya analistisin.\n"
+        "KESİN KURALLAR:\n"
+        "- ASLA her rüyaya uyabilecek jenerik, klişe veya yüzeysel fal cümleleri yazma.\n"
+        "- Kullanıcının yazdığı SOMUT nesnelere, kişilere, mekânlara, eylemlere ve olay akışına birebir atıf yaparak rüyayı sahne sahne çözümle.\n"
+        "- Eğer metin kısaysa yine metindeki tam kelimelerin psikolojik/sembolik anlamını derinlemesine aç.\n"
+        "- 'sen' diliyle, sıcak, berrak, edebi ama ayakları yere basan gerçekçi bir Türkçe kullan; emoji kullanma.\n"
+        "- interpretation alanı MUTLAKA iki dolu paragraf (toplam 6-8 cümle, paragraflar \\n\\n ile ayrılmış) olsun:\n"
+        "  1. Paragraf: Rüyadaki somut sahnelerin, figürlerin ve kırılma anının derin sembolik çözümlemesi.\n"
+        "  2. Paragraf: Bu rüyanın kullanıcının gündelik hayatındaki hangi bastırılmış duygu, çatışma, özlem veya eşikle bağlantılı olduğu.\n"
+        "- waking_life_clue: Kullanıcının bugün gerçek hayatında dikkat etmesi gereken 2 somut, net cümle.\n"
+        "- emotional_tone: Rüyanın ana duygu tonunu anlatan 2-4 kelimelik keskin başlık (ör. 'Bastırılmış Özlem & Eşik Kaygısı').\n"
+        "- symbols: Rüyadan çıkarılan 2-4 somut sembol etiketi.\n"
+        "- resonance: Kullanıcının arketipi ve 5D eksenlerinden (Tektanrıcılık, Ritüel ve Pratik, Ölüm Sonrası, Otorite ve Gelenek, Doğa ve Kozmos) hangisiyle bağ kurduğunu açıklayan 1 net cümle.\n"
+        'Yanıtını yalnızca şu geçerli JSON formatında ver: {"symbols": ["..."], "emotional_tone": "...", "interpretation": "...", "waking_life_clue": "...", "resonance": "..."}'
     )
     user_payload = json.dumps({
         "archetype": safe_archetype,
@@ -3959,16 +4005,173 @@ async def interpret_dream(data: DreamRequest, request: Request):
                 parsed = json.loads(raw[start:end])
                 if isinstance(parsed, dict) and parsed.get("interpretation") and parsed.get("resonance"):
                     syms = parsed.get("symbols")
-                    clean_syms = [str(s)[:40] for s in syms[:4]] if isinstance(syms, list) else []
+                    clean_syms = [str(s)[:45] for s in syms[:4]] if isinstance(syms, list) else []
                     return {
                         "symbols": clean_syms,
-                        "interpretation": str(parsed["interpretation"])[:1400],
-                        "resonance": str(parsed["resonance"])[:400],
+                        "emotional_tone": str(parsed.get("emotional_tone", ""))[:80],
+                        "interpretation": str(parsed["interpretation"])[:2200],
+                        "waking_life_clue": str(parsed.get("waking_life_clue", ""))[:600],
+                        "resonance": str(parsed["resonance"])[:450],
                     }
         except Exception as e:
             print(f"Dream interpret JSON parse hatası: {e}")
 
     return _analyze_dream_symbolically(safe_dream, safe_archetype, data.vector)
+
+
+# ============================================================
+# GERÇEK AI TAROT YORUMLAMA MOTORU (NİYET + KONUM + YAYILIM BAĞLAMLI)
+# ============================================================
+class TarotOtherCard(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, max_length=60)
+    reversed: bool = False
+    position_label: str = Field(..., min_length=1, max_length=40)
+
+
+class TarotInterpretRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    spread: str = Field(default="single", pattern="^(single|three)$")
+    intention: str = Field(default="", max_length=250)
+    card_name: str = Field(..., min_length=1, max_length=60)
+    card_numeral: str = Field(default="", max_length=16)
+    archetype: str = Field(default="", max_length=80)
+    reversed: bool = False
+    position_label: str = Field(default="Günün İşareti", max_length=40)
+    base_meaning: str = Field(default="", max_length=500)
+    other_cards: list[TarotOtherCard] = Field(default_factory=list, max_length=4)
+
+
+def _fallback_tarot_reading(data: TarotInterpretRequest, safe_intention: str) -> dict:
+    pos = data.position_label or "Günün İşareti"
+    orient = "ters" if data.reversed else "düz"
+    pos_context = {
+        "Geçmiş": "Bu kart geçmişten bugüne taşıdığın, hâlâ kararlarını sessizce etkileyen kökü açığa çıkarıyor.",
+        "Şimdi": "Bu kart tam şu an içinde durduğun eşiği ve elindeki en belirgin enerjiyi gösteriyor.",
+        "Gelecek": "Bu kart mevcut çizgini sürdürdüğünde önünde belirginleşecek yönü ve olası sonucu işaret ediyor.",
+    }.get(pos, "Bu kart bugünkü ruh halinin ve önündeki en yakın kapının ana temasını öne çıkarıyor.")
+
+    intent_line = (
+        f'Aklındaki "{safe_intention}" niyeti açısından bakıldığında {data.card_name} kartının {orient} gelmesi, '
+        f'bu meselede artık yüzeydeki gürültüye değil işin özüne odaklanman gerektiğini söylüyor.'
+        if safe_intention
+        else f'{data.card_name} ({data.archetype}) kartının {orient} duruşu, şu sıralar içten içe sezdiğin ama henüz adını tam koymadığın bir dönemece işaret ediyor.'
+    )
+
+    orient_note = (
+        "Ters duruş bir felaket değil; enerjinin dışarı akmak yerine içeride düğümlendiğini, acele tepki yerine önce kendi içindeki engeli görmen gerektiğini anlatır."
+        if data.reversed
+        else "Düz duruş enerjinin önünün açık olduğunu ve doğru zamanda atılacak sade, kararlı bir adımın beklediğinden hızlı karşılık vereceğini gösterir."
+    )
+
+    other_note = ""
+    if data.other_cards:
+        others_txt = ", ".join(
+            f'{c.position_label}: {c.name} ({"Ters" if c.reversed else "Düz"})'
+            for c in data.other_cards[:2]
+        )
+        other_note = f" Masadaki diğer kartlarla ({others_txt}) birlikte okunduğunda bu konum hikâyenin kilit bağlayıcısı oluyor."
+
+    main_reading = f"{intent_line} {pos_context} {data.base_meaning} {orient_note}{other_note}".strip()
+
+    love_txt = (
+        f'"{safe_intention}" odağında duygusal tarafta varsayımlarla hareket etmek yerine tek bir dürüst cümle kurman aradaki sisin dağılmasını sağlayacak.'
+        if safe_intention
+        else (
+            "İlişkilerde savunmada kalmak veya eski kırgınlıkları bugüne taşımak yakınlığı zorlaştırabilir; önce kendi sınırını yumuşakça netleştir."
+            if data.reversed
+            else "Gönül tarafında samimi bir açıklık ve karşılıklı güven duygusu güçleniyor; doğal akışı zorlamadan bir adım atmak iyi gelecek."
+        )
+    )
+    path_txt = (
+        "İş ve karar tarafında aynı anda birkaç cephede yorulmak yerine tek bir kritik düğümü çözmeye odaklan; eksik bilgiyle acele imza veya kesin söz verme."
+        if data.reversed
+        else "Yol ve karar tarafında ertelediğin bir girişimi somutlaştırmak için zemin elverişli; küçük ama net bir başlangıç ivmeyi hızla lehine çevirecek."
+    )
+    action_advice = (
+        "Önümüzdeki 48 saat içinde tepkisel bir karar vermek yerine durumu bir kâğıda iki sütun halinde yaz ve gerçekten kontrol edebildiğin tek adımı seç."
+        if data.reversed
+        else "Önümüzdeki 48 saat içinde aklında dönüp duran o tek adımı daha fazla mükemmelleştirmeye çalışmadan hayata geçir."
+    )
+    question = (
+        f'"{safe_intention}" konusunda korkudan değil berraklıktan hareket etseydin ilk neyi değiştirirdin?'
+        if safe_intention
+        else f'{data.card_name} kartının işaret ettiği bu eşikte, geride bırakman gereken en eski alışkanlık hangisi?'
+    )
+    return {
+        "main_reading": main_reading,
+        "love": love_txt,
+        "path": path_txt,
+        "action_advice": action_advice,
+        "question": question,
+        "ai_generated": False,
+    }
+
+
+@app.post("/api/tarot-interpret")
+async def interpret_tarot_card(data: TarotInterpretRequest, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"tarot:{client_ip}", max_requests=25, window_seconds=60)
+
+    safe_intention = sanitize_prompt_input(data.intention, 250)
+    safe_card = sanitize_prompt_input(data.card_name, 60)
+    safe_arch = sanitize_prompt_input(data.archetype, 80)
+    safe_pos = sanitize_prompt_input(data.position_label, 40)
+
+    system_prompt = (
+        "Sen kadim Büyük Arkana sembolizmini ve insan psikolojisini çok iyi bilen, bilge, dürüst ve keskin gözlemli bir Türk Tarot yorumcususun.\n"
+        "KESİN KURALLAR:\n"
+        "- ASLA 'evren sana gülümsüyor', 'harika enerjiler geliyor' gibi jenerik fal klişeleri yazma.\n"
+        "- Kullanıcı bir niyet/soru (intention) yazdıysa, yorumunu DOĞRUDAN o niyet/soru üzerinden kur ve somut cevap ver.\n"
+        "- Kartın düz mü ters mi olduğunu ve hangi konumda (Günün İşareti / Geçmiş / Şimdi / Gelecek) geldiğini gerçekten dikkate al.\n"
+        "- Eğer 3 kartlı açılımsa ve other_cards verilmişse, bu kartın diğer kartlarla kurduğu hikâyeye kısaca değin.\n"
+        "- 'sen' diliyle, akıcı, derin, sıcak ve gerçekçi bir Türkçe yaz; emoji kullanma.\n"
+        "- Alanlar:\n"
+        "  * main_reading: 4-5 dolu, somut ve kişiye dokunan cümlelik ana yorum.\n"
+        "  * love: 2-3 cümlelik gönül, ilişki ve duygusal dinamik yorumu.\n"
+        "  * path: 2-3 cümlelik iş, karar ve günlük yönelim yorumu.\n"
+        "  * action_advice: Önümüzdeki 48 saat için 1-2 cümlelik net, uygulanabilir somut tavsiye.\n"
+        "  * question: Kişinin kendine soracağı 1 vurucu öz-farkındalık sorusu.\n"
+        'Yanıtını yalnızca şu geçerli JSON formatında ver: {"main_reading": "...", "love": "...", "path": "...", "action_advice": "...", "question": "..."}'
+    )
+    user_payload = json.dumps({
+        "spread": data.spread,
+        "intention": safe_intention or "(Özel niyet yazılmadı — genel derin okuma yap)",
+        "card_name": safe_card,
+        "card_numeral": data.card_numeral,
+        "archetype": safe_arch,
+        "orientation": "Ters" if data.reversed else "Düz",
+        "position_label": safe_pos,
+        "other_cards": [
+            {
+                "position": sanitize_prompt_input(c.position_label, 40),
+                "card": sanitize_prompt_input(c.name, 60),
+                "orientation": "Ters" if c.reversed else "Düz",
+            }
+            for c in data.other_cards[:3]
+        ],
+    }, ensure_ascii=False)
+
+    raw = _run_gemini_separated(system_prompt, user_payload)
+    if raw:
+        try:
+            start = raw.find('{')
+            end = raw.rfind('}') + 1
+            if start >= 0 and end > start:
+                parsed = json.loads(raw[start:end])
+                if isinstance(parsed, dict) and parsed.get("main_reading"):
+                    return {
+                        "main_reading": str(parsed.get("main_reading", ""))[:1600],
+                        "love": str(parsed.get("love", ""))[:600],
+                        "path": str(parsed.get("path", ""))[:600],
+                        "action_advice": str(parsed.get("action_advice", ""))[:500],
+                        "question": str(parsed.get("question", ""))[:300],
+                        "ai_generated": True,
+                    }
+        except Exception as e:
+            print(f"Tarot interpret JSON parse hatası: {e}")
+
+    return _fallback_tarot_reading(data, safe_intention)
 
 
 # ============================================================

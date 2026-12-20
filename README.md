@@ -36,10 +36,10 @@
   - 5 farklı açı yükleme yuvası (*Üstten/Dibi, Sağ Yan, Sol Yan, Ön Yan, Tabak*).
   - **Gerçek Türk Kahvesi Doğrulaması:** Kahve fincanı olmayan fotoğrafları reddeder, yalnızca görülen gerçek izleri yorumlar.
   - **4 Adımlı Yaşam Çizgisi Ritüel Sekansı:** *1. Fincanı Al → (saydamlaş) → 2. Ters Çevir → (saydamlaş) → 3. Bardağı Salla → (saydamlaş) → 4. Fincanı Aç* sıralı animasyonu ve bakır cezve/çekirdek/buhar temalı arka plan.
-- **🃏 Yarım Ay (Müşteri Bakış Açısı) Tarot Açılımı:**
-  - Tek ekrana sığan kaydırmasız, müşteriye dönük ters yarım daire kadife masa, üst üste bindirilmiş 13 kartlık gerçekçi yelpaze, yalnızca Tarot ekranında iki yanda sabit kadife perdeler ve tekli/üçlü gizemli aşamalı açılım.
-- **🌙 Rüya Analizi:**
-  - Sembol tabanlı gerçekçi rüya yorumlama, kozmik spiral/bulut/yıldız atmosferi, rüya arşivi, geri alma ve kalıcı silme.
+- **🃏 Yarım Ay (Müşteri Bakış Açısı) & Niyet Odaklı AI Tarot Açılımı:**
+  - Tek ekrana sığan kaydırmasız, müşteriye dönük ters yarım daire kadife masa, üst üste bindirilmiş 13 kartlık gerçekçi yelpaze, iki yanda sabit kadife perdeler ve kullanıcının niyetine, kart konumuna (Geçmiş/Şimdi/Gelecek) ve yayılımdaki diğer kartlara göre **`POST /api/tarot-interpret`** üzerinden üretilen derin, 48 saatlik somut tavsiyeli Tarot yorumu.
+- **🌙 Derin Rüya Analizi:**
+  - Yazılan sahne, kişi, mekân ve duygu tonunu birebir çözümleyen iki paragraflık derin Jungcu rüya analizi, duygu tonu etiketi, gündelik hayat ipucu, rüya arşivi, geri alma ve kalıcı silme.
 - **♈ Günlük Burç & Küresel Yükselen Hesaplayıcı:**
   - Her gün yenilenen 12 burç yorumu, takımyıldız çizim animasyonları, **41 ülke** ve **Türkiye'nin 81 ili** için koordinat + yaz/kış saati (DST) destekli gerçek gökyüzü yükselen hesabı.
 
@@ -116,7 +116,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.5.1-moderation-console-upgrade`** | Moderasyon paneli gerçek bir Güvenlik & Moderasyon Konsoluna dönüştürüldü (canlı 4'lü KPI özeti, filtreli Hesap Yönetimi, Yenile butonu, `@ugur` başlığı kaldırıldı, tüm hata mesajları %100 Türkçe) |
+| **`v2.6.0-deep-ai-tarot-dream-and-auth-min4`** | Niyet, konum ve 3'lü yayılım bağlamlı gerçek AI Tarot motoru (`POST /api/tarot-interpret`) + 48 saatlik somut tavsiye; 2 paragraflık duygu tonu & gündelik hayat ipuçlu derin Rüya Analizi; giriş/kayıt şifre alt sınırı 4 karaktere eşitlendi ve Göster/Gizle eklendi |
+| `v2.5.1-moderation-console-upgrade` | Moderasyon paneli gerçek bir Güvenlik & Moderasyon Konsoluna dönüştürüldü (canlı 4'lü KPI özeti, filtreli Hesap Yönetimi, Yenile butonu, `@ugur` başlığı kaldırıldı, tüm hata mesajları %100 Türkçe) |
 | `v2.5.0-moderator-user-audit-panel` | Moderasyon paneline yalnızca yetkili hesap için güvenli Kullanıcı Hesap Kontrolü sekmesi (arama, hesap durumu, test özeti, şikayet/ihlal kaydı ve tek tıkla yasaklama/kaldırma) eklendi |
 | `v2.4.5-moderation-stale-session-relogin` | Moderasyon panelinde eski/geçersiz oturum belirteci net `401` mesajıyla ayrıştırıldı ve tek tıkla yeniden giriş butonu eklendi |
 | `v2.4.4-coffee-saucer-3x-swirl` | Kahve falı 3. adımda tabak ve ters fincan birlikte tutularak kendi etrafında 3 kez dairesel döndürme animasyonu eklendi |
