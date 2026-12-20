@@ -624,18 +624,18 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        data-lenis-prevent=""
         style={{
           width: '100%',
           maxWidth: '700px',
           maxHeight: '94dvh',
-          overflowY: phase === 'picking' ? 'hidden' : 'auto',
-          overflowX: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
           backgroundColor: '#0c0a13',
           background: 'linear-gradient(180deg, #160c14 0%, #0e0a14 48%, #09080f 100%)',
           border: '1px solid rgba(214, 180, 108, 0.48)',
           borderRadius: '16px',
-          padding: phase === 'picking' ? '18px 16px 16px' : '22px 18px',
+          padding: 0,
           boxShadow: '0 28px 70px rgba(0, 0, 0, 0.96)',
           position: 'relative',
           boxSizing: 'border-box',
@@ -720,7 +720,18 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           ✕
         </button>
 
-        <div style={{ position: 'relative', zIndex: 2 }}>
+        <div
+          data-lenis-prevent=""
+          style={{
+            position: 'relative',
+            zIndex: 2,
+            flex: 1,
+            overflowY: phase === 'picking' ? 'hidden' : 'auto',
+            overflowX: 'hidden',
+            padding: phase === 'picking' ? '18px 22px 16px' : '22px 28px',
+            boxSizing: 'border-box',
+          }}
+        >
           <div style={{ textAlign: 'center', marginBottom: phase === 'picking' ? '10px' : '14px', padding: '8px 24px 0' }}>
             <span
               style={{
