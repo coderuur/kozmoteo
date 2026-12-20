@@ -40,6 +40,7 @@ interface ModerationModalProps {
   soundEnabled: boolean;
   onClose: () => void;
   onOpenCountChange?: (count: number) => void;
+  onRelogin?: () => void;
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -62,10 +63,12 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
   soundEnabled,
   onClose,
   onOpenCountChange,
+  onRelogin,
 }) => {
   const [tab, setTab] = useState<'alerts' | 'reports' | 'bans'>('reports');
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [needsRelogin, setNeedsRelogin] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [reports, setReports] = useState<ModerationReport[]>([]);
   const [alerts, setAlerts] = useState<SafetyAlertItem[]>([]);
@@ -84,9 +87,11 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
+        setNeedsRelogin(res.status === 401 || res.status === 403);
         setErrorMsg(String(data?.detail || 'Moderasyon paneline erişilemedi.'));
         return;
       }
+      setNeedsRelogin(false);
       const nextReports: ModerationReport[] = Array.isArray(data?.reports) ? data.reports : [];
       const nextAlerts: SafetyAlertItem[] = Array.isArray(data?.safety_alerts) ? data.safety_alerts : [];
       const nextBans: BannedHandleItem[] = Array.isArray(data?.banned_handles) ? data.banned_handles : [];
@@ -357,9 +362,31 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
               border: '1px solid rgba(244, 63, 94, 0.4)',
               color: '#fda4af',
               fontSize: '12.5px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
             }}
           >
-            {errorMsg}
+            <div>{errorMsg}</div>
+            {needsRelogin && onRelogin && (
+              <button
+                type="button"
+                onClick={onRelogin}
+                style={{
+                  alignSelf: 'flex-start',
+                  padding: '7px 12px',
+                  borderRadius: '7px',
+                  border: 'none',
+                  backgroundColor: '#d6b46c',
+                  color: '#09080d',
+                  fontWeight: 700,
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                Oturumu Yenile · @ugur ile Tekrar Giriş Yap
+              </button>
+            )}
           </div>
         )}
 

@@ -2928,6 +2928,11 @@ export default function Home() {
           token={authToken}
           soundEnabled={soundEnabled}
           onOpenCountChange={(cnt) => setModerationOpenCount(cnt)}
+          onRelogin={() => {
+            setShowModerationModal(false);
+            handleLogout();
+            setShowAuth(true);
+          }}
           onClose={() => setShowModerationModal(false)}
         />
       )}

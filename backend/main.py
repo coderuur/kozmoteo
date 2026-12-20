@@ -943,7 +943,12 @@ def _require_moderator_ugur(authorization: str | None, db: Session) -> models.Us
     if not token:
         raise HTTPException(status_code=401, detail="Moderasyon erişimi için @ugur hesabıyla giriş yapmalısın.")
     user = db.query(models.User).filter(models.User.token == token).first()
-    if not user or user.is_banned:
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Oturum belirtecin geçersiz veya eski veritabanından kalmış. Lütfen çıkış yapıp @ugur hesabınla tekrar giriş yap."
+        )
+    if user.is_banned:
         raise HTTPException(status_code=403, detail="Yetkisiz erişim.")
     if (user.username or "").strip().lower() not in MODERATOR_USERNAMES:
         raise HTTPException(status_code=403, detail="Bu panel yalnızca yetkili moderatör (@ugur) içindir.")
