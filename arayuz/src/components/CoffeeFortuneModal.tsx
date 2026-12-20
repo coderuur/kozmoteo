@@ -762,156 +762,152 @@ export const CoffeeFortuneModal: React.FC<CoffeeFortuneModalProps> = ({
                         aria-hidden="true"
                         style={{ overflow: 'visible', marginBottom: '4px' }}
                       >
-                        {/* Alt Kahve Tabağı */}
-                        <ellipse cx="48" cy="68" rx="30" ry="7.5" fill="#13101d" stroke="#d6b46c" strokeWidth="1.2" />
-                        <ellipse cx="48" cy="67" rx="18" ry="4" fill="#1b1626" stroke="rgba(214, 180, 108, 0.34)" strokeWidth="0.9" />
-
-                        {/* Adım 2 (Ters Çevir): Tabağa Kapanma Dalgası */}
-                        {idx === 1 && isActive && (
-                          <ellipse
-                            className="kozmo-coffee-flip-ripple"
-                            cx="48"
-                            cy="67"
-                            rx="26"
-                            ry="6.5"
-                            stroke="#ead29c"
-                            strokeWidth="1.2"
-                            fill="none"
-                          />
-                        )}
-
-                        {/* Adım 3 (Salla & Döndür): Hareket Okları */}
+                        {/* Adım 3 (Tabak + Fincan Beraber 3 Tur Döndürme): Altın Dairesel Dönüş Halkası */}
                         {idx === 2 && (isActive || isDone) && (
-                          <g opacity={isActive ? 0.9 : 0.45}>
-                            <path
-                              d="M14 48 C10 42, 10 34, 15 29"
-                              stroke="#FFE699"
-                              strokeWidth="1.3"
-                              strokeLinecap="round"
-                              strokeDasharray="3 3"
-                            />
-                            <path
-                              d="M82 48 C86 42, 86 34, 81 29"
-                              stroke="#FFE699"
-                              strokeWidth="1.3"
-                              strokeLinecap="round"
-                              strokeDasharray="3 3"
-                            />
+                          <g
+                            className={isActive ? 'kozmo-coffee-mini-orbit-ring' : undefined}
+                            opacity={isActive ? 0.95 : 0.42}
+                          >
                             <ellipse
                               cx="48"
                               cy="67"
-                              rx="34"
-                              ry="9.5"
-                              stroke="rgba(234, 210, 156, 0.55)"
-                              strokeWidth="1.1"
-                              strokeDasharray="6 5"
-                            />
-                          </g>
-                        )}
-
-                        {/* Adım 4 (Fincanı Aç): Tabakta Altın Telve Haritası & Kıvılcımlar */}
-                        {idx === 3 && (isActive || isDone) && (
-                          <g className={isActive ? 'kozmo-coffee-grounds-reveal' : undefined}>
-                            <ellipse cx="48" cy="66" rx="18" ry="4.5" fill="rgba(234, 210, 156, 0.32)" />
-                            <path
-                              d="M36 67 C41 62, 46 63, 49 66 C53 62, 57 63, 60 67"
+                              rx="36"
+                              ry="10.5"
                               stroke="#FFE699"
-                              strokeWidth="1.2"
-                              strokeLinecap="round"
+                              strokeWidth="1.25"
+                              strokeDasharray="10 6"
                             />
-                            <circle className={isActive ? 'kozmo-coffee-sparkle' : undefined} cx="40" cy="56" r="1.6" fill="#FFE699" />
-                            <circle
-                              className={isActive ? 'kozmo-coffee-sparkle' : undefined}
-                              cx="49"
-                              cy="52"
-                              r="2"
-                              fill="#ead29c"
-                              style={{ animationDelay: '0.3s' }}
-                            />
-                            <circle
-                              className={isActive ? 'kozmo-coffee-sparkle' : undefined}
-                              cx="57"
-                              cy="57"
-                              r="1.5"
-                              fill="#c97a63"
-                              style={{ animationDelay: '0.6s' }}
-                            />
+                            <path d="M81 63 L85 67 L80 70" stroke="#FFE699" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                            <path d="M15 71 L11 67 L16 64" stroke="#FFE699" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                           </g>
                         )}
 
-                        {/* Adıma Göre Konumlanan / Hareket Eden Türk Kahvesi Fincanı */}
-                        <g
-                          className={
-                            isActive
-                              ? `kozmo-coffee-mini-cup anim-${idx}`
-                              : 'kozmo-coffee-mini-cup'
-                          }
-                          style={
-                            !isActive && isDone
-                              ? {
-                                  transform:
-                                    idx === 0
-                                      ? 'translateY(-8px) rotate(-4deg)'
-                                      : idx === 1 || idx === 2
-                                      ? 'translateY(6px) rotate(180deg)'
-                                      : 'translate(12px, -16px) rotate(142deg)',
-                                }
-                              : undefined
-                          }
-                        >
-                          {/* Adım 1'de Sıcak Buhar */}
-                          {idx === 0 && (isActive || isDone) && (
-                            <g>
+                        {/* Adım 3'te Tabak ve Ters Fincan Birlikte Tutulup Kendi Etrafında 3 Kez Döner */}
+                        <g className={idx === 2 && isActive ? 'kozmo-coffee-mini-assembly is-swirling' : 'kozmo-coffee-mini-assembly'}>
+                          {/* Alt Kahve Tabağı */}
+                          <ellipse cx="48" cy="68" rx="30" ry="7.5" fill="#13101d" stroke="#d6b46c" strokeWidth="1.2" />
+                          <ellipse cx="48" cy="67" rx="18" ry="4" fill="#1b1626" stroke="rgba(214, 180, 108, 0.34)" strokeWidth="0.9" />
+
+                          {/* Adım 2 (Ters Çevir): Tabağa Kapanma Dalgası */}
+                          {idx === 1 && isActive && (
+                            <ellipse
+                              className="kozmo-coffee-flip-ripple"
+                              cx="48"
+                              cy="67"
+                              rx="26"
+                              ry="6.5"
+                              stroke="#ead29c"
+                              strokeWidth="1.2"
+                              fill="none"
+                            />
+                          )}
+
+                          {/* Adım 4 (Fincanı Aç): Tabakta Altın Telve Haritası & Kıvılcımlar */}
+                          {idx === 3 && (isActive || isDone) && (
+                            <g className={isActive ? 'kozmo-coffee-grounds-reveal' : undefined}>
+                              <ellipse cx="48" cy="66" rx="18" ry="4.5" fill="rgba(234, 210, 156, 0.32)" />
                               <path
-                                className={isActive ? 'kozmo-ambient-steam-1' : undefined}
-                                d="M40 31 C37 24, 43 19, 40 13"
-                                stroke="rgba(234, 210, 156, 0.72)"
-                                strokeWidth="1.3"
-                                strokeLinecap="round"
-                              />
-                              <path
-                                className={isActive ? 'kozmo-ambient-steam-2' : undefined}
-                                d="M49 29 C46 21, 52 16, 49 9"
+                                d="M36 67 C41 62, 46 63, 49 66 C53 62, 57 63, 60 67"
                                 stroke="#FFE699"
-                                strokeWidth="1.4"
+                                strokeWidth="1.2"
                                 strokeLinecap="round"
                               />
-                              <path
-                                className={isActive ? 'kozmo-ambient-steam-3' : undefined}
-                                d="M57 31 C54 24, 60 19, 57 13"
-                                stroke="rgba(234, 210, 156, 0.65)"
-                                strokeWidth="1.3"
-                                strokeLinecap="round"
+                              <circle className={isActive ? 'kozmo-coffee-sparkle' : undefined} cx="40" cy="56" r="1.6" fill="#FFE699" />
+                              <circle
+                                className={isActive ? 'kozmo-coffee-sparkle' : undefined}
+                                cx="49"
+                                cy="52"
+                                r="2"
+                                fill="#ead29c"
+                                style={{ animationDelay: '0.3s' }}
+                              />
+                              <circle
+                                className={isActive ? 'kozmo-coffee-sparkle' : undefined}
+                                cx="57"
+                                cy="57"
+                                r="1.5"
+                                fill="#c97a63"
+                                style={{ animationDelay: '0.6s' }}
                               />
                             </g>
                           )}
 
-                          {/* Fincan Kulpu */}
-                          <path
-                            d="M65 40 C75 40, 75 54, 63 55"
-                            stroke="#ead29c"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            fill="none"
-                          />
-                          {/* Fincan Gövdesi */}
-                          <path
-                            d="M31 36 H65 L61 59 C60 63, 55 66, 48 66 C41 66, 36 63, 35 59 L31 36 Z"
-                            fill="#1d182b"
-                            stroke="#ead29c"
-                            strokeWidth="1.5"
-                            strokeLinejoin="round"
-                          />
-                          {/* Geleneksel Altın Şerit Deseni */}
-                          <path d="M38 48 L48 53 L58 48" stroke="rgba(214, 180, 108, 0.68)" strokeWidth="1.1" strokeLinecap="round" />
-                          <circle cx="48" cy="47" r="1.7" fill="#d6b46c" />
-                          {/* Fincan Ağzı & Koyu Telve */}
-                          <ellipse cx="48" cy="36" rx="17" ry="4.5" fill="#2a1912" stroke="#ead29c" strokeWidth="1.2" />
+                          {/* Adıma Göre Konumlanan / Hareket Eden Türk Kahvesi Fincanı */}
+                          <g
+                            className={
+                              isActive
+                                ? `kozmo-coffee-mini-cup anim-${idx}`
+                                : 'kozmo-coffee-mini-cup'
+                            }
+                            style={
+                              !isActive && isDone
+                                ? {
+                                    transform:
+                                      idx === 0
+                                        ? 'translateY(-8px) rotate(-4deg)'
+                                        : idx === 1 || idx === 2
+                                        ? 'translateY(6px) rotate(180deg)'
+                                        : 'translate(12px, -16px) rotate(142deg)',
+                                  }
+                                : undefined
+                            }
+                          >
+                            {/* Adım 1'de Sıcak Buhar */}
+                            {idx === 0 && (isActive || isDone) && (
+                              <g>
+                                <path
+                                  className={isActive ? 'kozmo-ambient-steam-1' : undefined}
+                                  d="M40 31 C37 24, 43 19, 40 13"
+                                  stroke="rgba(234, 210, 156, 0.72)"
+                                  strokeWidth="1.3"
+                                  strokeLinecap="round"
+                                />
+                                <path
+                                  className={isActive ? 'kozmo-ambient-steam-2' : undefined}
+                                  d="M49 29 C46 21, 52 16, 49 9"
+                                  stroke="#FFE699"
+                                  strokeWidth="1.4"
+                                  strokeLinecap="round"
+                                />
+                                <path
+                                  className={isActive ? 'kozmo-ambient-steam-3' : undefined}
+                                  d="M57 31 C54 24, 60 19, 57 13"
+                                  stroke="rgba(234, 210, 156, 0.65)"
+                                  strokeWidth="1.3"
+                                  strokeLinecap="round"
+                                />
+                              </g>
+                            )}
 
-                          {/* Adım 3'te Fincan Dibindeki Soğutma Yüzüğü / Madeni Para */}
-                          {idx === 2 && (isActive || isDone) && (
-                            <ellipse cx="48" cy="68" rx="6" ry="2.2" fill="rgba(255, 230, 153, 0.28)" stroke="#FFE699" strokeWidth="1.2" />
-                          )}
+                            {/* Fincan Kulpu (Adım 3'te Fincan Kendi Etrafında 3 Tur Dönerken Kulp da 3 Kez Döner) */}
+                            <g className={idx === 2 && isActive ? 'kozmo-coffee-mini-handle is-spinning' : 'kozmo-coffee-mini-handle'}>
+                              <path
+                                d="M65 40 C75 40, 75 54, 63 55"
+                                stroke="#ead29c"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                fill="none"
+                              />
+                            </g>
+                            {/* Fincan Gövdesi */}
+                            <path
+                              d="M31 36 H65 L61 59 C60 63, 55 66, 48 66 C41 66, 36 63, 35 59 L31 36 Z"
+                              fill="#1d182b"
+                              stroke="#ead29c"
+                              strokeWidth="1.5"
+                              strokeLinejoin="round"
+                            />
+                            {/* Geleneksel Altın Şerit Deseni */}
+                            <path d="M38 48 L48 53 L58 48" stroke="rgba(214, 180, 108, 0.68)" strokeWidth="1.1" strokeLinecap="round" />
+                            <circle cx="48" cy="47" r="1.7" fill="#d6b46c" />
+                            {/* Fincan Ağzı & Koyu Telve */}
+                            <ellipse cx="48" cy="36" rx="17" ry="4.5" fill="#2a1912" stroke="#ead29c" strokeWidth="1.2" />
+
+                            {/* Adım 3'te Fincan Dibindeki Soğutma Yüzüğü / Madeni Para */}
+                            {idx === 2 && (isActive || isDone) && (
+                              <ellipse cx="48" cy="68" rx="6" ry="2.2" fill="rgba(255, 230, 153, 0.28)" stroke="#FFE699" strokeWidth="1.2" />
+                            )}
+                          </g>
                         </g>
                       </svg>
 

@@ -116,7 +116,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.4.3-tarot-curtain-frame-fix`** | Tarot yan kadife perdeleri dış sabit çerçeveye sabitlendi; kaydırma sırasında üstte boşluk kalması ve altta kesilmesi giderildi |
+| **`v2.4.4-coffee-saucer-3x-swirl`** | Kahve falı 3. adımda tabak ve ters fincan birlikte tutularak kendi etrafında 3 kez dairesel döndürme animasyonu eklendi |
+| `v2.4.3-tarot-curtain-frame-fix` | Tarot yan kadife perdeleri dış sabit çerçeveye sabitlendi; kaydırma sırasında üstte boşluk kalması ve altta kesilmesi giderildi |
 | `v2.4.2-tarot-side-curtains-and-password-panel` | Ana sayfadaki perde kaldırıldı, yalnızca Tarot modalına iki yanda sabit kadife perde eklendi; profil ekranına güvenli şifre görünürlük/değiştirme (`POST /api/auth/change-password`) bölümü eklendi |
 | `v2.4.1-tarot-customer-pov-arc` | Tarot ekranından el grafiği kaldırıldı; yarım daire masa ve 13 kartlık yelpaze yayılımı müşteri bakış açısına (bize dönük ters yarım daire) çevrildi |
 | `v2.4.0-coffee-lifeline-groups-moderation` | Kahve falı 4 adımlı yaşam çizgisi + Türk kahvesi arka planı, yarım ay Tarot & çadır tavanı, `/u/[username]` davet sayfası, 3–9 kişilik anonim gruplar, 81 il/41 ülke yükselen hesabı, arkadaşlık & DM sohbeti, anlık güvenlik filtresi, anti-spam, moderasyon paneli ve güncel README |
