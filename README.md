@@ -116,7 +116,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.4.5-moderation-stale-session-relogin`** | Moderasyon panelinde eski/geçersiz oturum belirteci net `401` mesajıyla ayrıştırıldı ve tek tıkla yeniden giriş butonu eklendi |
+| **`v2.5.0-moderator-user-audit-panel`** | Moderasyon paneline yalnızca yetkili hesap için güvenli Kullanıcı Hesap Kontrolü sekmesi (arama, hesap durumu, test özeti, şikayet/ihlal kaydı ve tek tıkla yasaklama/kaldırma) eklendi |
+| `v2.4.5-moderation-stale-session-relogin` | Moderasyon panelinde eski/geçersiz oturum belirteci net `401` mesajıyla ayrıştırıldı ve tek tıkla yeniden giriş butonu eklendi |
 | `v2.4.4-coffee-saucer-3x-swirl` | Kahve falı 3. adımda tabak ve ters fincan birlikte tutularak kendi etrafında 3 kez dairesel döndürme animasyonu eklendi |
 | `v2.4.3-tarot-curtain-frame-fix` | Tarot yan kadife perdeleri dış sabit çerçeveye sabitlendi; kaydırma sırasında üstte boşluk kalması ve altta kesilmesi giderildi |
 | `v2.4.2-tarot-side-curtains-and-password-panel` | Ana sayfadaki perde kaldırıldı, yalnızca Tarot modalına iki yanda sabit kadife perde eklendi; profil ekranına güvenli şifre görünürlük/değiştirme (`POST /api/auth/change-password`) bölümü eklendi |

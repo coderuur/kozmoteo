@@ -35,6 +35,47 @@ interface BannedHandleItem {
   created_at: string;
 }
 
+interface AuditUserSummary {
+  id: number;
+  username: string;
+  archetype: string;
+  auth_provider: string;
+  has_password: boolean;
+  is_banned: boolean;
+  ban_reason: string;
+  created_at: string;
+  total_tests: number;
+  reports_count: number;
+  alerts_count: number;
+}
+
+interface AuditUserDetail {
+  user: AuditUserSummary & { friends_count: number };
+  recent_tests: {
+    id: number;
+    test_type: string;
+    archetype: string;
+    belief_name: string;
+    similarity_percentage: number;
+    created_at: string;
+  }[];
+  reports: {
+    id: number;
+    reason: string;
+    details: string;
+    status: string;
+    created_at: string;
+  }[];
+  safety_alerts: {
+    id: number;
+    category: string;
+    room_type: string;
+    offending_message: string;
+    status: string;
+    created_at: string;
+  }[];
+}
+
 interface ModerationModalProps {
   token: string;
   soundEnabled: boolean;
@@ -65,7 +106,7 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
   onOpenCountChange,
   onRelogin,
 }) => {
-  const [tab, setTab] = useState<'alerts' | 'reports' | 'bans'>('reports');
+  const [tab, setTab] = useState<'alerts' | 'reports' | 'bans' | 'users'>('reports');
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [needsRelogin, setNeedsRelogin] = useState(false);
@@ -76,6 +117,14 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
 
   const [manualBanHandle, setManualBanHandle] = useState('');
   const [manualBanReason, setManualBanReason] = useState('');
+
+  // @ugur Kullanıcı Hesap Kontrolü durumları
+  const [userSearch, setUserSearch] = useState('');
+  const [usersList, setUsersList] = useState<AuditUserSummary[]>([]);
+  const [totalUsersCount, setTotalUsersCount] = useState(0);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [selectedUserDetail, setSelectedUserDetail] = useState<AuditUserDetail | null>(null);
+  const [loadingUserDetail, setLoadingUserDetail] = useState(false);
 
   const loadInbox = useCallback(async () => {
     setLoading(true);
@@ -114,6 +163,61 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
   useEffect(() => {
     loadInbox();
   }, [loadInbox]);
+
+  const loadUsers = useCallback(async (queryText = '') => {
+    setLoadingUsers(true);
+    setErrorMsg('');
+    try {
+      const qs = queryText.trim() ? `?q=${encodeURIComponent(queryText.trim())}` : '';
+      const res = await fetch(`${getApiUrl()}/api/moderation/users${qs}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setNeedsRelogin(res.status === 401 || res.status === 403);
+        setErrorMsg(String(data?.detail || 'Kullanıcı listesi alınamadı.'));
+        return;
+      }
+      setNeedsRelogin(false);
+      setUsersList(Array.isArray(data?.users) ? data.users : []);
+      setTotalUsersCount(Number(data?.total_users || 0));
+    } catch {
+      setErrorMsg('Sunucuya bağlanılamadı.');
+    } finally {
+      setLoadingUsers(false);
+    }
+  }, [token]);
+
+  const inspectUser = async (username: string) => {
+    const clean = username.trim().replace(/^@+/, '').toLowerCase();
+    if (!clean) return;
+    setLoadingUserDetail(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch(`${getApiUrl()}/api/moderation/users/${encodeURIComponent(clean)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErrorMsg(String(data?.detail || 'Kullanıcı hesabı incelenemedi.'));
+        return;
+      }
+      setSelectedUserDetail(data as AuditUserDetail);
+      playTone(520, 'sine', 0.14, soundEnabled);
+    } catch {
+      setErrorMsg('Sunucuya bağlanılamadı.');
+    } finally {
+      setLoadingUserDetail(false);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === 'users') {
+      loadUsers(userSearch);
+    }
+  }, [tab, loadUsers]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -277,7 +381,7 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
             gap: '6px',
             marginBottom: '14px',
             backgroundColor: '#14111e',
@@ -290,13 +394,13 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
             type="button"
             onClick={() => setTab('alerts')}
             style={{
-              padding: '8px 6px',
+              padding: '8px 4px',
               borderRadius: '8px',
               border: 'none',
               backgroundColor: tab === 'alerts' ? '#e11d48' : 'transparent',
               color: tab === 'alerts' ? '#fff' : '#fda4af',
               fontWeight: tab === 'alerts' ? 700 : 500,
-              fontSize: '12px',
+              fontSize: '11.5px',
               cursor: 'pointer',
             }}
           >
@@ -306,13 +410,13 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
             type="button"
             onClick={() => setTab('reports')}
             style={{
-              padding: '8px 6px',
+              padding: '8px 4px',
               borderRadius: '8px',
               border: 'none',
               backgroundColor: tab === 'reports' ? '#d6b46c' : 'transparent',
               color: tab === 'reports' ? '#09080d' : '#cbd5e1',
               fontWeight: tab === 'reports' ? 700 : 500,
-              fontSize: '12px',
+              fontSize: '11.5px',
               cursor: 'pointer',
             }}
           >
@@ -320,15 +424,31 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
           </button>
           <button
             type="button"
+            onClick={() => setTab('users')}
+            style={{
+              padding: '8px 4px',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: tab === 'users' ? '#d6b46c' : 'transparent',
+              color: tab === 'users' ? '#09080d' : '#cbd5e1',
+              fontWeight: tab === 'users' ? 700 : 500,
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+          >
+            Hesaplar {totalUsersCount > 0 ? `(${totalUsersCount})` : ''}
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('bans')}
             style={{
-              padding: '8px 6px',
+              padding: '8px 4px',
               borderRadius: '8px',
               border: 'none',
               backgroundColor: tab === 'bans' ? '#d6b46c' : 'transparent',
               color: tab === 'bans' ? '#09080d' : '#cbd5e1',
               fontWeight: tab === 'bans' ? 700 : 500,
-              fontSize: '12px',
+              fontSize: '11.5px',
               cursor: 'pointer',
             }}
           >
@@ -547,6 +667,342 @@ export const ModerationModal: React.FC<ModerationModalProps> = ({
               })}
             </div>
           )
+        ) : tab === 'users' ? (
+          /* @UGUR KULLANICI HESAP KONTROLÜ (ARAMA & DETAY İNCELEME) */
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSelectedUserDetail(null);
+                loadUsers(userSearch);
+              }}
+              style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}
+            >
+              <input
+                type="text"
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                placeholder="Kullanıcı adı ara (ör. yolcu31)..."
+                style={{
+                  flex: '1 1 200px',
+                  padding: '9px 12px',
+                  backgroundColor: '#09080f',
+                  border: '1px solid rgba(255,255,255,0.14)',
+                  borderRadius: '8px',
+                  color: '#f2efe9',
+                  fontSize: '12.5px',
+                }}
+              />
+              <button
+                type="submit"
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: '#d6b46c',
+                  color: '#09080d',
+                  fontWeight: 700,
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                Ara
+              </button>
+              {userSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserSearch('');
+                    setSelectedUserDetail(null);
+                    loadUsers('');
+                  }}
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    backgroundColor: 'transparent',
+                    color: '#cbd5e1',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Temizle
+                </button>
+              )}
+            </form>
+
+            {loadingUserDetail ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: '#ead29c', fontSize: '13px' }}>
+                Hesap bilgileri inceleniyor...
+              </div>
+            ) : selectedUserDetail ? (
+              <div
+                style={{
+                  backgroundColor: '#14111e',
+                  border: selectedUserDetail.user.is_banned
+                    ? '1px solid rgba(244, 63, 94, 0.5)'
+                    : '1px solid rgba(214, 180, 108, 0.36)',
+                  borderRadius: '12px',
+                  padding: '14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <div>
+                    <strong style={{ color: '#FFE699', fontSize: '16px' }}>
+                      @{selectedUserDetail.user.username}
+                    </strong>
+                    <span
+                      style={{
+                        marginLeft: '8px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        backgroundColor: selectedUserDetail.user.is_banned
+                          ? 'rgba(244, 63, 94, 0.2)'
+                          : 'rgba(34, 197, 94, 0.16)',
+                        color: selectedUserDetail.user.is_banned ? '#fda4af' : '#86efac',
+                      }}
+                    >
+                      {selectedUserDetail.user.is_banned ? 'YASAKLI' : 'AKTİF'}
+                    </span>
+                    <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '3px' }}>
+                      {selectedUserDetail.user.archetype} ·{' '}
+                      {selectedUserDetail.user.auth_provider === 'google' ? 'Google' : 'Anonim Mahlas'} · Kayıt:{' '}
+                      {selectedUserDetail.user.created_at}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUserDetail(null)}
+                    style={{
+                      padding: '6px 11px',
+                      borderRadius: '7px',
+                      border: '1px solid rgba(255,255,255,0.16)',
+                      backgroundColor: 'transparent',
+                      color: '#cbd5e1',
+                      fontSize: '11.5px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ← Listeye Dön
+                  </button>
+                </div>
+
+                {/* Özet İstatistikler */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px' }}>
+                  <div style={{ backgroundColor: '#0b0a12', borderRadius: '8px', padding: '8px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '10px', color: '#94a3b8' }}>Test</div>
+                    <strong style={{ color: '#FFE699', fontSize: '14px' }}>{selectedUserDetail.user.total_tests}</strong>
+                  </div>
+                  <div style={{ backgroundColor: '#0b0a12', borderRadius: '8px', padding: '8px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '10px', color: '#94a3b8' }}>Arkadaş</div>
+                    <strong style={{ color: '#e2e8f0', fontSize: '14px' }}>{selectedUserDetail.user.friends_count}</strong>
+                  </div>
+                  <div style={{ backgroundColor: '#0b0a12', borderRadius: '8px', padding: '8px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '10px', color: '#94a3b8' }}>Şikayet</div>
+                    <strong style={{ color: selectedUserDetail.reports.length > 0 ? '#fda4af' : '#e2e8f0', fontSize: '14px' }}>
+                      {selectedUserDetail.reports.length}
+                    </strong>
+                  </div>
+                  <div style={{ backgroundColor: '#0b0a12', borderRadius: '8px', padding: '8px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '10px', color: '#94a3b8' }}>Güvenlik</div>
+                    <strong style={{ color: selectedUserDetail.safety_alerts.length > 0 ? '#fb7185' : '#86efac', fontSize: '14px' }}>
+                      {selectedUserDetail.safety_alerts.length}
+                    </strong>
+                  </div>
+                </div>
+
+                {selectedUserDetail.user.is_banned && selectedUserDetail.user.ban_reason && (
+                  <div style={{ fontSize: '12px', color: '#fda4af', backgroundColor: 'rgba(244,63,94,0.1)', padding: '8px 10px', borderRadius: '7px' }}>
+                    Yasaklama Sebebi: {selectedUserDetail.user.ban_reason}
+                  </div>
+                )}
+
+                {/* Son Testler */}
+                {selectedUserDetail.recent_tests.length > 0 && (
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#d6b46c', fontWeight: 700, marginBottom: '5px' }}>
+                      Son Test Sonuçları
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      {selectedUserDetail.recent_tests.map((t) => (
+                        <div
+                          key={t.id}
+                          style={{
+                            fontSize: '11.5px',
+                            color: '#cbd5e1',
+                            backgroundColor: '#0b0a12',
+                            padding: '6px 9px',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                          }}
+                        >
+                          <span>
+                            <strong style={{ color: '#FFE699' }}>{t.archetype}</strong> · {t.belief_name} (%{t.similarity_percentage})
+                          </span>
+                          <span style={{ color: '#64748b', flexShrink: 0 }}>{t.created_at}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Hakkındaki Şikayetler & Kritik Güvenlik Kayıtları */}
+                {selectedUserDetail.safety_alerts.length > 0 && (
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#fb7185', fontWeight: 700, marginBottom: '5px' }}>
+                      Kritik Güvenlik İhlalleri
+                    </div>
+                    {selectedUserDetail.safety_alerts.map((a) => (
+                      <div key={a.id} style={{ fontSize: '11.5px', color: '#ffe4e6', backgroundColor: 'rgba(225,29,72,0.14)', padding: '7px 9px', borderRadius: '6px', marginBottom: '4px' }}>
+                        <strong>{CATEGORY_LABELS[a.category] || a.category}</strong> ({a.created_at}): &ldquo;{a.offending_message}&rdquo;
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {selectedUserDetail.reports.length > 0 && (
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#ead29c', fontWeight: 700, marginBottom: '5px' }}>
+                      Kullanıcı Şikayetleri
+                    </div>
+                    {selectedUserDetail.reports.map((r) => (
+                      <div key={r.id} style={{ fontSize: '11.5px', color: '#cbd5e1', backgroundColor: '#0b0a12', padding: '7px 9px', borderRadius: '6px', marginBottom: '4px' }}>
+                        <strong>{r.reason}</strong> ({r.status === 'open' ? 'Açık' : 'İncelendi'} · {r.created_at})
+                        {r.details ? ` — ${r.details}` : ''}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Aksiyonlar (Ban / Banı Kaldır) */}
+                {selectedUserDetail.user.username.toLowerCase() !== 'ugur' && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '4px' }}>
+                    {selectedUserDetail.user.is_banned ? (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await handleUnban(selectedUserDetail.user.username);
+                          await inspectUser(selectedUserDetail.user.username);
+                          loadUsers(userSearch);
+                        }}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '8px',
+                          border: '1px solid rgba(111, 168, 148, 0.5)',
+                          backgroundColor: 'rgba(111, 168, 148, 0.14)',
+                          color: '#8ec5b2',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Yasağı Kaldır
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await handleBan(selectedUserDetail.user.username, 'Moderatör hesap kontrolü kararı');
+                          await inspectUser(selectedUserDetail.user.username);
+                          loadUsers(userSearch);
+                        }}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '8px',
+                          border: 'none',
+                          backgroundColor: '#e11d48',
+                          color: '#fff',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Bu Hesabı Yasakla
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : loadingUsers ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: '#ead29c', fontSize: '13px' }}>
+                Kullanıcı hesapları yükleniyor...
+              </div>
+            ) : usersList.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '22px', color: '#94a3b8', fontSize: '12.5px', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: '10px' }}>
+                Eşleşen kullanıcı bulunamadı.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {usersList.map((u) => (
+                  <div
+                    key={u.id}
+                    style={{
+                      backgroundColor: '#14111e',
+                      border: u.is_banned
+                        ? '1px solid rgba(244, 63, 94, 0.35)'
+                        : '1px solid rgba(255, 255, 255, 0.09)',
+                      borderRadius: '10px',
+                      padding: '10px 13px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+                        <strong style={{ color: '#FFE699', fontSize: '13.5px' }}>@{u.username}</strong>
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            padding: '1px 7px',
+                            borderRadius: '999px',
+                            backgroundColor: u.is_banned ? 'rgba(244,63,94,0.2)' : 'rgba(34,197,94,0.14)',
+                            color: u.is_banned ? '#fda4af' : '#86efac',
+                          }}
+                        >
+                          {u.is_banned ? 'Banlı' : 'Aktif'}
+                        </span>
+                        {(u.reports_count > 0 || u.alerts_count > 0) && (
+                          <span style={{ fontSize: '10px', color: '#fda4af', fontWeight: 600 }}>
+                            ⚠ {u.reports_count} şikayet · {u.alerts_count} ihlal
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px' }}>
+                        {u.archetype} · {u.total_tests} test · {u.created_at}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => inspectUser(u.username)}
+                      style={{
+                        padding: '7px 12px',
+                        borderRadius: '7px',
+                        border: '1px solid rgba(214, 180, 108, 0.45)',
+                        backgroundColor: 'rgba(214, 180, 108, 0.12)',
+                        color: '#FFE699',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Hesabı Kontrol Et
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         ) : (
           /* BANLI HESAPLAR & MANUEL BAN */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

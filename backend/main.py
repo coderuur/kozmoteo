@@ -3311,6 +3311,148 @@ def moderator_resolve_item(
     db.commit()
     return {"status": "resolved", "kind": kind, "id": item_id}
 
+
+@app.get("/api/moderation/users")
+def moderator_list_users(
+    request: Request,
+    q: str = "",
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"mod_users:{client_ip}", max_requests=45, window_seconds=60)
+    _require_moderator_ugur(authorization, db)
+
+    clean_q = (q or "").strip().lower().lstrip("@")[:40]
+    query = db.query(models.User)
+    if clean_q:
+        query = query.filter(models.User.username.ilike(f"%{clean_q}%"))
+    users = query.order_by(models.User.created_at.desc()).limit(40).all()
+
+    total_users = db.query(models.User).count()
+    items = []
+    for u in users:
+        uname = (u.username or "").strip().lower()
+        tests_cnt = db.query(models.UserTestHistory).filter(models.UserTestHistory.user_id == u.id).count()
+        reports_cnt = db.query(models.ChatReport).filter(
+            models.ChatReport.reported_partner_name.ilike(uname)
+        ).count()
+        alerts_cnt = db.query(models.SafetyAlert).filter(
+            models.SafetyAlert.sender_handle.ilike(uname)
+        ).count()
+        banned_row = db.query(models.BannedHandle).filter(models.BannedHandle.handle == uname).first()
+        is_banned = bool(u.is_banned or banned_row)
+        items.append({
+            "id": u.id,
+            "username": u.username,
+            "archetype": u.archetype or "Arayış Yolcusu",
+            "auth_provider": u.auth_provider or "anonymous",
+            "has_password": bool(u.hashed_password),
+            "is_banned": is_banned,
+            "ban_reason": (u.ban_reason or (banned_row.reason if banned_row else "")) or "",
+            "created_at": u.created_at.strftime("%d.%m.%Y %H:%M") if u.created_at else "",
+            "total_tests": tests_cnt,
+            "reports_count": reports_cnt,
+            "alerts_count": alerts_cnt,
+        })
+
+    return {
+        "status": "ok",
+        "total_users": total_users,
+        "users": items,
+    }
+
+
+@app.get("/api/moderation/users/{username}")
+def moderator_inspect_user(
+    username: str,
+    request: Request,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"mod_user_detail:{client_ip}", max_requests=45, window_seconds=60)
+    _require_moderator_ugur(authorization, db)
+
+    clean_name = (username or "").strip().lower().lstrip("@")[:40]
+    if not clean_name:
+        raise HTTPException(status_code=400, detail="Geçerli bir kullanıcı adı gerekli.")
+
+    user = db.query(models.User).filter(models.User.username == clean_name).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı.")
+
+    banned_row = db.query(models.BannedHandle).filter(models.BannedHandle.handle == clean_name).first()
+    is_banned = bool(user.is_banned or banned_row)
+
+    tests = db.query(models.UserTestHistory).filter(
+        models.UserTestHistory.user_id == user.id
+    ).order_by(models.UserTestHistory.created_at.desc()).limit(8).all()
+    total_tests = db.query(models.UserTestHistory).filter(
+        models.UserTestHistory.user_id == user.id
+    ).count()
+
+    friends_count = db.query(models.Friendship).filter(
+        ((models.Friendship.requester_username == clean_name) | (models.Friendship.addressee_username == clean_name)),
+        models.Friendship.status == "accepted"
+    ).count()
+
+    reports = db.query(models.ChatReport).filter(
+        models.ChatReport.reported_partner_name.ilike(clean_name)
+    ).order_by(models.ChatReport.created_at.desc()).limit(15).all()
+
+    alerts = db.query(models.SafetyAlert).filter(
+        models.SafetyAlert.sender_handle.ilike(clean_name)
+    ).order_by(models.SafetyAlert.created_at.desc()).limit(15).all()
+
+    return {
+        "status": "ok",
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "archetype": user.archetype or "Arayış Yolcusu",
+            "auth_provider": user.auth_provider or "anonymous",
+            "has_password": bool(user.hashed_password),
+            "is_banned": is_banned,
+            "ban_reason": (user.ban_reason or (banned_row.reason if banned_row else "")) or "",
+            "created_at": user.created_at.strftime("%d.%m.%Y %H:%M") if user.created_at else "",
+            "total_tests": total_tests,
+            "friends_count": friends_count,
+        },
+        "recent_tests": [
+            {
+                "id": t.id,
+                "test_type": t.test_type,
+                "archetype": t.archetype,
+                "belief_name": t.belief_name,
+                "similarity_percentage": t.similarity_percentage,
+                "created_at": t.created_at.strftime("%d.%m.%Y %H:%M") if t.created_at else "",
+            }
+            for t in tests
+        ],
+        "reports": [
+            {
+                "id": r.id,
+                "reason": r.reason,
+                "details": r.details or "",
+                "status": r.status or "open",
+                "created_at": r.created_at.strftime("%d.%m.%Y %H:%M") if r.created_at else "",
+            }
+            for r in reports
+        ],
+        "safety_alerts": [
+            {
+                "id": a.id,
+                "category": a.category,
+                "room_type": a.room_type,
+                "offending_message": a.offending_message,
+                "status": a.status or "open",
+                "created_at": a.created_at.strftime("%d.%m.%Y %H:%M") if a.created_at else "",
+            }
+            for a in alerts
+        ],
+    }
+
 async def _handle_reveal_action(
     session: models.MatchSession,
     requester_id: str,
