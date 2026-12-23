@@ -52,7 +52,6 @@
 - **💬 Kalıcı Arkadaş DM Sohbeti & Gece Fısıltıları:** Arkadaşlarla özel mesajlaşma, en çok yankılanan fısıltı için canlı kayan şerit.
 
 ### 🎨 Arayüz, Tasarım Zanaatı, Ses ve Paylaşım
-- **📐 Hairline 10-Kural İmlece Tepki Veren İzometrik Harita (`HairlineCompassFigure`):** Ana ekranda 5 felsefi boyuta fare hareketiyle yay fiziği (`k=100, c=18`) ve dalga gecikmesiyle tepki veren, sıfır glow'lu izometrik çizgi figürü.
 - **✨ Unslop & Hallmark Editoryal Arayüz:** Bulanık renk parlamalarından arındırılmış sessiz koyu çerçeveler, 4px ızgara ritmi, `overflow-x: clip`, `:focus-visible` klavye odak halkası ve saf ince çizgili portal illüstrasyonları.
 - **🎵 Kozmos Noktürn (Telifsiz):** Web Audio API ile gerçek zamanlı sentezlenen katedral yankılı çello, arp ve piyano ambiyans müziği.
 - **📸 Story Paylaşım Kartı & İkili Uyum (Duo Match):** 1080×1920 dikey paylaşım PNG'si ve iki kişinin felsefi uyum/çatışma raporu.
@@ -120,7 +119,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.7.0-unslop-hairline-and-tarot-seal`** | `Unslop` & `Hallmark` arayüz cilası (portal glow temizliği, sessiz çerçeveler, `:focus-visible`, `overflow-x: clip`, sadeleştirilmiş etiketler), `Hairline` 10 kurallı imlece tepki veren 5 boyutlu izometrik ana ekran figürü (`HairlineCompassFigure`) ve Tarot kart seçiminden sonra kadife masaya mühürlenme ara animasyonu eklendi |
+| **`v2.7.1-remove-hero-5d-figure`** | Ana menü üstündeki 5 boyutlu izometrik harita figürü kaldırılarak başlık alanı sadeleştirildi |
+| `v2.7.0-unslop-hairline-and-tarot-seal` | `Unslop` & `Hallmark` arayüz cilası (portal glow temizliği, sessiz çerçeveler, `:focus-visible`, `overflow-x: clip`, sadeleştirilmiş etiketler), `Hairline` 10 kurallı imlece tepki veren 5 boyutlu izometrik ana ekran figürü (`HairlineCompassFigure`) ve Tarot kart seçiminden sonra kadife masaya mühürlenme ara animasyonu eklendi |
 | `v2.6.1-security-hardening-idor-race-ratelimit` | Kapsamlı 8 noktalı güvenlik denetimi: arkadaş/grup rotalarında IDOR kapatıldı (sunucu taraflı Bearer doğrulama), tüm kalan API uç noktalarına rate-limit (429) eklendi, yankı sayacı atomik SQL'e alındı, kayıt/arkadaşlık race-condition kilidi eklendi ve tüm Pydantic şemaları `%100 extra="forbid"` yapıldı |
 | `v2.6.0-deep-ai-tarot-dream-and-auth-min4` | Niyet, konum ve 3'lü yayılım bağlamlı gerçek AI Tarot motoru (`POST /api/tarot-interpret`) + 48 saatlik somut tavsiye; 2 paragraflık duygu tonu & gündelik hayat ipuçlu derin Rüya Analizi; giriş/kayıt şifre alt sınırı 4 karaktere eşitlendi ve Göster/Gizle eklendi |
 | `v2.5.1-moderation-console-upgrade` | Moderasyon paneli gerçek bir Güvenlik & Moderasyon Konsoluna dönüştürüldü (canlı 4'lü KPI özeti, filtreli Hesap Yönetimi, Yenile butonu, `@ugur` başlığı kaldırıldı, tüm hata mesajları %100 Türkçe) |

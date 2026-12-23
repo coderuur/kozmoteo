@@ -38,7 +38,6 @@ import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
 import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
 import { TarotCardModal } from '../components/TarotCardModal';
 import { SidePortalCard } from '../components/SidePortalCards';
-import { HairlineCompassFigure } from '../components/HairlineCompassFigure';
 import { PortalTransitionOverlay, PortalIntroKind } from '../components/PortalTransitionOverlay';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
@@ -1250,9 +1249,6 @@ export default function Home() {
         {/* Ana Menü Başlığı ve Günün Fragmanı (Yalnızca Ana Menüde görünür, test/sonuçta kalkar) */}
         {!testType && !result && (
           <>
-            {/* Hairline 10-Kural İmlece Tepki Veren 5-Boyutlu İzometrik Prizma */}
-            <HairlineCompassFigure />
-
             <BlurText
               as="h1"
               text="Aslında Neye İnanıyorsun?"
