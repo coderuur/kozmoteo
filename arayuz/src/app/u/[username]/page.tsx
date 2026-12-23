@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { getApiUrl } from '../../../lib/api';
+import { getApiUrl, getAuthHeaders } from '../../../lib/api';
 import { PartialPartnerProfile } from '../../../components/PartialProfileCard';
 
 const DIM_LABELS = [
@@ -106,7 +106,7 @@ export default function PublicProfileInvitePage() {
     try {
       const res = await fetch(`${getApiUrl()}/api/friends/request`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           requester_username: sender,
           target_username: profile?.username || targetUsername,

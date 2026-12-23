@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { getApiUrl, getWebSocketUrl } from '../lib/api';
+import { getApiUrl, getAuthHeaders, getWebSocketUrl } from '../lib/api';
 import { playCosmicChime, playTone } from '../lib/audio';
 import { ChatMessageItem } from '../lib/types';
 import { PartialPartnerProfile, PartialProfileCard } from './PartialProfileCard';
@@ -94,9 +94,11 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     try {
       const [friendsRes, groupsRes] = await Promise.all([
         fetch(`${getApiUrl()}/api/friends/list?username=${encodeURIComponent(currentUsername)}`, {
+          headers: getAuthHeaders(),
           cache: 'no-store',
         }),
         fetch(`${getApiUrl()}/api/groups/list?username=${encodeURIComponent(currentUsername)}`, {
+          headers: getAuthHeaders(),
           cache: 'no-store',
         }),
       ]);
@@ -478,7 +480,7 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     try {
       const res = await fetch(`${getApiUrl()}/api/friends/respond/${friendshipId}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ username: currentUsername, action }),
       });
       if (res.ok) {
@@ -500,7 +502,7 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     try {
       const res = await fetch(
         `${getApiUrl()}/api/friends/${friend.friendship_id}?username=${encodeURIComponent(currentUsername)}`,
-        { method: 'DELETE' }
+        { method: 'DELETE', headers: getAuthHeaders() }
       );
       if (res.ok) {
         if (activeFriend?.friendship_id === friend.friendship_id) setActiveFriend(null);
@@ -513,7 +515,8 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
   const handleOpenFriendProfile = async (friend: FriendItem) => {
     try {
       const res = await fetch(
-        `${getApiUrl()}/api/friends/profile/${encodeURIComponent(friend.username)}?viewer_username=${encodeURIComponent(currentUsername)}`
+        `${getApiUrl()}/api/friends/profile/${encodeURIComponent(friend.username)}?viewer_username=${encodeURIComponent(currentUsername)}`,
+        { headers: getAuthHeaders() }
       );
       if (res.ok) {
         const prof = await res.json();
@@ -553,7 +556,7 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     try {
       const res = await fetch(`${getApiUrl()}/api/groups/create`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           creator_username: currentUsername,
           name: newGroupName.trim(),
@@ -582,7 +585,7 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     try {
       const res = await fetch(
         `${getApiUrl()}/api/groups/${grp.id}/leave?username=${encodeURIComponent(currentUsername)}`,
-        { method: 'POST' }
+        { method: 'POST', headers: getAuthHeaders() }
       );
       if (res.ok) {
         if (activeGroup?.id === grp.id) setActiveGroup(null);

@@ -4,7 +4,7 @@ import { MatchResult, MatchSessionData, ChatMessageItem } from '../lib/types';
 import { QUESTION_POOL, getRandomSample, generateRandomizedTest, pickRandomScale, ANSWER_SCALE_VARIANTS, AnswerScaleOption } from '../lib/questions';
 import { compressVectorTo5D, getCategoryOrderedVector } from '../lib/dictionary';
 import { playTone, playCosmicChime, startCosmicAmbient, stopCosmicAmbient, unlockAmbientAudio } from '../lib/audio';
-import { getApiUrl } from '../lib/api';
+import { getApiUrl, getAuthHeaders } from '../lib/api';
 
 import { CosmicBackground } from '../components/CosmicBackground';
 import { RadarChart } from '../components/RadarChart';
@@ -218,6 +218,7 @@ export default function Home() {
     if (!targetHandle) return;
     try {
       const res = await fetch(`${getApiUrl()}/api/friends/list?username=${encodeURIComponent(targetHandle)}`, {
+        headers: getAuthHeaders(),
         cache: 'no-store',
       });
       if (res.ok) {

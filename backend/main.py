@@ -1,11 +1,13 @@
 from fastapi import FastAPI, Depends, UploadFile, File, Form, HTTPException, WebSocket, WebSocketDisconnect, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
+from sqlalchemy import case, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 import math
 import re
+import threading
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -177,10 +179,12 @@ class VectorInput(BaseModel):
         return _validate_unit_floats(v)
 
 class BeliefScore(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str
     percentage: float
 
 class MatchResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     similarity_percentage: float
     belief_name: str
     description: str
@@ -894,20 +898,25 @@ def register_anonymous(data: RegisterAnonymousInput, request: Request, db: Sessi
     if len(data.password) < 4:
         raise HTTPException(status_code=400, detail="Şifre en az 4 karakter olmalıdır.")
 
-    existing = db.query(models.User).filter(models.User.username == clean_username).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="Bu kozmik mahlas zaten alınmış. Lütfen başka bir ad seçin.")
+    with _SOCIAL_OP_LOCK:
+        existing = db.query(models.User).filter(models.User.username == clean_username).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="Bu kozmik mahlas zaten alınmış. Lütfen başka bir ad seçin.")
 
-    token = generate_token()
-    user = models.User(
-        username=clean_username,
-        hashed_password=hash_password(data.password),
-        auth_provider="anonymous",
-        token=token
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+        token = generate_token()
+        user = models.User(
+            username=clean_username,
+            hashed_password=hash_password(data.password),
+            auth_provider="anonymous",
+            token=token
+        )
+        try:
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(status_code=400, detail="Bu kozmik mahlas zaten alınmış. Lütfen başka bir ad seçin.")
 
     return {
         "status": "ok",
@@ -922,6 +931,43 @@ def register_anonymous(data: RegisterAnonymousInput, request: Request, db: Sessi
     }
 
 MODERATOR_USERNAMES = {"ugur"}
+_SOCIAL_OP_LOCK = threading.Lock()
+
+
+def _authorize_social_actor(
+    claimed_username: str | None,
+    authorization: str | None,
+    db: Session,
+) -> str:
+    """
+    Nesne Düzeyinde Yetkilendirme (IDOR Koruması):
+    - Bearer token varsa kullanıcı kimliği YALNIZCA sunucu oturumundan alınır.
+    - Bearer token yoksa, talep edilen kullanıcı adı kayıtlı herhangi bir hesaba aitse 401 ile reddedilir.
+    """
+    token = extract_bearer_token(authorization)
+    if token:
+        auth_user = db.query(models.User).filter(models.User.token == token).first()
+        if not auth_user:
+            raise HTTPException(status_code=401, detail="Geçersiz veya süresi dolmuş oturum belirteci.")
+        if auth_user.is_banned:
+            raise HTTPException(status_code=403, detail="Yasaklı hesapla işlem yapılamaz.")
+        return auth_user.username
+
+    clean_claimed = html.escape((claimed_username or "").strip()[:40])
+    if not clean_claimed:
+        raise HTTPException(status_code=401, detail="Oturum veya geçerli kullanıcı adı gerekli.")
+
+    registered = (
+        db.query(models.User)
+        .filter(models.User.username == clean_claimed.lower())
+        .first()
+    )
+    if registered:
+        raise HTTPException(
+            status_code=401,
+            detail="Kayıtlı hesapların arkadaş ve grup verilerine erişmek için oturum doğrulaması (Bearer token) gereklidir.",
+        )
+    return clean_claimed
 
 
 def _is_handle_banned(handle: str | None, db: Session) -> tuple[bool, str]:
@@ -1114,9 +1160,12 @@ def google_auth(data: GoogleAuthInput, request: Request, db: Session = Depends(g
 @app.post("/api/user/save-result")
 def save_user_result(
     data: SaveResultInput,
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db)
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"save_res:{client_ip}", max_requests=30, window_seconds=60)
     auth_token = extract_bearer_token(authorization) or (data.token.strip() if data.token else None)
     if not auth_token:
         raise HTTPException(status_code=401, detail="Oturum belirteci eksik.")
@@ -1147,9 +1196,12 @@ def save_user_result(
 
 @app.get("/api/user/profile")
 def get_user_profile(
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db)
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"profile:{client_ip}", max_requests=60, window_seconds=60)
     auth_token = extract_bearer_token(authorization)
     if not auth_token:
         raise HTTPException(status_code=401, detail="Yetkilendirme başlığı (Bearer token) gerekli.")
@@ -1194,7 +1246,9 @@ def get_user_profile(
     }
 
 @app.get("/api/user/public/{username}")
-def get_public_profile(username: str, db: Session = Depends(get_db)):
+def get_public_profile(username: str, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"pub_user:{client_ip}", max_requests=45, window_seconds=60)
     clean_username = username.strip().lower()
     user = db.query(models.User).filter(models.User.username == clean_username).first()
     if not user:
@@ -1227,7 +1281,9 @@ def get_public_profile(username: str, db: Session = Depends(get_db)):
     }
 
 @app.post("/api/match/religion", response_model=MatchResult)
-def match_with_religion(data: VectorInput):
+def match_with_religion(data: VectorInput, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"match_rel:{client_ip}", max_requests=40, window_seconds=60)
     target_len = len(data.user_vector)
     scores = []
 
@@ -1495,8 +1551,10 @@ def join_live_match_queue(req: AnonymousMatchRequest, request: Request, db: Sess
 
 
 @app.get("/api/match/queue/status/{ticket_id}")
-def get_live_match_queue_status(ticket_id: str):
+def get_live_match_queue_status(ticket_id: str, request: Request):
     """Bekleyen kullanıcının gerçek biriyle eşleşip eşleşmediğini kontrol eder."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"q_status:{client_ip}", max_requests=90, window_seconds=60)
     _cleanup_matchmaking_state()
     clean_ticket = ticket_id.strip()[:64]
 
@@ -1520,8 +1578,10 @@ def get_live_match_queue_status(ticket_id: str):
 
 
 @app.post("/api/match/queue/leave/{ticket_id}")
-def leave_live_match_queue(ticket_id: str):
+def leave_live_match_queue(ticket_id: str, request: Request):
     """Kullanıcı beklemeyi iptal ettiğinde veya AI'a geçtiğinde kuyruktan çıkarır."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"q_leave:{client_ip}", max_requests=30, window_seconds=60)
     global MATCHMAKING_QUEUE
     clean_ticket = ticket_id.strip()[:64]
     MATCHMAKING_QUEUE = [q for q in MATCHMAKING_QUEUE if q.get("ticket_id") != clean_ticket]
@@ -1674,9 +1734,12 @@ def match_anonymous(req: AnonymousMatchRequest, request: Request, db: Session = 
 @app.get("/api/chat/messages/{session_id}")
 def get_chat_messages(
     session_id: str,
+    request: Request,
     x_room_token: str | None = Header(default=None),
     db: Session = Depends(get_db)
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"chat_msgs:{client_ip}", max_requests=90, window_seconds=60)
     session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
     verify_room_access(session, x_room_token)
     ephemeral_msgs = _get_ephemeral_msgs(session_id)
@@ -2321,6 +2384,8 @@ async def close_chat_session(
     x_room_token: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"chat_close:{client_ip}", max_requests=30, window_seconds=60)
     session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
     verify_room_access(session, x_room_token)
 
@@ -2528,11 +2593,14 @@ def _create_permanent_dm_room(
 @app.get("/api/chat/partner-profile/{session_id}")
 def get_revealed_partner_profile(
     session_id: str,
+    request: Request,
     viewer_username: str | None = Query(default=None),
     x_room_token: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
     """Anonimlik karşılıklı bozulduktan sonra karşı tarafın güvenli kısmi profilini döndürür."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"partner_prof:{client_ip}", max_requests=45, window_seconds=60)
     session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
     verify_room_access(session, x_room_token)
 
@@ -2563,6 +2631,7 @@ def get_revealed_partner_profile(
 async def send_friend_request(
     req: FriendRequestPayload,
     request: Request,
+    authorization: str | None = Header(default=None),
     x_room_token: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
@@ -2570,7 +2639,7 @@ async def send_friend_request(
     client_ip = request.client.host if request.client else "unknown"
     check_rate_limit(f"friend_req:{client_ip}", max_requests=25, window_seconds=60)
 
-    requester = html.escape(req.requester_username.strip()[:40])
+    requester = _authorize_social_actor(req.requester_username, authorization, db)
     target = html.escape(req.target_username.strip()[:40])
     if not requester or not target:
         raise HTTPException(status_code=400, detail="Geçersiz kullanıcı adı.")
@@ -2712,10 +2781,14 @@ async def send_friend_request(
 
 @app.get("/api/friends/list")
 def list_friends_and_requests(
+    request: Request,
     username: str = Query(..., min_length=1, max_length=40),
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    clean_user = html.escape(username.strip()[:40])
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"friend_list:{client_ip}", max_requests=60, window_seconds=60)
+    clean_user = _authorize_social_actor(username, authorization, db)
     rows = (
         db.query(models.Friendship)
         .filter(
@@ -2782,50 +2855,59 @@ def list_friends_and_requests(
 def respond_friend_request(
     friendship_id: int,
     req: FriendRespondPayload,
+    request: Request,
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    clean_user = html.escape(req.username.strip()[:40])
-    row = db.query(models.Friendship).filter(models.Friendship.id == friendship_id).first()
-    if not row:
-        raise HTTPException(status_code=404, detail="Arkadaşlık isteği bulunamadı.")
-    if row.addressee_username != clean_user:
-        raise HTTPException(status_code=403, detail="Bu arkadaşlık isteğine yanıt verme yetkin yok.")
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"friend_resp:{client_ip}", max_requests=30, window_seconds=60)
+    clean_user = _authorize_social_actor(req.username, authorization, db)
+    with _SOCIAL_OP_LOCK:
+        row = db.query(models.Friendship).filter(models.Friendship.id == friendship_id).first()
+        if not row:
+            raise HTTPException(status_code=404, detail="Arkadaşlık isteği bulunamadı.")
+        if row.addressee_username != clean_user:
+            raise HTTPException(status_code=403, detail="Bu arkadaşlık isteğine yanıt verme yetkin yok.")
 
-    if req.action == "decline":
-        row.status = "declined"
+        if req.action == "decline":
+            row.status = "declined"
+            db.commit()
+            return {"status": "declined", "friendship_id": row.id}
+
+        if not row.dm_session_id:
+            dm_id, dm_secret = _create_permanent_dm_room(
+                row.requester_username,
+                row.addressee_username,
+                row.archetype or "KOZMİK YOLCU",
+                row.compatibility or 85,
+                bool(row.is_ai_friend),
+                db,
+            )
+            row.dm_session_id = dm_id
+            row.dm_room_secret = dm_secret
+
+        row.status = "accepted"
         db.commit()
-        return {"status": "declined", "friendship_id": row.id}
-
-    if not row.dm_session_id:
-        dm_id, dm_secret = _create_permanent_dm_room(
-            row.requester_username,
-            row.addressee_username,
-            row.archetype or "KOZMİK YOLCU",
-            row.compatibility or 85,
-            bool(row.is_ai_friend),
-            db,
-        )
-        row.dm_session_id = dm_id
-        row.dm_room_secret = dm_secret
-
-    row.status = "accepted"
-    db.commit()
-    return {
-        "status": "accepted",
-        "friendship_id": row.id,
-        "username": row.requester_username,
-        "dm_session_id": row.dm_session_id,
-        "dm_room_secret": row.dm_room_secret,
-    }
+        return {
+            "status": "accepted",
+            "friendship_id": row.id,
+            "username": row.requester_username,
+            "dm_session_id": row.dm_session_id,
+            "dm_room_secret": row.dm_room_secret,
+        }
 
 
 @app.delete("/api/friends/{friendship_id}")
 def remove_friendship(
     friendship_id: int,
+    request: Request,
     username: str = Query(..., min_length=1, max_length=40),
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    clean_user = html.escape(username.strip()[:40])
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"friend_del:{client_ip}", max_requests=30, window_seconds=60)
+    clean_user = _authorize_social_actor(username, authorization, db)
     row = db.query(models.Friendship).filter(models.Friendship.id == friendship_id).first()
     if not row:
         raise HTTPException(status_code=404, detail="Arkadaşlık kaydı bulunamadı.")
@@ -2839,11 +2921,15 @@ def remove_friendship(
 @app.get("/api/friends/profile/{target_username}")
 def get_friend_partial_profile(
     target_username: str,
+    request: Request,
     viewer_username: str = Query(..., min_length=1, max_length=40),
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
     """Yalnızca kabul edilmiş arkadaşların kısmi kamu profilini döndürür."""
-    viewer = html.escape(viewer_username.strip()[:40])
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"friend_prof:{client_ip}", max_requests=45, window_seconds=60)
+    viewer = _authorize_social_actor(viewer_username, authorization, db)
     target = html.escape(target_username.strip()[:40])
     row = (
         db.query(models.Friendship)
@@ -2876,8 +2962,10 @@ def get_friend_partial_profile(
 # HERKESE AÇIK PROFİL LİNKİ (/u/[username]) — ARKADAŞ EKLEME
 # ============================================================
 @app.get("/api/public/profile/{username}")
-def get_public_share_profile(username: str, db: Session = Depends(get_db)):
+def get_public_share_profile(username: str, request: Request, db: Session = Depends(get_db)):
     """Paylaşılan /u/<username> bağlantısı için güvenli kısmi profil döner (404 çözümü)."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"pub_share:{client_ip}", max_requests=45, window_seconds=60)
     clean_name = html.escape(username.strip().lstrip("@")[:40])
     if not clean_name:
         raise HTTPException(status_code=404, detail="Profil bulunamadı.")
@@ -2908,12 +2996,13 @@ def get_public_share_profile(username: str, db: Session = Depends(get_db)):
 def create_anon_group(
     req: CreateGroupPayload,
     request: Request,
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
     client_ip = request.client.host if request.client else "unknown"
     check_rate_limit(f"group_create:{client_ip}", max_requests=10, window_seconds=120)
 
-    creator = html.escape(req.creator_username.strip()[:40])
+    creator = _authorize_social_actor(req.creator_username, authorization, db)
     banned, ban_reason = _is_handle_banned(creator, db)
     if banned:
         raise HTTPException(status_code=403, detail=f"Hesabın yasaklandığı için grup kuramazsın: {ban_reason}")
@@ -2979,10 +3068,14 @@ def create_anon_group(
 
 @app.get("/api/groups/list")
 def list_user_groups(
+    request: Request,
     username: str = Query(..., min_length=1, max_length=40),
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    clean_user = html.escape(username.strip()[:40])
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"grp_list:{client_ip}", max_requests=60, window_seconds=60)
+    clean_user = _authorize_social_actor(username, authorization, db)
     memberships = (
         db.query(models.AnonGroupMember)
         .filter(models.AnonGroupMember.member_handle == clean_user)
@@ -3012,10 +3105,14 @@ def list_user_groups(
 @app.post("/api/groups/{group_id}/leave")
 def leave_anon_group(
     group_id: str,
+    request: Request,
     username: str = Query(..., min_length=1, max_length=40),
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    clean_user = html.escape(username.strip()[:40])
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"grp_leave:{client_ip}", max_requests=25, window_seconds=60)
+    clean_user = _authorize_social_actor(username, authorization, db)
     mem = (
         db.query(models.AnonGroupMember)
         .filter(
@@ -3041,9 +3138,12 @@ def _verify_group_access(group: models.AnonGroup | None, room_token: str | None)
 @app.get("/api/groups/{group_id}/messages")
 def get_group_ephemeral_messages(
     group_id: str,
+    request: Request,
     x_room_token: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"grp_msgs:{client_ip}", max_requests=90, window_seconds=60)
     grp = db.query(models.AnonGroup).filter(models.AnonGroup.id == group_id).first()
     _verify_group_access(grp, x_room_token)
     return {"messages": _get_ephemeral_msgs(group_id)}
@@ -3191,10 +3291,13 @@ async def websocket_group_endpoint(
 # ============================================================
 @app.get("/api/moderation/inbox")
 def get_ugur_moderation_inbox(
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
     """Yalnızca @ugur hesabına açık: tüm şikayetler, otomatik güvenlik uyarıları ve ban listesi."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"mod_inbox:{client_ip}", max_requests=45, window_seconds=60)
     _require_moderator_ugur(authorization, db)
 
     reports = db.query(models.ChatReport).order_by(models.ChatReport.created_at.desc()).limit(60).all()
@@ -3249,9 +3352,12 @@ def get_ugur_moderation_inbox(
 @app.post("/api/moderation/ban")
 def moderator_ban_user(
     req: ModerationBanPayload,
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"mod_ban:{client_ip}", max_requests=30, window_seconds=60)
     mod = _require_moderator_ugur(authorization, db)
     target = req.target_handle.strip().lower().lstrip("@")[:50]
     if not target:
@@ -3279,9 +3385,12 @@ def moderator_ban_user(
 @app.post("/api/moderation/unban")
 def moderator_unban_user(
     req: ModerationUnbanPayload,
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"mod_unban:{client_ip}", max_requests=30, window_seconds=60)
     _require_moderator_ugur(authorization, db)
     target = req.target_handle.strip().lower().lstrip("@")[:50]
     db.query(models.BannedHandle).filter(models.BannedHandle.handle == target).delete()
@@ -3297,9 +3406,12 @@ def moderator_unban_user(
 def moderator_resolve_item(
     kind: str,
     item_id: int,
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"mod_res:{client_ip}", max_requests=40, window_seconds=60)
     _require_moderator_ugur(authorization, db)
     if kind == "report":
         row = db.query(models.ChatReport).filter(models.ChatReport.id == item_id).first()
@@ -3535,6 +3647,8 @@ async def reveal_identity(
     x_room_token: str | None = Header(default=None),
     db: Session = Depends(get_db)
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"chat_reveal:{client_ip}", max_requests=25, window_seconds=60)
     session = db.query(models.MatchSession).filter(models.MatchSession.id == session_id).first()
     verify_room_access(session, x_room_token)
 
@@ -4258,8 +4372,10 @@ async def cosmic_court(data: CosmicCourtRequest, request: Request):
 # v2.0 — TOPLUMSAL NABIZ ENDPOİNT
 # ============================================================
 @app.get("/api/pulse")
-async def get_pulse():
+async def get_pulse(request: Request):
     """Anonim arketip dağılımı istatistikleri"""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"pulse_get:{client_ip}", max_requests=60, window_seconds=60)
     global PULSE_COUNTER
     total = sum(PULSE_COUNTER.values()) or 1
 
@@ -4335,8 +4451,10 @@ def _format_confession_row(row: models.Confession) -> dict:
 
 
 @app.get("/api/confessions")
-def list_confessions(db: Session = Depends(get_db)):
+def list_confessions(request: Request, db: Session = Depends(get_db)):
     """Tüm kullanıcıların paylaştığı gerçek anonim fısıltıları kalıcı olarak listeler."""
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"conf_list:{client_ip}", max_requests=60, window_seconds=60)
     rows = (
         db.query(models.Confession)
         .order_by(models.Confession.id.desc())
@@ -4386,17 +4504,28 @@ def echo_confession(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Bir fısıltının yankı (beğeni) sayısını veritabanında günceller."""
+    """Bir fısıltının yankı (beğeni) sayısını atomik SQL güncellemesiyle (race-condition korumalı) günceller."""
     client_ip = request.client.host if request.client else "unknown"
     check_rate_limit(f"confession_echo:{client_ip}", max_requests=30, window_seconds=60)
 
-    row = db.query(models.Confession).filter(models.Confession.id == confession_id).first()
-    if not row:
+    updated = (
+        db.query(models.Confession)
+        .filter(models.Confession.id == confession_id)
+        .update(
+            {
+                models.Confession.echo_count: case(
+                    (models.Confession.echo_count + data.delta < 0, 0),
+                    else_=models.Confession.echo_count + data.delta,
+                )
+            },
+            synchronize_session=False,
+        )
+    )
+    if updated == 0:
         raise HTTPException(status_code=404, detail="Fısıltı bulunamadı.")
 
-    row.echo_count = max(0, int(row.echo_count or 0) + data.delta)
     db.commit()
-    db.refresh(row)
+    row = db.query(models.Confession).filter(models.Confession.id == confession_id).first()
     return {"confession": _format_confession_row(row)}
 
 

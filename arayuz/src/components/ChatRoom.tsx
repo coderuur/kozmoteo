@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MatchSessionData, ChatMessageItem } from '../lib/types';
-import { getApiUrl, getWebSocketUrl } from '../lib/api';
+import { getApiUrl, getAuthHeaders, getWebSocketUrl } from '../lib/api';
 import { playTone, playCosmicChime } from '../lib/audio';
 import { PartialPartnerProfile, PartialProfileCard } from './PartialProfileCard';
 
@@ -607,10 +607,10 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
     try {
       const res = await fetch(`${getApiUrl()}/api/friends/request`, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
           ...(session.room_token ? { 'X-Room-Token': session.room_token } : {}),
-        },
+        }),
         body: JSON.stringify({
           requester_username: currentUsername,
           target_username: session.partner_name,
@@ -647,7 +647,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
     try {
       const res = await fetch(`${getApiUrl()}/api/friends/respond/${incomingFriendReq.friendshipId}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ username: currentUsername, action: 'accept' }),
       });
       const data = await res.json().catch(() => null);

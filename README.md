@@ -101,12 +101,14 @@ Analiz motoru ([`backend/main.py`](backend/main.py)) kullanıcının 5 boyutlu p
 
 - **Sıfır Kayıt (Zero-Logging) Anonim Sohbet:** Normal P2P ve 3–9 kişilik grup sohbetleri veritabanına yazılmaz; yalnızca bellek içi (ephemeral) olarak aktarılır.
 - **Anlık Kritik Tehlike Koruması:** Sohbet akışı yalnızca yasal yükümlülük gerektiren kritik tehlike kategorilerine (çocuk istismarı, terör, ağır taciz/tehdit) karşı anlık filtrelenir; yalnızca kritik ihlal tespit edildiğinde ilgili kayıt resmi mercilere iletilmek üzere yetkili moderasyon kutusuna düşer.
-- **14 Noktalı Uygulama Güvenliği:**
-  - Sunucu taraflı rol ve oturum doğrulaması (Bearer token + Google OAuth ID token doğrulaması, IDOR engellemesi).
-  - Tüm gizli anahtarlar (`GEMINI_API_KEY`, `DATABASE_URL`, oturum sırları) yalnızca backend ortam değişkenlerinde tutulur; `.env` dosyaları `.gitignore` ile korunur.
-  - Parametreli SQLAlchemy ORM sorguları (SQL injection koruması), katı allowlist şema doğrulaması (Mass Assignment koruması), hız sınırlama (Rate Limiting & Anti-Spam).
+- **14 Noktalı Uygulama Güvenliği & Sıkılaştırma:**
+  - Sunucu taraflı nesne düzeyinde yetkilendirme (**IDOR koruması** — tüm arkadaşlık ve grup uç noktalarında kayıtlı hesaplar için Bearer token zorunlu, kullanıcı kimliği yalnızca sunucu oturumundan alınır) ve Google OAuth ID token doğrulaması.
+  - **Race Condition Koruması:** Eşzamanlı kayıt, arkadaşlık isteği/kabul işlemlerinde sunucu kilidi + veritabanı bütünlük koruması ve fısıltı yankı sayacında atomik SQL güncellemesi.
+  - **Eksiksiz Rate Limiting (429):** Tüm herkese açık ve oturumlu API uç noktalarında IP bazlı hız sınırlaması ve sohbet içi anti-spam koruması.
+  - Tüm gizli anahtarlar (`GEMINI_API_KEY`, `DATABASE_URL`, oturum sırları) yalnızca backend ortam değişkenlerinde tutulur; frontend kodunda sıfır anahtar sızıntısı bulunur ve `.env` dosyaları `.gitignore` ile korunur.
+  - Parametreli SQLAlchemy ORM sorguları (SQL injection koruması) ve tüm Pydantic şemalarında `%100 extra="forbid"` allowlist doğrulaması (Mass Assignment koruması).
   - Dosya yüklemelerinde MIME tipi + dosya içeriği (magic bytes) doğrulaması ve boyut sınırı.
-  - XSS temizleme ve yapay zeka çağrılarında sistem/kullanıcı prompt izolasyonu.
+  - XSS temizleme ve yapay zeka çağrılarında `<user_data>` prompt izolasyonu.
 
 ---
 
@@ -116,7 +118,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.6.0-deep-ai-tarot-dream-and-auth-min4`** | Niyet, konum ve 3'lü yayılım bağlamlı gerçek AI Tarot motoru (`POST /api/tarot-interpret`) + 48 saatlik somut tavsiye; 2 paragraflık duygu tonu & gündelik hayat ipuçlu derin Rüya Analizi; giriş/kayıt şifre alt sınırı 4 karaktere eşitlendi ve Göster/Gizle eklendi |
+| **`v2.6.1-security-hardening-idor-race-ratelimit`** | Kapsamlı 8 noktalı güvenlik denetimi: arkadaş/grup rotalarında IDOR kapatıldı (sunucu taraflı Bearer doğrulama), tüm kalan API uç noktalarına rate-limit (429) eklendi, yankı sayacı atomik SQL'e alındı, kayıt/arkadaşlık race-condition kilidi eklendi ve tüm Pydantic şemaları `%100 extra="forbid"` yapıldı |
+| `v2.6.0-deep-ai-tarot-dream-and-auth-min4` | Niyet, konum ve 3'lü yayılım bağlamlı gerçek AI Tarot motoru (`POST /api/tarot-interpret`) + 48 saatlik somut tavsiye; 2 paragraflık duygu tonu & gündelik hayat ipuçlu derin Rüya Analizi; giriş/kayıt şifre alt sınırı 4 karaktere eşitlendi ve Göster/Gizle eklendi |
 | `v2.5.1-moderation-console-upgrade` | Moderasyon paneli gerçek bir Güvenlik & Moderasyon Konsoluna dönüştürüldü (canlı 4'lü KPI özeti, filtreli Hesap Yönetimi, Yenile butonu, `@ugur` başlığı kaldırıldı, tüm hata mesajları %100 Türkçe) |
 | `v2.5.0-moderator-user-audit-panel` | Moderasyon paneline yalnızca yetkili hesap için güvenli Kullanıcı Hesap Kontrolü sekmesi (arama, hesap durumu, test özeti, şikayet/ihlal kaydı ve tek tıkla yasaklama/kaldırma) eklendi |
 | `v2.4.5-moderation-stale-session-relogin` | Moderasyon panelinde eski/geçersiz oturum belirteci net `401` mesajıyla ayrıştırıldı ve tek tıkla yeniden giriş butonu eklendi |

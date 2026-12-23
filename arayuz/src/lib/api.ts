@@ -13,3 +13,16 @@ export const getWebSocketUrl = (path: string): string => {
   }
   return `${apiUrl.replace('http://', 'ws://')}${cleanPath}`;
 };
+
+export const getAuthHeaders = (extra: Record<string, string> = {}): Record<string, string> => {
+  const headers: Record<string, string> = { ...extra };
+  if (typeof window !== 'undefined') {
+    try {
+      const token = (localStorage.getItem('kozmo_auth_token') || '').trim();
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {}
+  }
+  return headers;
+};
