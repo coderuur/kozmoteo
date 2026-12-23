@@ -394,8 +394,8 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
   const [pickedOrder, setPickedOrder] = useState<number[]>([]);
   const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
 
-  // Aşama: 'picking' (masadan kapalı kart seç) -> 'reveal_stage' (tek tek gizemli açma)
-  const [phase, setPhase] = useState<'picking' | 'reveal_stage'>('picking');
+  // Aşama: 'picking' (masadan kapalı kart seç) -> 'sealing' (seçim sonrası mühürleme ara animasyonu) -> 'reveal_stage' (tek tek gizemli açma)
+  const [phase, setPhase] = useState<'picking' | 'sealing' | 'reveal_stage'>('picking');
   const [selectedCards, setSelectedCards] = useState<DrawnCard[]>([]);
 
   // reveal_stage durumları (her kart tek tek çevrilir ve ara sekanstan geçer)
@@ -493,18 +493,33 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
       positionLabel: labels[pos],
     }));
 
-    const t = window.setTimeout(() => {
+    // 1) Kartlar önce yelpazeden öne kayar (360ms), sonra mühürlenme ara animasyonuna geçer
+    const tSeal = window.setTimeout(() => {
+      if (!mountedRef.current) return;
       setSelectedCards(sealedCards);
       setFlippedSlots({});
       setRevealedSlots({});
+      setCardReadings({});
       setReadingSlot(null);
       setReadingStep(0);
       setActiveDetailSlot(null);
-      setPhase('reveal_stage');
-      playTone(432, 'sine', 0.3, soundEnabled);
-    }, 520);
+      setPhase('sealing');
+      playTone(432, 'sine', 0.28, soundEnabled);
+    }, 360);
 
-    sequenceTimersRef.current = [t];
+    const tChime = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      playTone(528, 'triangle', 0.24, soundEnabled);
+    }, 1020);
+
+    // 2) Mühürleme animasyonu tamamlanınca açılım sahnesine geçilir
+    const tReveal = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setPhase('reveal_stage');
+      playTone(468, 'sine', 0.24, soundEnabled);
+    }, 1740);
+
+    sequenceTimersRef.current = [tSeal, tChime, tReveal];
   };
 
   // Masadan kapalı kart seç (kart HEMEN AÇILMAZ, kapalı mühürlenir)
@@ -672,6 +687,12 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
         : 'Kartın mühürlendi, açılım masasına geçiliyor...';
     }
 
+    if (phase === 'sealing') {
+      return spread === 'three'
+        ? 'Seçtiğin üç kart kadife masaya mühürleniyor...'
+        : 'Seçtiğin kart kadife masaya mühürleniyor...';
+    }
+
     if (readingCardItem) {
       return `${readingCardItem.positionLabel} kartının mührü çözülüyor, sessizce bekle...`;
     }
@@ -807,9 +828,9 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             position: 'relative',
             zIndex: 2,
             flex: 1,
-            overflowY: phase === 'picking' ? 'hidden' : 'auto',
+            overflowY: phase === 'picking' || phase === 'sealing' ? 'hidden' : 'auto',
             overflowX: 'hidden',
-            padding: phase === 'picking' ? '18px 22px 16px' : '22px 28px',
+            padding: phase === 'picking' || phase === 'sealing' ? '18px 22px 16px' : '22px 28px',
             boxSizing: 'border-box',
           }}
         >
@@ -856,7 +877,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
           >
             <button
               type="button"
-              disabled={readingSlot !== null}
+              disabled={readingSlot !== null || phase === 'sealing'}
               onClick={() => resetDeck('single')}
               style={{
                 padding: '7px 10px',
@@ -873,7 +894,7 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
             </button>
             <button
               type="button"
-              disabled={readingSlot !== null}
+              disabled={readingSlot !== null || phase === 'sealing'}
               onClick={() => resetDeck('three')}
               style={{
                 padding: '7px 10px',
@@ -1046,6 +1067,130 @@ export const TarotCardModal: React.FC<TarotCardModalProps> = ({
                 >
                   Tekrar Dağıt
                 </button>
+              </div>
+            </div>
+          ) : phase === 'sealing' ? (
+            /* ARA AŞAMA: SEÇİLEN KARTLARIN KADİFE MASAYA MÜHÜRLENME ANİMASYONU */
+            <div
+              role="status"
+              aria-live="polite"
+              style={{
+                position: 'relative',
+                minHeight: '295px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '16px',
+                borderRadius: '14px',
+                backgroundColor: '#100d19',
+                border: '1px solid rgba(214, 180, 108, 0.34)',
+                padding: '26px 18px',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Çizilen Altın Geometrik Mühür Halkası */}
+              <svg
+                width="220"
+                height="220"
+                viewBox="0 0 220 220"
+                fill="none"
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -54%)',
+                  pointerEvents: 'none',
+                  opacity: 0.72,
+                }}
+              >
+                <circle
+                  className="kozmo-tarot-seal-ring"
+                  cx="110"
+                  cy="110"
+                  r="92"
+                  stroke="#d6b46c"
+                  strokeWidth="1.2"
+                />
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="76"
+                  stroke="rgba(234, 210, 156, 0.24)"
+                  strokeWidth="0.9"
+                  strokeDasharray="3 5"
+                />
+              </svg>
+
+              {/* Masaya Süzülen Kapalı Kart(lar) */}
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 2,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: spread === 'three' ? '14px' : '0px',
+                }}
+              >
+                {selectedCards.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="kozmo-tarot-seal-card"
+                    style={
+                      {
+                        width: spread === 'single' ? '104px' : '82px',
+                        aspectRatio: '5 / 8',
+                        animationDelay: `${idx * 130}ms`,
+                        '--seal-tilt': spread === 'three' ? `${(idx - 1) * 10}deg` : '0deg',
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div
+                      className="kozmo-tarot-3d-back"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: '10px',
+                        padding: '5px',
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <TarotBackArtwork compact />
+                      <span
+                        className="kozmo-tarot-seal-stamp"
+                        style={{
+                          position: 'absolute',
+                          bottom: '7px',
+                          backgroundColor: '#d6b46c',
+                          color: '#09080d',
+                          fontSize: '8.5px',
+                          fontWeight: 800,
+                          padding: '2px 7px',
+                          borderRadius: '999px',
+                          letterSpacing: '0.5px',
+                        }}
+                      >
+                        {spread === 'three' ? POSITION_META_THREE[idx].roman : 'MÜHÜRLENDİ'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
+                <div className="kozmo-serif" style={{ color: '#FFE699', fontSize: '16px', fontWeight: 500 }}>
+                  {spread === 'three' ? 'Üç Kartın Mühürleniyor...' : 'Kartın Mühürleniyor...'}
+                </div>
+                <div style={{ color: '#9e99a8', fontSize: '11.5px', marginTop: '4px' }}>
+                  {spread === 'three'
+                    ? 'Geçmiş, Şimdi ve Gelecek sırası açılım masasına yerleştiriliyor'
+                    : 'Kapalı kartın açılım masasına yerleştiriliyor'}
+                </div>
               </div>
             </div>
           ) : (

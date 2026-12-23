@@ -38,6 +38,7 @@ import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
 import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
 import { TarotCardModal } from '../components/TarotCardModal';
 import { SidePortalCard } from '../components/SidePortalCards';
+import { HairlineCompassFigure } from '../components/HairlineCompassFigure';
 import { PortalTransitionOverlay, PortalIntroKind } from '../components/PortalTransitionOverlay';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
@@ -1249,20 +1250,8 @@ export default function Home() {
         {/* Ana Menü Başlığı ve Günün Fragmanı (Yalnızca Ana Menüde görünür, test/sonuçta kalkar) */}
         {!testType && !result && (
           <>
-            {/* Minimal Geometrik Astrolab Pusula Amblemi */}
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }} aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
-                <g className="kozmo-astrolabe-ring">
-                  <circle cx="20" cy="20" r="17" stroke="rgba(214, 180, 108, 0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
-                  <line x1="20" y1="2" x2="20" y2="7" stroke="#d6b46c" strokeWidth="1" />
-                  <line x1="20" y1="33" x2="20" y2="38" stroke="#d6b46c" strokeWidth="1" />
-                  <line x1="2" y1="20" x2="7" y2="20" stroke="#d6b46c" strokeWidth="1" />
-                  <line x1="33" y1="20" x2="38" y2="20" stroke="#d6b46c" strokeWidth="1" />
-                </g>
-                <circle cx="20" cy="20" r="10" stroke="rgba(234, 210, 156, 0.45)" strokeWidth="0.8" />
-                <polygon points="20,12 22.4,20 20,28 17.6,20" fill="rgba(234, 210, 156, 0.8)" />
-              </svg>
-            </div>
+            {/* Hairline 10-Kural İmlece Tepki Veren 5-Boyutlu İzometrik Prizma */}
+            <HairlineCompassFigure />
 
             <BlurText
               as="h1"
@@ -1322,11 +1311,11 @@ export default function Home() {
               marginBottom: '30px',
               textAlign: 'left',
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                <span style={{ fontSize: '11px', color: '#d6b46c', letterSpacing: '3px', textTransform: 'uppercase', fontWeight: 600 }}>
-                  HALK DİLİYLE SEN · KİMLİK KARTI
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                <span style={{ fontSize: '12px', color: '#d6b46c', fontWeight: 500 }}>
+                  Kimlik Kartı
                 </span>
-                <span style={{ fontSize: '12px', color: '#ead29c', backgroundColor: 'rgba(214, 180, 108, 0.12)', padding: '4px 12px', borderRadius: '6px', border: '1px solid rgba(214, 180, 108, 0.34)' }}>
+                <span style={{ fontSize: '12px', color: '#ead29c', backgroundColor: 'rgba(214, 180, 108, 0.10)', padding: '4px 12px', borderRadius: '6px', border: '1px solid rgba(214, 180, 108, 0.28)' }}>
                   Ruh İkizin: {getHumanizedPersona(result.archetype).popCultureTwin}
                 </span>
               </div>
@@ -1406,8 +1395,8 @@ export default function Home() {
                     justifyContent: 'center',
                     textAlign: 'center'
                   }}>
-                    <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600, marginBottom: '12px' }}>
-                      ✦ KİŞİYE ÖZEL ZİHİN MÜHRÜN
+                    <span style={{ fontSize: '12px', color: '#d6b46c', fontWeight: 500, marginBottom: '12px' }}>
+                      Kişiye Özel Zihin Mührün
                     </span>
                     <MindSigil vector5d={vec5d} signature={personalSignature} archetype={result.archetype} />
                     <p style={{ color: '#94a3b8', fontSize: '11.5px', lineHeight: 1.5, margin: '10px 0 0 0' }}>
@@ -1425,8 +1414,8 @@ export default function Home() {
                     justifyContent: 'space-between'
                   }}>
                     <div>
-                      <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
-                        ✦ HANGİ ÇAĞDA YAŞASAYDIN
+                      <span style={{ fontSize: '12px', color: '#d6b46c', fontWeight: 500 }}>
+                        Hangi Çağda Yaşasaydın
                       </span>
                       <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '6px' }}>
                         {persona.era} · {persona.location}
