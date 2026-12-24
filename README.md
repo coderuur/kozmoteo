@@ -52,7 +52,7 @@
 - **💬 Kalıcı Arkadaş DM Sohbeti & Gece Fısıltıları:** Arkadaşlarla özel mesajlaşma, en çok yankılanan fısıltı için canlı kayan şerit.
 
 ### 🎨 Arayüz, Tasarım Zanaatı, PWA, Ses ve Paylaşım
-- **📱 Mobil Uygulama Olarak Kurulabilir PWA:** `manifest.ts` (`/manifest.webmanifest`), iOS `appleWebApp` tam ekran desteği, yalnızca herkese açık statik dosyaları önbellekleyen güvenli Service Worker (`public/sw.js` — `/api/*` ve oturum verilerini asla önbelleklemez), `offline.html` ve Android/Chrome/Edge + iOS Safari için kurulum önerisi (`PwaRegistrar`).
+- **📱 Mobil Uygulama (Native Mobil Kabuk & PWA):** `manifest.ts` (`/manifest.webmanifest`), iOS/Android `safe-area-inset` uyumu, yalnızca mobilde (`<= 768px`) açılan 5 sekmeli alt gezinme çubuğu (`MobileBottomNav`) ve yukarı kayan Portallar alt çekmecesi, tek satırlı sade mobil üst başlık, iOS otomatik zoom engellemesi (`16px` input kuralı), güvenli Service Worker (`public/sw.js`) ve `offline.html`.
 - **✨ Unslop & Hallmark Editoryal Arayüz:** Bulanık renk parlamalarından arındırılmış sessiz koyu çerçeveler, 4px ızgara ritmi, `overflow-x: clip`, `:focus-visible` klavye odak halkası ve saf ince çizgili portal illüstrasyonları.
 - **🎵 Kozmos Noktürn (Telifsiz):** Web Audio API ile gerçek zamanlı sentezlenen katedral yankılı çello, arp ve piyano ambiyans müziği.
 - **📸 Story Paylaşım Kartı & İkili Uyum (Duo Match):** 1080×1920 dikey paylaşım PNG'si ve iki kişinin felsefi uyum/çatışma raporu.
@@ -120,7 +120,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.8.0-pwa-installable-app`** | Tam kapsamlı PWA desteği eklendi: `manifest.ts` (`/manifest.webmanifest`), 192/512/Apple ikonları, API/oturum verilerini asla önbelleklemeyen güvenli `public/sw.js` Service Worker, `offline.html` ve Android/Desktop/iOS kurulum çubuğu (`PwaRegistrar`) |
+| **`v2.8.1-native-mobile-app-shell`** | Mobil uygulama kabuğu: 5 sekmeli alt gezinme çubuğu + Portallar alt çekmecesi (`MobileBottomNav`), tek satırlı sade mobil üst bar, iOS/Android çentik & alt çubuk `safe-area-inset` uyumu, iOS input auto-zoom engellemesi ve PWA standalone `overscroll` koruması eklendi |
+| `v2.8.0-pwa-installable-app` | Tam kapsamlı PWA desteği eklendi: `manifest.ts` (`/manifest.webmanifest`), 192/512/Apple ikonları, API/oturum verilerini asla önbelleklemeyen güvenli `public/sw.js` Service Worker, `offline.html` ve Android/Desktop/iOS kurulum çubuğu (`PwaRegistrar`) |
 | `v2.7.1-remove-hero-5d-figure` | Ana menü üstündeki 5 boyutlu izometrik harita figürü kaldırılarak başlık alanı sadeleştirildi |
 | `v2.7.0-unslop-hairline-and-tarot-seal` | `Unslop` & `Hallmark` arayüz cilası (portal glow temizliği, sessiz çerçeveler, `:focus-visible`, `overflow-x: clip`, sadeleştirilmiş etiketler), `Hairline` 10 kurallı imlece tepki veren 5 boyutlu izometrik ana ekran figürü (`HairlineCompassFigure`) ve Tarot kart seçiminden sonra kadife masaya mühürlenme ara animasyonu eklendi |
 | `v2.6.1-security-hardening-idor-race-ratelimit` | Kapsamlı 8 noktalı güvenlik denetimi: arkadaş/grup rotalarında IDOR kapatıldı (sunucu taraflı Bearer doğrulama), tüm kalan API uç noktalarına rate-limit (429) eklendi, yankı sayacı atomik SQL'e alındı, kayıt/arkadaşlık race-condition kilidi eklendi ve tüm Pydantic şemaları `%100 extra="forbid"` yapıldı |

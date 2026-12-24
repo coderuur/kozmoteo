@@ -38,6 +38,7 @@ import { ZodiacPhilosophyModal } from '../components/ZodiacPhilosophyModal';
 import { CoffeeFortuneModal } from '../components/CoffeeFortuneModal';
 import { TarotCardModal } from '../components/TarotCardModal';
 import { SidePortalCard } from '../components/SidePortalCards';
+import { MobileBottomNav } from '../components/MobileBottomNav';
 import { PortalTransitionOverlay, PortalIntroKind } from '../components/PortalTransitionOverlay';
 import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
 import {
@@ -920,11 +921,12 @@ export default function Home() {
         maxWidth: !testType && !result ? '1220px' : '960px',
         margin: '0 auto 10px auto'
       }}>
-        {/* Sol: Giriş/Profil */}
+        {/* Sol: Giriş/Profil (Masaüstünde üstte, mobilde alt sekme barında) */}
         <div className="kozmo-header-left" style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           {currentUser ? (
             <button
               type="button"
+              className="kozmo-desktop-only"
               onClick={() => setShowProfile(true)}
               style={{
                 backgroundColor: 'rgba(214, 180, 108, 0.12)',
@@ -947,6 +949,7 @@ export default function Home() {
           ) : (
             <button
               type="button"
+              className="kozmo-desktop-only"
               onClick={() => setShowAuth(true)}
               style={{
                 backgroundColor: 'rgba(214, 180, 108, 0.10)',
@@ -965,6 +968,7 @@ export default function Home() {
           )}
           <button
             type="button"
+            className="kozmo-desktop-only"
             onClick={() => {
               setFriendsFocusDmId(null);
               setShowFriendsModal(true);
@@ -1077,6 +1081,7 @@ export default function Home() {
 
           <button
             type="button"
+            className="kozmo-desktop-only"
             onClick={() => setShowConfessionWall(true)}
             style={{
               backgroundColor: 'rgba(242, 239, 233, 0.04)',
@@ -2956,6 +2961,31 @@ export default function Home() {
           </button>
         </div>
       )}
+      {/* Mobil Native Alt Sekme Çubuğu & Portallar Alt Çekmecesi (Yalnızca <= 768px) */}
+      <MobileBottomNav
+        isLoggedIn={Boolean(currentUser)}
+        username={currentUser?.username}
+        pendingFriendCount={pendingFriendCount}
+        activeView={result ? 'result' : testType ? 'quiz' : 'home'}
+        soundEnabled={soundEnabled}
+        onGoHome={() => {
+          setTestType(null);
+          setResult(null);
+          setDuoResult(null);
+          setSocialStep('none');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenPortal={(kind) => setActivePortalIntro(kind)}
+        onOpenConfessions={() => setShowConfessionWall(true)}
+        onOpenFriends={() => {
+          setFriendsFocusDmId(null);
+          setShowFriendsModal(true);
+        }}
+        onOpenProfileOrAuth={() => {
+          if (currentUser) setShowProfile(true);
+          else setShowAuth(true);
+        }}
+      />
     </div>
   );
 }

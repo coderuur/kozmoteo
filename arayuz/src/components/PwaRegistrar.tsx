@@ -110,15 +110,7 @@ export const PwaRegistrar: React.FC = () => {
   if (!deferredPrompt && !isIosSafari) return null;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        bottom: '16px',
-        left: '16px',
-        zIndex: 90,
-        maxWidth: 'calc(100vw - 32px)',
-      }}
-    >
+    <div className="kozmo-pwa-install-wrap">
       {showIosGuide && (
         <div
           style={{
