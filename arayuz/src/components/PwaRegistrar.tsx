@@ -17,8 +17,6 @@ export const PwaRegistrar: React.FC = () => {
   const [dismissed, setDismissed] = useState(true);
   const [isStandalone, setIsStandalone] = useState(false);
   const [installing, setInstalling] = useState(false);
-  const [isFadingOut, setIsFadingOut] = useState(false);
-  const [autoHidden, setAutoHidden] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -78,26 +76,6 @@ export const PwaRegistrar: React.FC = () => {
     };
   }, []);
 
-  // Kurulum pop-up'ı göründükten 2 saniye sonra yumuşak şekilde kaybolur (kullanıcı dokunmadıysa)
-  useEffect(() => {
-    if (isStandalone || dismissed || autoHidden) return;
-    if (!deferredPrompt && !isIosSafari) return;
-    if (showIosGuide || installing) return;
-
-    const fadeTimer = window.setTimeout(() => {
-      setIsFadingOut(true);
-    }, 2000);
-
-    const hideTimer = window.setTimeout(() => {
-      setAutoHidden(true);
-    }, 2320);
-
-    return () => {
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(hideTimer);
-    };
-  }, [isStandalone, dismissed, autoHidden, deferredPrompt, isIosSafari, showIosGuide, installing]);
-
   const handleDismiss = () => {
     setDismissed(true);
     setShowIosGuide(false);
@@ -128,19 +106,11 @@ export const PwaRegistrar: React.FC = () => {
     }
   };
 
-  if (isStandalone || dismissed || autoHidden) return null;
+  if (isStandalone || dismissed) return null;
   if (!deferredPrompt && !isIosSafari) return null;
 
   return (
-    <div
-      className="kozmo-pwa-install-wrap"
-      style={{
-        opacity: isFadingOut ? 0 : 1,
-        transform: isFadingOut ? 'translateY(10px)' : 'translateY(0)',
-        transition: 'opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
-        pointerEvents: isFadingOut ? 'none' : 'auto',
-      }}
-    >
+    <div className="kozmo-pwa-install-wrap">
       {showIosGuide && (
         <div
           style={{

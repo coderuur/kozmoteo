@@ -142,6 +142,7 @@ export default function Home() {
 
   // Test Ortası Sinyali (Test yarıda bırakılmasın diye nazik işaret)
   const [midTestSignal, setMidTestSignal] = useState<string | null>(null);
+  const [midSignalFading, setMidSignalFading] = useState(false);
   const [hasShownMidSignal, setHasShownMidSignal] = useState(false);
 
   // Gece 03:00 Modu & Kendine Mektup Kapsülü
@@ -452,10 +453,26 @@ export default function Home() {
       ].sort((a, b) => b.val - a.val);
       setHasShownMidSignal(true);
       setMidTestSignal(dims[0].msg);
-      const t = setTimeout(() => setMidTestSignal(null), 5500);
-      return () => clearTimeout(t);
     }
   }, [testType, result, currentStep, currentQuestions.length, hasShownMidSignal, vector, categoryMap]);
+
+  // Test Ortası Sinyali: göründükten 2 saniye sonra yumuşakça kaybolur
+  useEffect(() => {
+    if (!midTestSignal) {
+      setMidSignalFading(false);
+      return;
+    }
+    setMidSignalFading(false);
+    const fadeTimer = window.setTimeout(() => setMidSignalFading(true), 2000);
+    const clearTimer = window.setTimeout(() => {
+      setMidTestSignal(null);
+      setMidSignalFading(false);
+    }, 2300);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [midTestSignal]);
 
   // En çok yankılanan fısıltıyı sunucudan canlı çek (ilk açılışta ve Fısıltılar kapandığında güncellenir)
   useEffect(() => {
@@ -2934,7 +2951,10 @@ export default function Home() {
           position: 'fixed',
           bottom: '22px',
           left: '50%',
-          transform: 'translateX(-50%)',
+          transform: midSignalFading ? 'translate(-50%, 10px)' : 'translate(-50%, 0)',
+          opacity: midSignalFading ? 0 : 1,
+          transition: 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+          pointerEvents: midSignalFading ? 'none' : 'auto',
           maxWidth: '92vw',
           width: '460px',
           backgroundColor: '#12111a',
