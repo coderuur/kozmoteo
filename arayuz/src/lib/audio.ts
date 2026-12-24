@@ -146,6 +146,8 @@ interface AmbientEngine {
 
 let activeAmbient: AmbientEngine | null = null;
 let ambientDesired = false;
+let pausedForRecording = false;
+let wasAmbientActiveBeforeRecording = false;
 
 /** Gerçekçi 3.2 saniyelik stereo katedral / gözlemevi yankı (impulse response) üretir */
 const createCathedralImpulse = (ctx: AudioContext, seconds = 3.2, decay = 2.7): AudioBuffer => {
@@ -327,6 +329,7 @@ const scheduleHarpPluck = (
 export const startCosmicAmbient = (targetVolume = DEFAULT_AMBIENT_VOLUME): boolean => {
   if (typeof window === 'undefined') return false;
   ambientDesired = true;
+  if (pausedForRecording) return false;
 
   const ctx = getAudioContext();
   if (!ctx) return false;
@@ -514,6 +517,7 @@ export const startCosmicAmbient = (targetVolume = DEFAULT_AMBIENT_VOLUME): boole
 
 export const unlockAmbientAudio = async (targetVolume = DEFAULT_AMBIENT_VOLUME): Promise<boolean> => {
   ambientDesired = true;
+  if (pausedForRecording) return false;
   const ctx = getAudioContext();
   if (!ctx) return false;
 
@@ -525,8 +529,32 @@ export const unlockAmbientAudio = async (targetVolume = DEFAULT_AMBIENT_VOLUME):
     }
   }
 
-  if (!ambientDesired) return false;
+  if (!ambientDesired || pausedForRecording) return false;
   return startCosmicAmbient(targetVolume);
+};
+
+/** Ses kaydı başlarken arka plan müziğini anında susturur ve AudioContext'i serbest bırakır */
+export const pauseCosmicAmbientForRecording = (): void => {
+  if (typeof window === 'undefined') return;
+  if (!pausedForRecording) {
+    wasAmbientActiveBeforeRecording = Boolean(activeAmbient || ambientDesired);
+  }
+  pausedForRecording = true;
+  stopCosmicAmbient();
+  if (sharedCtx && sharedCtx.state === 'running') {
+    sharedCtx.suspend().catch(() => {});
+  }
+};
+
+/** Ses kaydı bitince (önceden çalıyorsa) arka plan müziğini yumuşakça geri açar */
+export const resumeCosmicAmbientAfterRecording = (): void => {
+  if (typeof window === 'undefined') return;
+  const shouldResume = wasAmbientActiveBeforeRecording;
+  pausedForRecording = false;
+  wasAmbientActiveBeforeRecording = false;
+  if (shouldResume) {
+    unlockAmbientAudio(DEFAULT_AMBIENT_VOLUME).catch(() => {});
+  }
 };
 
 export const stopCosmicAmbient = (): void => {

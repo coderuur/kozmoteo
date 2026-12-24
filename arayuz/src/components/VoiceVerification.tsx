@@ -2,7 +2,11 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { getApiUrl } from '../lib/api';
-import { playTone, playCosmicChime } from '../lib/audio';
+import {
+  playCosmicChime,
+  pauseCosmicAmbientForRecording,
+  resumeCosmicAmbientAfterRecording,
+} from '../lib/audio';
 
 interface VoiceVerificationProps {
   userGender: 'male' | 'female';
@@ -80,10 +84,16 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [micLevel, setMicLevel] = useState(0);
-  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'recording' | 'verifying' | 'verified' | 'error'>('idle');
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'requesting' | 'recording' | 'verifying' | 'verified' | 'error'>('idle');
   const [voiceMessage, setVoiceMessage] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const pcmChunksRef = useRef<Float32Array[]>([]);
+  const pcmSampleRateRef = useRef<number>(48000);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const silentGainRef = useRef<GainNode | null>(null);
+  const usingPcmFallbackRef = useRef<boolean>(false);
   const meterRafRef = useRef<number | null>(null);
   const meterCtxRef = useRef<AudioContext | null>(null);
 
@@ -112,6 +122,19 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
       cancelAnimationFrame(meterRafRef.current);
       meterRafRef.current = null;
     }
+    if (processorRef.current) {
+      try {
+        processorRef.current.onaudioprocess = null;
+        processorRef.current.disconnect();
+      } catch {}
+      processorRef.current = null;
+    }
+    if (silentGainRef.current) {
+      try {
+        silentGainRef.current.disconnect();
+      } catch {}
+      silentGainRef.current = null;
+    }
     if (meterCtxRef.current) {
       meterCtxRef.current.close().catch(() => {});
       meterCtxRef.current = null;
@@ -119,28 +142,118 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
     setMicLevel(0);
   };
 
+  const stopStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  };
+
   useEffect(() => {
-    return () => stopMeter();
+    return () => {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        try {
+          mediaRecorderRef.current.ondataavailable = null;
+          mediaRecorderRef.current.onstop = null;
+          mediaRecorderRef.current.onerror = null;
+          mediaRecorderRef.current.stop();
+        } catch {}
+      }
+      stopMeter();
+      stopStream();
+      resumeCosmicAmbientAfterRecording();
+    };
   }, []);
 
+  const buildPcmWavFromCapturedChunks = (): { blob: Blob; filename: string } | null => {
+    const chunks = pcmChunksRef.current;
+    if (!chunks.length) return null;
+    let totalLen = 0;
+    for (let i = 0; i < chunks.length; i++) totalLen += chunks[i].length;
+    if (totalLen === 0) return null;
+    const merged = new Float32Array(totalLen);
+    let offset = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      merged.set(chunks[i], offset);
+      offset += chunks[i].length;
+    }
+    return {
+      blob: encodeMonoWav(merged, pcmSampleRateRef.current || 48000),
+      filename: 'ses_kaydi.wav',
+    };
+  };
+
   const startRecording = async () => {
+    if (isRecording || voiceStatus === 'requesting' || voiceStatus === 'verifying') return;
+
+    // 1. Önce arka plan müziğini anında sustur (hem mikrofona karışmasın hem ses oturumunu kilitlemesin)
+    pauseCosmicAmbientForRecording();
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      resumeCosmicAmbientAfterRecording();
+      setVoiceStatus('error');
+      setVoiceMessage('Bu tarayıcıda mikrofon kaydı desteklenmiyor. Lütfen Chrome, Safari veya Firefox üzerinden HTTPS ile aç.');
+      return;
+    }
+
     try {
-      setVoiceStatus('recording');
-      setVoiceMessage('Mikrofon aktif. Lütfen aşağıdaki dinamik doğrulama cümlesini netçe oku:');
+      setVoiceStatus('requesting');
+      setVoiceMessage('Mikrofon izni bekleniyor...');
       audioChunksRef.current = [];
+      pcmChunksRef.current = [];
+      usingPcmFallbackRef.current = false;
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      // Canlı ses seviyesi göstergesi
+      let stream: MediaStream;
       try {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      streamRef.current = stream;
+
+      // 2. Canlı ses seviyesi göstergesi + doğrudan ham PCM yedek yakalama
+      let pcmCaptureReady = false;
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (AudioCtx) {
           const ctx = new AudioCtx();
           meterCtxRef.current = ctx;
+          pcmSampleRateRef.current = ctx.sampleRate || 48000;
+          if (ctx.state === 'suspended') {
+            await ctx.resume().catch(() => {});
+          }
           const src = ctx.createMediaStreamSource(stream);
           const analyser = ctx.createAnalyser();
           analyser.fftSize = 256;
           src.connect(analyser);
+
+          // Ham mono PCM örneklerini sessizce topla (MediaRecorder desteklenmezse veya boş dönerse birebir WAV üretir)
+          if (typeof ctx.createScriptProcessor === 'function') {
+            const processor = ctx.createScriptProcessor(4096, 1, 1);
+            const silentGain = ctx.createGain();
+            silentGain.gain.value = 0;
+            processor.onaudioprocess = (ev) => {
+              const input = ev.inputBuffer.getChannelData(0);
+              if (input && input.length > 0) {
+                pcmChunksRef.current.push(new Float32Array(input));
+              }
+            };
+            src.connect(processor);
+            processor.connect(silentGain);
+            silentGain.connect(ctx.destination);
+            processorRef.current = processor;
+            silentGainRef.current = silentGain;
+            pcmCaptureReady = true;
+          }
+
           const data = new Uint8Array(analyser.frequencyBinCount);
           const updateMeter = () => {
             analyser.getByteTimeDomainData(data);
@@ -157,45 +270,133 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
         }
       } catch {}
 
-      const preferredMime =
-        typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-          ? 'audio/webm;codecs=opus'
-          : typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/mp4')
-            ? 'audio/mp4'
-            : '';
+      // 3. MediaRecorder başlat (desteklenmezse veya hata verirse saf Web Audio PCM moduna düş)
+      let recorderStarted = false;
+      if (typeof MediaRecorder !== 'undefined') {
+        const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        let chosenMime = '';
+        if (typeof MediaRecorder.isTypeSupported === 'function') {
+          chosenMime = mimeCandidates.find((m) => {
+            try {
+              return MediaRecorder.isTypeSupported(m);
+            } catch {
+              return false;
+            }
+          }) || '';
+        }
 
-      const recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
-      mediaRecorderRef.current = recorder;
+        let recorder: MediaRecorder | null = null;
+        try {
+          recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        } catch {
+          try {
+            recorder = new MediaRecorder(stream);
+          } catch {
+            recorder = null;
+          }
+        }
 
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) audioChunksRef.current.push(e.data);
-      };
+        if (recorder) {
+          mediaRecorderRef.current = recorder;
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunksRef.current.push(e.data);
+          };
+          recorder.onerror = () => {
+            // MediaRecorder hata verirse PCM yedek akışı devrede kalır
+            usingPcmFallbackRef.current = true;
+          };
+          recorder.onstop = async () => {
+            const pcmBackup = buildPcmWavFromCapturedChunks();
+            stopMeter();
+            stopStream();
+            resumeCosmicAmbientAfterRecording();
 
-      recorder.onstop = async () => {
-        stopMeter();
-        stream.getTracks().forEach((t) => t.stop());
-        const rawBlob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
-        const prepared = await convertBlobToPcmWav(rawBlob);
-        await sendVoiceToBackend(prepared.blob, prepared.filename);
-      };
+            if (!usingPcmFallbackRef.current && audioChunksRef.current.length > 0) {
+              const rawBlob = new Blob(audioChunksRef.current, { type: recorder?.mimeType || chosenMime || 'audio/webm' });
+              if (rawBlob.size > 0) {
+                const prepared = await convertBlobToPcmWav(rawBlob);
+                await sendVoiceToBackend(prepared.blob, prepared.filename);
+                return;
+              }
+            }
 
-      recorder.start();
+            if (pcmBackup) {
+              await sendVoiceToBackend(pcmBackup.blob, pcmBackup.filename);
+            } else {
+              setVoiceStatus('error');
+              setVoiceMessage('Ses verisi yakalanamadı. Lütfen mikrofona yaklaşarak tekrar dene.');
+            }
+          };
+
+          try {
+            recorder.start(250);
+            recorderStarted = true;
+          } catch {
+            try {
+              recorder.start();
+              recorderStarted = true;
+            } catch {
+              mediaRecorderRef.current = null;
+              recorderStarted = false;
+            }
+          }
+        }
+      }
+
+      if (!recorderStarted) {
+        if (!pcmCaptureReady) {
+          throw new Error('recorder_unavailable');
+        }
+        usingPcmFallbackRef.current = true;
+      }
+
       setIsRecording(true);
-      playTone(440, 'triangle', 0.35, soundEnabled);
+      setVoiceStatus('recording');
+      setVoiceMessage('Mikrofon aktif (arka plan müziği susturuldu). Lütfen aşağıdaki cümleyi netçe oku:');
     } catch (err) {
       console.error(err);
       stopMeter();
+      stopStream();
+      resumeCosmicAmbientAfterRecording();
+      setIsRecording(false);
       setVoiceStatus('error');
-      setVoiceMessage('Mikrofon izni alınamadı. Tarayıcı adres çubuğundan mikrofon izni verip tekrar dene.');
+      const errName = (err as { name?: string })?.name || '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        setVoiceMessage('Mikrofon izni reddedildi. Tarayıcı adres çubuğundan mikrofon izni verip tekrar dene.');
+      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        setVoiceMessage('Cihazda kullanılabilir mikrofon bulunamadı. Mikrofon bağlantını kontrol edip tekrar dene.');
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+        setVoiceMessage('Mikrofon şu an başka bir uygulama tarafından kullanılıyor. Kapatıp tekrar dene.');
+      } else {
+        setVoiceMessage('Mikrofon başlatılamadı. Tarayıcı izinlerini kontrol edip tekrar dene.');
+      }
     }
   };
 
-  const stopRecording = () => {
+  const stopRecording = async () => {
+    if (!isRecording) return;
+    setIsRecording(false);
+    setVoiceStatus('verifying');
+    setVoiceMessage('Temel frekans (F0) ve canlılık spektrumu analiz ediliyor...');
+
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-      setVoiceStatus('verifying');
-      setVoiceMessage('Temel frekans (F0) ve canlılık spektrumu analiz ediliyor...');
+      try {
+        mediaRecorderRef.current.stop();
+        return;
+      } catch {
+        // Aşağıdaki PCM yedek yoluna düş
+      }
+    }
+
+    const pcmBackup = buildPcmWavFromCapturedChunks();
+    stopMeter();
+    stopStream();
+    resumeCosmicAmbientAfterRecording();
+    if (pcmBackup) {
+      await sendVoiceToBackend(pcmBackup.blob, pcmBackup.filename);
+    } else {
+      setVoiceStatus('error');
+      setVoiceMessage('Ses kaydı alınamadı. Lütfen en az 2 saniye okuyarak tekrar dene.');
     }
   };
 
@@ -261,10 +462,14 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
               <button
                 type="button"
                 onClick={startRecording}
-                disabled={voiceStatus === 'verifying'}
-                style={{ padding: '12px 24px', backgroundColor: '#d6b46c', color: '#09080d', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: voiceStatus === 'verifying' ? 'wait' : 'pointer', fontSize: '13.5px' }}
+                disabled={voiceStatus === 'verifying' || voiceStatus === 'requesting'}
+                style={{ padding: '12px 24px', backgroundColor: '#d6b46c', color: '#09080d', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: voiceStatus === 'verifying' || voiceStatus === 'requesting' ? 'wait' : 'pointer', fontSize: '13.5px' }}
               >
-                {voiceStatus === 'verifying' ? 'Analiz Ediliyor...' : 'Kaydı Başlat ve Oku'}
+                {voiceStatus === 'verifying'
+                  ? 'Analiz Ediliyor...'
+                  : voiceStatus === 'requesting'
+                    ? 'Mikrofon Açılıyor...'
+                    : 'Kaydı Başlat ve Oku'}
               </button>
             </div>
           ) : (
