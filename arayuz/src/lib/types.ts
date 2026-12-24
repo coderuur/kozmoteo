@@ -49,7 +49,6 @@ export interface MatchSessionData {
   compatibility: number;
   similarity_percentage?: number;
   greeting: string;
-  intent?: string;
   match_type?: string;
   is_real_user?: boolean;
 }
