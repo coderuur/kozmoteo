@@ -146,10 +146,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             >
               <span style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span className="kozmo-serif" style={{ fontSize: '14px', color: '#ead29c', fontWeight: 600 }}>
-                  Kozmos Stack · Mini Oyun
+                  Kozmos Stack
                 </span>
                 <span style={{ fontSize: '11px', color: '#9e99a8' }}>
-                  Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?
+                  Biraz mola ver, bakalım kozmik kuleni kurabilecek misin?
                 </span>
               </span>
               <span style={{ fontSize: '11px', color: '#ead29c', fontWeight: 600, whiteSpace: 'nowrap' }}>

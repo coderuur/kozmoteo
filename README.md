@@ -126,7 +126,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.9.1-kozmos-stack-banner-copy`** | Kozmos Stack mini oyun yönlendirme şeridinin ve mobil Portallar alt metninin davet metni güncellendi (*"Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?"*) |
+| **`v2.9.2-kozmos-stack-natural-copy`** | Kozmos Stack yönlendirme başlığı ve alt metnindeki çizgiler kaldırılarak daha doğal ifadeye (*"Biraz mola ver, bakalım kozmik kuleni kurabilecek misin?"*) geçildi |
+| `v2.9.1-kozmos-stack-banner-copy` | Kozmos Stack mini oyun yönlendirme şeridinin ve mobil Portallar alt metninin davet metni güncellendi (*"Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?"*) |
 | `v2.9.0-hinge-style-anon-dating-hub` | Anonim Ağ tamamen Hinge mimarisiyle yenilendi: 3 adımlı F0 ses onaylı kart kurulumu, 4 sekmeli tam ekran uygulama (`Keşfet · Beğenenler · Eşleşmeler · Kartım`), soru kartına özel ♥ + açılış notu + günlük Kozmik Yıldız (Rose), `↺ Geri Al`, `Sıra Sende / Karşı Tarafta` kutusu ve HMAC/Bearer IDOR korumalı `/api/hinge/*` motoru eklendi |
 | `v2.8.6-kozmos-stack-game-banner` | Ana ekran, sonuç alt bilgisi ve mobil Portallar çekmecesine [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D izometrik mini oyununu denemek için editoryal yönlendirme şeridi eklendi |
 | `v2.8.5-voice-recorder-fallback-and-music-mute` | Ses kaydı başladığında arka plan müziği (Kozmos Noktürn) anında susturulur ve kayıt bitince geri açılır; `MediaRecorder` + saf Web Audio PCM çift motorlu kayıt yedeklemesi, `requesting` durumu ve net mikrofon hata yönlendirmeleri eklendi |

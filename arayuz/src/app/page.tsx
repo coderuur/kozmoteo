@@ -2451,10 +2451,10 @@ export default function Home() {
                 </span>
                 <span className="kozmo-stack-banner-copy">
                   <span className="kozmo-serif kozmo-stack-banner-title">
-                    Kozmos Stack · Mini Oyunumuzu Dene
+                    Kozmos Stack
                   </span>
                   <span className="kozmo-stack-banner-sub">
-                    Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?
+                    Biraz mola ver, bakalım kozmik kuleni kurabilecek misin?
                   </span>
                 </span>
               </div>
