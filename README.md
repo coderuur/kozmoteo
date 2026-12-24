@@ -56,6 +56,7 @@
 - **✨ Unslop & Hallmark Editoryal Arayüz:** Bulanık renk parlamalarından arındırılmış sessiz koyu çerçeveler, 4px ızgara ritmi, `overflow-x: clip`, `:focus-visible` klavye odak halkası ve saf ince çizgili portal illüstrasyonları.
 - **🎵 Kozmos Noktürn (Telifsiz):** Web Audio API ile gerçek zamanlı sentezlenen katedral yankılı çello, arp ve piyano ambiyans müziği.
 - **📸 Story Paylaşım Kartı & İkili Uyum (Duo Match):** 1080×1920 dikey paylaşım PNG'si ve iki kişinin felsefi uyum/çatışma raporu.
+- **🎮 Kozmos Stack Mini Oyun Bağlantısı:** Ana menü, sonuç alt bilgisi ve mobil Portallar çekmecesinde [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D izometrik kule mini oyununa güvenli (`rel="noopener noreferrer"`) editoryal yönlendirme şeridi.
 
 ---
 
@@ -120,7 +121,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.8.5-voice-recorder-fallback-and-music-mute`** | Ses kaydı başladığında arka plan müziği (Kozmos Noktürn) anında susturulur ve kayıt bitince geri açılır; `MediaRecorder` + saf Web Audio PCM çift motorlu kayıt yedeklemesi, `requesting` durumu ve net mikrofon hata yönlendirmeleri eklendi |
+| **`v2.8.6-kozmos-stack-game-banner`** | Ana ekran, sonuç alt bilgisi ve mobil Portallar çekmecesine [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D izometrik mini oyununu denemek için editoryal yönlendirme şeridi eklendi |
+| `v2.8.5-voice-recorder-fallback-and-music-mute` | Ses kaydı başladığında arka plan müziği (Kozmos Noktürn) anında susturulur ve kayıt bitince geri açılır; `MediaRecorder` + saf Web Audio PCM çift motorlu kayıt yedeklemesi, `requesting` durumu ve net mikrofon hata yönlendirmeleri eklendi |
 | `v2.8.4-voice-f0-yin-gender-fix` | Ses doğrulama F0 motoru 65–900 Hz bant geçiren filtreli YIN (CMNDF) + 2. harmonik korumasına yükseltildi; erkek/kadın geçiş bölgesi etiket tutarsızlığı giderildi ve seçilen profil/değiştir rozeti eklendi |
 | `v2.8.3-mid-test-signal-2s-autohide` | Test ortası anlık zihin sinyali pop-up'ındaki zamanlayıcı iptal hatası giderildi; 2 saniye sonra yumuşak geçişle otomatik gizlenecek şekilde düzeltildi ve PWA kurulum çubuğu tıklanabilir bırakıldı |
 | `v2.8.2-pwa-popup-2s-autohide` | PWA kurulum pop-up'ı 2 saniyelik otomatik gizleme denemesi (sonraki sürümde test sinyaline taşındı) |

@@ -2390,6 +2390,35 @@ export default function Home() {
                 </div>
               </button>
             )}
+
+            {/* Kozmos Stack — Mini Oyun Daveti */}
+            <a
+              href="https://coderuur.github.io/kozmos-stack/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kozmo-stack-banner"
+              onClick={() => playTone(520, 'sine', 0.12, soundEnabled)}
+              aria-label="Kozmos Stack mini oyununu yeni sekmede aç"
+            >
+              <div className="kozmo-stack-banner-left">
+                <span className="kozmo-stack-banner-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <polygon points="16,18 26,23 16,28 6,23" fill="#171424" stroke="rgba(214, 180, 108, 0.52)" strokeWidth="1.2" strokeLinejoin="round" />
+                    <polygon points="16,12 24.5,16.2 16,20.5 7.5,16.2" fill="#1c1829" stroke="rgba(234, 210, 156, 0.78)" strokeWidth="1.2" strokeLinejoin="round" />
+                    <polygon points="16,5 23,8.5 16,12 9,8.5" fill="rgba(214, 180, 108, 0.22)" stroke="#ead29c" strokeWidth="1.3" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className="kozmo-stack-banner-copy">
+                  <span className="kozmo-serif kozmo-stack-banner-title">
+                    Kozmos Stack · Mini Oyunumuzu Dene
+                  </span>
+                  <span className="kozmo-stack-banner-sub">
+                    Kısa bir mola ver — 2.5D kozmik kuleyi dengede tut
+                  </span>
+                </span>
+              </div>
+              <span className="kozmo-stack-banner-cta">Oyna ↗</span>
+            </a>
           </div>
         ) : null}
 
@@ -2657,9 +2686,13 @@ export default function Home() {
             <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px 0', letterSpacing: '1px' }}>
               ✦ KOZMOS · Bilinçaltı Felsefi Harita Platformu
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>
               <a href="https://kozmoss.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
                 kozmoss.vercel.app
+              </a>
+              <span aria-hidden="true" style={{ opacity: 0.4 }}>·</span>
+              <a href="https://coderuur.github.io/kozmos-stack/" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
+                Kozmos Stack Mini Oyun ↗
               </a>
             </div>
             <button

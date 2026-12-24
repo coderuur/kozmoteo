@@ -122,6 +122,40 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 </button>
               ))}
             </div>
+            <a
+              href="https://coderuur.github.io/kozmos-stack/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                playTone(520, 'sine', 0.12, soundEnabled);
+                setPortalSheetOpen(false);
+              }}
+              style={{
+                marginTop: '10px',
+                padding: '11px 14px',
+                borderRadius: '12px',
+                backgroundColor: '#161421',
+                border: '1px solid rgba(214, 180, 108, 0.28)',
+                color: '#f2efe9',
+                textDecoration: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}
+            >
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                <span className="kozmo-serif" style={{ fontSize: '14px', color: '#ead29c', fontWeight: 600 }}>
+                  Kozmos Stack · Mini Oyun
+                </span>
+                <span style={{ fontSize: '11px', color: '#9e99a8' }}>
+                  2.5D kozmik kule oyunumuzu dene
+                </span>
+              </span>
+              <span style={{ fontSize: '11px', color: '#ead29c', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                Oyna ↗
+              </span>
+            </a>
           </div>
         </div>
       )}
