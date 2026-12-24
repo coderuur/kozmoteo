@@ -149,7 +149,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   Kozmos Stack · Mini Oyun
                 </span>
                 <span style={{ fontSize: '11px', color: '#9e99a8' }}>
-                  2.5D kozmik kule oyunumuzu dene
+                  Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?
                 </span>
               </span>
               <span style={{ fontSize: '11px', color: '#ead29c', fontWeight: 600, whiteSpace: 'nowrap' }}>
