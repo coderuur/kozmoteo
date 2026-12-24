@@ -120,7 +120,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.8.1-native-mobile-app-shell`** | Mobil uygulama kabuğu: 5 sekmeli alt gezinme çubuğu + Portallar alt çekmecesi (`MobileBottomNav`), tek satırlı sade mobil üst bar, iOS/Android çentik & alt çubuk `safe-area-inset` uyumu, iOS input auto-zoom engellemesi ve PWA standalone `overscroll` koruması eklendi |
+| **`v2.8.2-pwa-popup-2s-autohide`** | PWA kurulum pop-up'ı göründükten 2 saniye sonra yumuşak animasyonla otomatik kaybolacak şekilde güncellendi |
+| `v2.8.1-native-mobile-app-shell` | Mobil uygulama kabuğu: 5 sekmeli alt gezinme çubuğu + Portallar alt çekmecesi (`MobileBottomNav`), tek satırlı sade mobil üst bar, iOS/Android çentik & alt çubuk `safe-area-inset` uyumu, iOS input auto-zoom engellemesi ve PWA standalone `overscroll` koruması eklendi |
 | `v2.8.0-pwa-installable-app` | Tam kapsamlı PWA desteği eklendi: `manifest.ts` (`/manifest.webmanifest`), 192/512/Apple ikonları, API/oturum verilerini asla önbelleklemeyen güvenli `public/sw.js` Service Worker, `offline.html` ve Android/Desktop/iOS kurulum çubuğu (`PwaRegistrar`) |
 | `v2.7.1-remove-hero-5d-figure` | Ana menü üstündeki 5 boyutlu izometrik harita figürü kaldırılarak başlık alanı sadeleştirildi |
 | `v2.7.0-unslop-hairline-and-tarot-seal` | `Unslop` & `Hallmark` arayüz cilası (portal glow temizliği, sessiz çerçeveler, `:focus-visible`, `overflow-x: clip`, sadeleştirilmiş etiketler), `Hairline` 10 kurallı imlece tepki veren 5 boyutlu izometrik ana ekran figürü (`HairlineCompassFigure`) ve Tarot kart seçiminden sonra kadife masaya mühürlenme ara animasyonu eklendi |
