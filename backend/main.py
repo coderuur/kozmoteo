@@ -760,6 +760,7 @@ def calculate_true_similarity(v1: list[float], v2: list[float]) -> float:
     return float(max(0.0, 1.0 - (0.6 * rmse + 0.4 * mae)))
 
 import hashlib
+import hmac
 import secrets
 
 # KIMLIK DOGRULAMA & GUVERLIK YARDIMCILARI
@@ -5116,6 +5117,1311 @@ async def read_coffee_fortune(
         "uploaded_angles": uploaded_angles_summary,
         "focus_label": focus_label,
     }
+
+
+# ==============================================================================
+# KOZMOS HINGE TARZI ANONİM FLÖRT & FELSEFİ EŞLEŞME MOTORU
+# ==============================================================================
+
+_HINGE_SIGNING_KEY = hashlib.sha256(
+    (os.getenv("SECRET_KEY") or os.getenv("DATABASE_URL") or "kozmos-hinge-signing-v1").encode("utf-8")
+).digest()
+
+HINGE_DIM_NAMES = [
+    "Tektanrıcılık",
+    "Ritüelizm",
+    "Ölüm Sonrası",
+    "Dogma & Özgürlük",
+    "Doğa Bütünlüğü",
+]
+
+HINGE_CURATED_PROFILES = [
+    {
+        "actor_handle": "persona_defne_109",
+        "anon_alias": "Anonim Yolcu #109",
+        "gender": "female",
+        "target_gender": "any",
+        "intent": "flirt",
+        "city": "İstanbul",
+        "age_band": "23-27",
+        "archetype": "SARSILMAZ İRADE",
+        "belief_name": "Stoacılık / Rasyonel İrade",
+        "vector": [0.42, 0.25, 0.34, 0.22, 0.64],
+        "prompts": [
+            {
+                "prompt_id": "night_3am",
+                "question": "Gece 03:00'te aklımdan çıkmayan soru...",
+                "answer": "Kontrol edemediğim şeylere üzülmeyi ne zaman gerçekten bırakacağım ve o gün geldiğinde hâlâ aynı kişi mi olacağım?",
+            },
+            {
+                "prompt_id": "first_coffee",
+                "question": "İlk kahvede sana soracağım ilk derin soru...",
+                "answer": "Hayatında seni en çok değiştiren şey bir zafer miydi, yoksa sessizce kabullendiğin bir yenilgi mi?",
+            },
+            {
+                "prompt_id": "green_flag",
+                "question": "Bende anında kalp eriten yeşil bayrak...",
+                "answer": "Yanıldığını fark ettiğinde savunmaya geçmeyip 'haklısın, bunu hiç böyle düşünmemiştim' diyebilmek.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_kerem_482",
+        "anon_alias": "Anonim Yolcu #482",
+        "gender": "male",
+        "target_gender": "any",
+        "intent": "flirt",
+        "city": "İzmir",
+        "age_band": "23-27",
+        "archetype": "AKIŞIN USTASI",
+        "belief_name": "Taoizm / Akış ve Uyum",
+        "vector": [0.24, 0.48, 0.42, 0.35, 0.90],
+        "prompts": [
+            {
+                "prompt_id": "hours_debate",
+                "question": "Birlikte saatlerce konuşabileceğimiz konu...",
+                "answer": "Modern hız çağında yavaş kalabilmenin gerçekten bir isyan olup olmadığı ve denizin neden her derdi küçülttüğü.",
+            },
+            {
+                "prompt_id": "weekend_ritual",
+                "question": "İdeal pazar sabahım şöyle görünür...",
+                "answer": "Telefona dokunmadan uzun bir kahve, arka planda sakin plak sesi ve plansız yürüyüşe çıkmak.",
+            },
+            {
+                "prompt_id": "toxic_trait",
+                "question": "Dürüst olalım, en tatlı kusurum...",
+                "answer": "Bir sohbet fazla yüzeysel kalırsa istemsizce 'peki sence zaman gerçekten akıyor mu?' moduna geçiyorum.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_eylul_771",
+        "anon_alias": "Anonim Yolcu #771",
+        "gender": "female",
+        "target_gender": "any",
+        "intent": "both",
+        "city": "Ankara",
+        "age_band": "23-27",
+        "archetype": "AŞKIN DERVİŞ",
+        "belief_name": "Sufizm / Evrensel Mistisizm",
+        "vector": [0.86, 0.64, 0.80, 0.42, 0.82],
+        "prompts": [
+            {
+                "prompt_id": "universe_rule",
+                "question": "Evrende tek bir kuralı değiştirebilsem...",
+                "answer": "İnsanlar birbirini kırmadan hemen önce karşı tarafın o anki kalp kırıklığını 3 saniyeliğine hissedebilsin isterdim.",
+            },
+            {
+                "prompt_id": "love_language",
+                "question": "Benim için gerçek yakınlık demek...",
+                "answer": "Aynı odada dakikalarca hiç konuşmadan oturup yine de garip hissetmemek, sessizliği paylaşabilmek.",
+            },
+            {
+                "prompt_id": "book_soul",
+                "question": "Beni anlamak istiyorsan mutlaka bilmen gereken...",
+                "answer": "Sert görünsem de içimde çok kolay duygulanan, gece gökyüzüne bakıp notlar alan eski bir ruh taşıyorum.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_emir_334",
+        "anon_alias": "Anonim Yolcu #334",
+        "gender": "male",
+        "target_gender": "any",
+        "intent": "both",
+        "city": "İstanbul",
+        "age_band": "28-34",
+        "archetype": "KOZMİK RUH",
+        "belief_name": "Panteizm / Kozmik Birlik",
+        "vector": [0.68, 0.34, 0.56, 0.24, 0.92],
+        "prompts": [
+            {
+                "prompt_id": "night_3am",
+                "question": "Gece 03:00'te aklımdan çıkmayan soru...",
+                "answer": "Yıldızların küllerinden oluşmuş bilincin dönüp yine yıldızlara bakıp romantikleşmesi evrenin en güzel şakası değil mi?",
+            },
+            {
+                "prompt_id": "first_coffee",
+                "question": "İlk kahvede sana soracağım ilk derin soru...",
+                "answer": "Şu anki hayatını dışarıdan bir film gibi izlesen, başrol oyuncusuna kulağına eğilip ne fısıldardın?",
+            },
+            {
+                "prompt_id": "non_negotiable",
+                "question": "İlişkide asla taviz vermeyeceğim tek şey...",
+                "answer": "Nezaket ve merak. Bir insan hem kibar hem de dünyaya karşı meraklıysa geri kalan her şey öğrenilir.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_selin_205",
+        "anon_alias": "Anonim Yolcu #205",
+        "gender": "female",
+        "target_gender": "any",
+        "intent": "flirt",
+        "city": "İzmir",
+        "age_band": "18-22",
+        "archetype": "IŞIĞIN SAVAŞÇISI",
+        "belief_name": "Kozmik İyimserlik / Evrimsel Bilinç",
+        "vector": [0.74, 0.72, 0.68, 0.52, 0.60],
+        "prompts": [
+            {
+                "prompt_id": "green_flag",
+                "question": "Bende anında kalp eriten yeşil bayrak...",
+                "answer": "Küçük detayları hatırlamak; geçen hafta sevdiğimi söylediğim kahveyi ya da şarkıyı aklında tutmak.",
+            },
+            {
+                "prompt_id": "hours_debate",
+                "question": "Birlikte saatlerce konuşabileceğimiz konu...",
+                "answer": "Rüyaların bilinçaltından gelen gerçek mektuplar olup olmadığı, sinema teorileri ve paralel evrenler.",
+            },
+            {
+                "prompt_id": "first_date",
+                "question": "İkimiz için harika bir ilk buluşma fikri...",
+                "answer": "Gün batımında sahilde yürüyüp sonra küçük bir kitapçıda birbirimize gözü kapalı birer kitap seçmek.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_kaan_612",
+        "anon_alias": "Anonim Yolcu #612",
+        "gender": "male",
+        "target_gender": "any",
+        "intent": "friend",
+        "city": "Ankara",
+        "age_band": "23-27",
+        "archetype": "ŞÜPHECİ GÖZLEMCİ",
+        "belief_name": "Agnostisizm",
+        "vector": [0.30, 0.18, 0.26, 0.12, 0.44],
+        "prompts": [
+            {
+                "prompt_id": "unpopular_opinion",
+                "question": "Çoğunluğun katılmadığı ama savunduğum fikir...",
+                "answer": "Her şeyin bir cevabı olmak zorunda değil; 'bilmiyorum' diyebilmek sahte kesinlikten bin kat daha dürüst.",
+            },
+            {
+                "prompt_id": "hours_debate",
+                "question": "Birlikte saatlerce konuşabileceğimiz konu...",
+                "answer": "Yapay zekâ bir gün gerçekten bilinç kazanır mı, yoksa insan bilinci de zaten biyolojik bir algoritma mı?",
+            },
+            {
+                "prompt_id": "green_flag",
+                "question": "Bende anında kalp eriten yeşil bayrak...",
+                "answer": "Aynı fikirde olmasak bile kahkahayla tartışabilmek ve birbirimizin zekâsına alan açmak.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_lara_518",
+        "anon_alias": "Anonim Yolcu #518",
+        "gender": "female",
+        "target_gender": "any",
+        "intent": "flirt",
+        "city": "Eskişehir",
+        "age_band": "18-22",
+        "archetype": "ÖZGÜR VAROLUŞÇU",
+        "belief_name": "Varoluşçuluk / Radikal Özgürlük",
+        "vector": [0.18, 0.20, 0.22, 0.14, 0.56],
+        "prompts": [
+            {
+                "prompt_id": "book_soul",
+                "question": "Beni anlamak istiyorsan mutlaka bilmen gereken...",
+                "answer": "Hazır kalıpları sevmiyorum; bazen sabaha kadar Camus okuyup ertesi gün anlık kararla şehir değiştirebilirim.",
+            },
+            {
+                "prompt_id": "first_coffee",
+                "question": "İlk kahvede sana soracağım ilk derin soru...",
+                "answer": "Toplumun senden beklediği rolü tamamen çıkarsan geriye nasıl bir sen kalır?",
+            },
+            {
+                "prompt_id": "toxic_trait",
+                "question": "Dürüst olalım, en tatlı kusurum...",
+                "answer": "Mesajlara geç dönüp sonra 4 paragraflık sesli notla tüm haftanın felsefi özetini çıkarmak.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_arda_845",
+        "anon_alias": "Anonim Yolcu #845",
+        "gender": "male",
+        "target_gender": "any",
+        "intent": "flirt",
+        "city": "Antalya",
+        "age_band": "28-34",
+        "archetype": "SESSİZ BİLGE",
+        "belief_name": "Zen Budizmi / Sessiz Farkındalık",
+        "vector": [0.22, 0.70, 0.50, 0.30, 0.86],
+        "prompts": [
+            {
+                "prompt_id": "weekend_ritual",
+                "question": "İdeal pazar sabahım şöyle görünür...",
+                "answer": "Erken saatte sessiz bir koşu, taze demlenmiş filtre kahve ve öğlene kadar tek bir bildirim açmamak.",
+            },
+            {
+                "prompt_id": "love_language",
+                "question": "Benim için gerçek yakınlık demek...",
+                "answer": "Maskesiz konuşabilmek; güçlü görünmeye çalışmadan 'bugün biraz yoruldum' diyebilmek.",
+            },
+            {
+                "prompt_id": "non_negotiable",
+                "question": "İlişkide asla taviz vermeyeceğim tek şey...",
+                "answer": "Açık iletişim ve oyun oynamamak. Netlik benim için en çekici şey.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_miray_927",
+        "anon_alias": "Anonim Yolcu #927",
+        "gender": "female",
+        "target_gender": "any",
+        "intent": "friend",
+        "city": "Bursa",
+        "age_band": "28-34",
+        "archetype": "EZOTERİZM KÂŞİFİ",
+        "belief_name": "Hermetizm / Zihinsel Simya",
+        "vector": [0.58, 0.66, 0.78, 0.36, 0.74],
+        "prompts": [
+            {
+                "prompt_id": "universe_rule",
+                "question": "Evrende tek bir kuralı değiştirebilsem...",
+                "answer": "Eşzamanlılıkların alt yazısı olsun isterdim; bazen hayat çok net bir işaret veriyor ama 2 ay sonra anlıyoruz.",
+            },
+            {
+                "prompt_id": "hours_debate",
+                "question": "Birlikte saatlerce konuşabileceğimiz konu...",
+                "answer": "Jung'un gölge arketipi, sembolizm, tarot arketipleri ve antik uygarlıkların zihin haritaları.",
+            },
+            {
+                "prompt_id": "first_date",
+                "question": "İkimiz için harika bir ilk buluşma fikri...",
+                "answer": "Müze gezisi sonrası loş bir kafede kahve falı ve felsefe sohbeti.",
+            },
+        ],
+    },
+    {
+        "actor_handle": "persona_baran_390",
+        "anon_alias": "Anonim Yolcu #390",
+        "gender": "male",
+        "target_gender": "any",
+        "intent": "flirt",
+        "city": "İstanbul",
+        "age_band": "18-22",
+        "archetype": "AKILCI MİMAR",
+        "belief_name": "Deizm / Akılcı Yaratılış",
+        "vector": [0.76, 0.28, 0.52, 0.24, 0.66],
+        "prompts": [
+            {
+                "prompt_id": "night_3am",
+                "question": "Gece 03:00'te aklımdan çıkmayan soru...",
+                "answer": "Evren bu kadar matematiksel bir mimariyle kurulmuşken, insan kalbinin hâlâ bu kadar öngörülemez olması.",
+            },
+            {
+                "prompt_id": "first_date",
+                "question": "İkimiz için harika bir ilk buluşma fikri...",
+                "answer": "Vapurda rüzgâra karşı çay içip şehrin ışıklarını izlerken hiç tanışmamış gibi 5 derin soru sormak.",
+            },
+            {
+                "prompt_id": "green_flag",
+                "question": "Bende anında kalp eriten yeşil bayrak...",
+                "answer": "Kendi tutkusunu anlatırken gözlerinin parlaması ve espri anlayışının keskin olması.",
+            },
+        ],
+    },
+]
+
+
+def _issue_hinge_token(actor_handle: str) -> str:
+    clean = actor_handle.strip().lower()
+    sig = hmac.new(_HINGE_SIGNING_KEY, clean.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+    return f"{clean}.{sig}"
+
+
+def _verify_hinge_token(raw_token: str | None) -> str | None:
+    if not raw_token or "." not in raw_token:
+        return None
+    handle, sig = raw_token.rsplit(".", 1)
+    handle = handle.strip().lower()
+    if not handle or len(handle) > 48:
+        return None
+    expected = hmac.new(_HINGE_SIGNING_KEY, handle.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+    if secrets.compare_digest(sig.strip(), expected):
+        return handle
+    return None
+
+
+def _resolve_hinge_actor(
+    authorization: str | None,
+    x_dating_token: str | None,
+    db: Session,
+    allow_new_guest: bool = False,
+) -> tuple[str, str]:
+    """
+    Hinge modülü için IDOR korumalı aktör çözümleyici:
+    - Kayıtlı kullanıcılar: Yalnızca geçerli Bearer token'dan sunucu tarafında çözülür.
+    - Misafir kullanıcılar: Sunucunun HMAC-SHA256 ile imzaladığı X-Dating-Token doğrulanır.
+    """
+    bearer = extract_bearer_token(authorization)
+    if bearer:
+        user = db.query(models.User).filter(models.User.token == bearer).first()
+        if not user:
+            raise HTTPException(status_code=401, detail="Oturumun geçersiz veya süresi dolmuş. Lütfen yeniden giriş yap.")
+        if user.is_banned:
+            raise HTTPException(status_code=403, detail="Yasaklı hesapla eşleşme ağına girilemez.")
+        return user.username.lower(), _issue_hinge_token(user.username.lower())
+
+    verified_guest = _verify_hinge_token(x_dating_token)
+    if verified_guest:
+        is_banned, ban_reason = _is_handle_banned(verified_guest, db)
+        if is_banned:
+            raise HTTPException(status_code=403, detail=f"Erişim engellendi: {ban_reason}")
+        registered = db.query(models.User).filter(models.User.username == verified_guest).first()
+        if registered:
+            raise HTTPException(status_code=401, detail="Kayıtlı hesap için giriş oturumu (Bearer token) gereklidir.")
+        return verified_guest, _issue_hinge_token(verified_guest)
+
+    if allow_new_guest:
+        new_handle = f"yolcu_{secrets.token_hex(4)}"
+        return new_handle, _issue_hinge_token(new_handle)
+
+    raise HTTPException(status_code=401, detail="Anonim ağ oturumu bulunamadı. Lütfen önce profil kartını oluştur.")
+
+
+def _parse_5d_vector(raw: str | list | None) -> list[float]:
+    try:
+        vals = json.loads(raw) if isinstance(raw, str) else list(raw or [])
+        if len(vals) == 5:
+            return [max(0.0, min(1.0, float(v))) for v in vals]
+    except Exception:
+        pass
+    return [0.5, 0.5, 0.5, 0.5, 0.5]
+
+
+def _compute_5d_highlights(v1: list[float], v2: list[float]) -> dict:
+    sim = calculate_true_similarity(v1, v2)
+    compatibility = min(99, max(42, round(sim * 100)))
+    diffs = [abs(v1[i] - v2[i]) for i in range(5)]
+    best_idx = int(min(range(5), key=lambda i: diffs[i]))
+    spark_idx = int(max(range(5), key=lambda i: diffs[i]))
+    return {
+        "compatibility": compatibility,
+        "strongest_bond": HINGE_DIM_NAMES[best_idx],
+        "spark_axis": HINGE_DIM_NAMES[spark_idx],
+        "is_standout": compatibility >= 85,
+    }
+
+
+def _rose_available(last_rose_at: datetime | None) -> bool:
+    if not last_rose_at:
+        return True
+    return (datetime.utcnow() - last_rose_at) >= timedelta(hours=24)
+
+
+class HingePromptItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    prompt_id: str = Field(..., min_length=1, max_length=40)
+    question: str = Field(..., min_length=4, max_length=140)
+    answer: str = Field(..., min_length=4, max_length=240)
+
+
+class HingeProfileUpsertRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    gender: str = Field(..., pattern="^(male|female)$")
+    target_gender: str = Field("any", pattern="^(male|female|any)$")
+    intent: str = Field("flirt", pattern="^(flirt|friend|both)$")
+    city: str | None = Field(default=None, max_length=40)
+    age_band: str | None = Field(default=None, max_length=16)
+    archetype: str = Field("KOZMİK YOLCU", min_length=2, max_length=60)
+    belief_name: str | None = Field(default=None, max_length=80)
+    vector_5d: list[float] = Field(default_factory=lambda: [0.5, 0.5, 0.5, 0.5, 0.5])
+    prompts: list[HingePromptItem] = Field(..., min_length=1, max_length=3)
+    voice_verified: bool = True
+    is_active: bool = True
+
+
+class HingeInteractRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_handle: str = Field(..., min_length=2, max_length=60)
+    action: str = Field(..., pattern="^(like|rose|pass)$")
+    target_prompt_id: str | None = Field(default=None, max_length=40)
+    target_prompt_question: str | None = Field(default=None, max_length=140)
+    target_prompt_answer: str | None = Field(default=None, max_length=240)
+    comment: str | None = Field(default=None, max_length=280)
+
+
+class HingeLikeRespondRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: str = Field(..., pattern="^(accept|decline)$")
+
+
+def _serialize_hinge_profile(p: models.HingeProfile) -> dict:
+    try:
+        prompts = json.loads(p.prompts_json or "[]")
+    except Exception:
+        prompts = []
+    return {
+        "actor_handle": p.actor_handle,
+        "anon_alias": p.anon_alias,
+        "gender": p.gender,
+        "target_gender": p.target_gender,
+        "intent": p.intent,
+        "city": p.city or "",
+        "age_band": p.age_band or "",
+        "archetype": p.archetype,
+        "belief_name": p.belief_name or "",
+        "vector_5d": _parse_5d_vector(p.vector_5d),
+        "prompts": prompts,
+        "voice_verified": bool(p.voice_verified),
+        "is_active": bool(p.is_active),
+        "rose_available": _rose_available(p.last_rose_at),
+    }
+
+
+def _create_hinge_match_session(
+    db: Session,
+    user1_handle: str,
+    user1_archetype: str,
+    user2_handle: str,
+    user2_archetype: str,
+    user2_gender: str,
+    compatibility: int,
+    intent: str,
+    is_ai_companion: bool,
+    liked_question: str | None,
+    liked_answer: str | None,
+    opening_comment: str | None,
+    liker_alias: str,
+) -> tuple[models.MatchSession, list[dict]]:
+    session_id = str(uuid.uuid4())
+    room_secret = generate_token()
+    match_session = models.MatchSession(
+        id=session_id,
+        user1_name=user1_handle,
+        user1_archetype=user1_archetype,
+        user2_name=user2_handle,
+        user2_archetype=user2_archetype,
+        user2_gender=user2_gender,
+        compatibility=compatibility,
+        intent=intent,
+        is_revealed=False,
+        is_ai_companion=is_ai_companion,
+        room_secret=room_secret,
+    )
+    db.add(match_session)
+    db.commit()
+    db.refresh(match_session)
+
+    seed_msgs: list[dict] = []
+    if liked_question:
+        prompt_summary = f"✦ Eşleşme Bağlamı · \"{liked_question}\""
+        if liked_answer:
+            prompt_summary += f" → \"{liked_answer[:140]}\""
+        seed_msgs.append(
+            _append_ephemeral_msg(session_id, "system", "Kozmos", prompt_summary)
+        )
+    if opening_comment:
+        seed_msgs.append(
+            _append_ephemeral_msg(
+                session_id,
+                "user" if not is_ai_companion else "user",
+                liker_alias,
+                opening_comment,
+            )
+        )
+    if is_ai_companion:
+        reply_text = (
+            f"Selam! Yazdığın not ilgimi çekti: \"{opening_comment[:90]}\" — bu konuyu seninle açmak güzel olacak. Nasılsın?"
+            if opening_comment
+            else f"Selam! Özellikle \"{liked_question or 'profil kartım'}\" kısmını beğenmene sevindim. Frekansımız %{compatibility} çıktı, sohbete nereden başlayalım?"
+        )
+        seed_msgs.append(
+            _append_ephemeral_msg(session_id, "partner", "Anonim Yolcu", reply_text)
+        )
+    return match_session, seed_msgs
+
+
+@app.post("/api/hinge/profile")
+def upsert_hinge_profile(
+    req: HingeProfileUpsertRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_profile:{client_ip}", max_requests=25, window_seconds=60)
+
+    actor_handle, dating_token = _resolve_hinge_actor(
+        authorization, x_dating_token, db, allow_new_guest=True
+    )
+
+    clean_prompts = []
+    for item in req.prompts[:3]:
+        q_clean = sanitize_prompt_input(item.question, 140)
+        a_clean = sanitize_prompt_input(item.answer, 240)
+        is_threat, cat_code, _ = _scan_safety_threat(a_clean)
+        if is_threat:
+            _record_safety_alert(db, cat_code, "hinge_prompt", actor_handle, actor_handle, a_clean)
+            raise HTTPException(
+                status_code=400,
+                detail="Profil cevabında topluluk güvenliği kurallarına aykırı içerik tespit edildi.",
+            )
+        clean_prompts.append(
+            {
+                "prompt_id": sanitize_prompt_input(item.prompt_id, 40),
+                "question": q_clean,
+                "answer": a_clean,
+            }
+        )
+
+    vec_clean = _validate_unit_floats(req.vector_5d[:5]) if len(req.vector_5d) >= 5 else [0.5] * 5
+    clean_city = sanitize_prompt_input(req.city or "", 40) or None
+    clean_age = sanitize_prompt_input(req.age_band or "", 16) or None
+    clean_arch = sanitize_prompt_input(req.archetype or "KOZMİK YOLCU", 60)
+    clean_belief = sanitize_prompt_input(req.belief_name or "", 80) or None
+
+    with _SOCIAL_OP_LOCK:
+        profile = (
+            db.query(models.HingeProfile)
+            .filter(models.HingeProfile.actor_handle == actor_handle)
+            .first()
+        )
+        if not profile:
+            alias_num = random.randint(100, 989)
+            profile = models.HingeProfile(
+                actor_handle=actor_handle,
+                anon_alias=f"Anonim Yolcu #{alias_num}",
+                gender=req.gender,
+                target_gender=req.target_gender,
+                intent=req.intent,
+                city=clean_city,
+                age_band=clean_age,
+                archetype=clean_arch,
+                belief_name=clean_belief,
+                vector_5d=json.dumps(vec_clean),
+                prompts_json=json.dumps(clean_prompts, ensure_ascii=False),
+                voice_verified=bool(req.voice_verified),
+                is_active=bool(req.is_active),
+                updated_at=datetime.utcnow(),
+            )
+            db.add(profile)
+        else:
+            profile.gender = req.gender
+            profile.target_gender = req.target_gender
+            profile.intent = req.intent
+            profile.city = clean_city
+            profile.age_band = clean_age
+            profile.archetype = clean_arch
+            profile.belief_name = clean_belief
+            profile.vector_5d = json.dumps(vec_clean)
+            profile.prompts_json = json.dumps(clean_prompts, ensure_ascii=False)
+            if req.voice_verified:
+                profile.voice_verified = True
+            profile.is_active = bool(req.is_active)
+            profile.updated_at = datetime.utcnow()
+        db.commit()
+        db.refresh(profile)
+
+    return {
+        "status": "ok",
+        "dating_token": dating_token,
+        "profile": _serialize_hinge_profile(profile),
+    }
+
+
+@app.get("/api/hinge/me")
+def get_hinge_me(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_me:{client_ip}", max_requests=60, window_seconds=60)
+
+    try:
+        actor_handle, dating_token = _resolve_hinge_actor(
+            authorization, x_dating_token, db, allow_new_guest=False
+        )
+    except HTTPException as exc:
+        if exc.status_code == 401:
+            return {"has_profile": False, "profile": None, "likes_you_count": 0, "matches_count": 0}
+        raise
+
+    profile = (
+        db.query(models.HingeProfile)
+        .filter(models.HingeProfile.actor_handle == actor_handle)
+        .first()
+    )
+    if not profile:
+        return {
+            "has_profile": False,
+            "dating_token": dating_token,
+            "profile": None,
+            "likes_you_count": 0,
+            "matches_count": 0,
+        }
+
+    likes_you_count = (
+        db.query(models.HingeInteraction)
+        .filter(
+            models.HingeInteraction.to_handle == actor_handle,
+            models.HingeInteraction.action.in_(["like", "rose"]),
+            models.HingeInteraction.status == "pending",
+        )
+        .count()
+    )
+    matches_count = (
+        db.query(models.HingeInteraction)
+        .filter(
+            models.HingeInteraction.status == "matched",
+            (models.HingeInteraction.from_handle == actor_handle)
+            | (models.HingeInteraction.to_handle == actor_handle),
+        )
+        .count()
+    )
+
+    return {
+        "has_profile": True,
+        "dating_token": dating_token,
+        "profile": _serialize_hinge_profile(profile),
+        "likes_you_count": likes_you_count,
+        "matches_count": matches_count,
+    }
+
+
+@app.get("/api/hinge/discover")
+def hinge_discover(
+    request: Request,
+    pref: str = Query("all", pattern="^(all|similar|opposite)$"),
+    intent_filter: str = Query("all", pattern="^(all|flirt|friend)$"),
+    target_gender: str | None = Query(default=None, pattern="^(male|female|any)$"),
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_discover:{client_ip}", max_requests=60, window_seconds=60)
+
+    actor_handle, _ = _resolve_hinge_actor(authorization, x_dating_token, db, allow_new_guest=False)
+    me = (
+        db.query(models.HingeProfile)
+        .filter(models.HingeProfile.actor_handle == actor_handle)
+        .first()
+    )
+    if not me:
+        raise HTTPException(status_code=404, detail="Önce profil kartını tamamlamalısın.")
+
+    my_vec = _parse_5d_vector(me.vector_5d)
+    eff_target_gender = target_gender or me.target_gender or "any"
+
+    seen_rows = (
+        db.query(models.HingeInteraction.to_handle)
+        .filter(models.HingeInteraction.from_handle == actor_handle)
+        .all()
+    )
+    seen_handles = {r[0] for r in seen_rows}
+    seen_handles.add(actor_handle)
+
+    # Halihazırda eşleştiğimiz kişileri tekrar gösterme
+    matched_rows = (
+        db.query(models.HingeInteraction.from_handle, models.HingeInteraction.to_handle)
+        .filter(
+            models.HingeInteraction.status == "matched",
+            (models.HingeInteraction.from_handle == actor_handle)
+            | (models.HingeInteraction.to_handle == actor_handle),
+        )
+        .all()
+    )
+    for f_h, t_h in matched_rows:
+        seen_handles.add(f_h)
+        seen_handles.add(t_h)
+
+    cards: list[dict] = []
+
+    # 1. GERÇEK KULLANICI PROFİLLERİ (Her zaman en üstte öncelikli!)
+    real_query = db.query(models.HingeProfile).filter(
+        models.HingeProfile.is_active == True,  # noqa: E712
+        models.HingeProfile.actor_handle != actor_handle,
+    )
+    real_profiles = real_query.order_by(models.HingeProfile.updated_at.desc()).limit(60).all()
+
+    for p in real_profiles:
+        if p.actor_handle in seen_handles:
+            continue
+        is_banned, _ = _is_handle_banned(p.actor_handle, db)
+        if is_banned:
+            continue
+        if eff_target_gender != "any" and p.gender != eff_target_gender:
+            continue
+        if p.target_gender != "any" and p.target_gender != me.gender:
+            continue
+        if intent_filter != "all" and p.intent != "both" and p.intent != intent_filter:
+            continue
+
+        p_vec = _parse_5d_vector(p.vector_5d)
+        hl = _compute_5d_highlights(my_vec, p_vec)
+        try:
+            prompts = json.loads(p.prompts_json or "[]")
+        except Exception:
+            prompts = []
+        if not prompts:
+            continue
+
+        cards.append(
+            {
+                "actor_handle": p.actor_handle,
+                "anon_alias": p.anon_alias,
+                "gender": p.gender,
+                "intent": p.intent,
+                "city": p.city or "Kozmos",
+                "age_band": p.age_band or "",
+                "archetype": p.archetype,
+                "belief_name": p.belief_name or "",
+                "vector_5d": p_vec,
+                "prompts": prompts,
+                "voice_verified": bool(p.voice_verified),
+                "is_real_user": True,
+                "compatibility": hl["compatibility"],
+                "strongest_bond": hl["strongest_bond"],
+                "spark_axis": hl["spark_axis"],
+                "is_standout": True if hl["compatibility"] >= 80 else False,
+            }
+        )
+
+    # 2. GERÇEK HAVUZ KÜÇÜKSE KOZMOS KÜRATÖRLÜ FELSEFİ YOLCULARLA ZENGİNLEŞTİR
+    curated_cards: list[dict] = []
+    for c in HINGE_CURATED_PROFILES:
+        if c["actor_handle"] in seen_handles:
+            continue
+        if eff_target_gender != "any" and c["gender"] != eff_target_gender:
+            continue
+        if intent_filter != "all" and c["intent"] != "both" and c["intent"] != intent_filter:
+            continue
+
+        hl = _compute_5d_highlights(my_vec, c["vector"])
+        curated_cards.append(
+            {
+                "actor_handle": c["actor_handle"],
+                "anon_alias": c["anon_alias"],
+                "gender": c["gender"],
+                "intent": c["intent"],
+                "city": c["city"],
+                "age_band": c["age_band"],
+                "archetype": c["archetype"],
+                "belief_name": c["belief_name"],
+                "vector_5d": c["vector"],
+                "prompts": c["prompts"],
+                "voice_verified": True,
+                "is_real_user": False,
+                "compatibility": hl["compatibility"],
+                "strongest_bond": hl["strongest_bond"],
+                "spark_axis": hl["spark_axis"],
+                "is_standout": hl["is_standout"],
+            }
+        )
+
+    if pref == "opposite":
+        cards.sort(key=lambda x: x["compatibility"])
+        curated_cards.sort(key=lambda x: x["compatibility"])
+    else:
+        cards.sort(key=lambda x: x["compatibility"], reverse=True)
+        curated_cards.sort(key=lambda x: x["compatibility"], reverse=True)
+
+    combined = cards + curated_cards
+    return {
+        "candidates": combined[:20],
+        "rose_available": _rose_available(me.last_rose_at),
+        "real_count": len(cards),
+    }
+
+
+@app.post("/api/hinge/interact")
+def hinge_interact(
+    req: HingeInteractRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_interact:{client_ip}", max_requests=45, window_seconds=60)
+
+    actor_handle, _ = _resolve_hinge_actor(authorization, x_dating_token, db, allow_new_guest=False)
+    target_handle = sanitize_prompt_input(req.target_handle, 60).lower()
+    if target_handle == actor_handle:
+        raise HTTPException(status_code=400, detail="Kendi profiline etkileşim gönderemezsin.")
+
+    clean_comment = sanitize_prompt_input(req.comment or "", 280) or None
+    if clean_comment:
+        is_threat, cat_code, _ = _scan_safety_threat(clean_comment)
+        if is_threat:
+            _record_safety_alert(db, cat_code, "hinge_like_note", f"like:{actor_handle}:{target_handle}", actor_handle, clean_comment)
+            raise HTTPException(
+                status_code=400,
+                detail="Gönderdiğin notta güvenlik kurallarına aykırı ifade algılandı.",
+            )
+
+    clean_q = sanitize_prompt_input(req.target_prompt_question or "", 140) or None
+    clean_a = sanitize_prompt_input(req.target_prompt_answer or "", 240) or None
+    clean_pid = sanitize_prompt_input(req.target_prompt_id or "", 40) or None
+
+    with _SOCIAL_OP_LOCK:
+        me = (
+            db.query(models.HingeProfile)
+            .filter(models.HingeProfile.actor_handle == actor_handle)
+            .first()
+        )
+        if not me:
+            raise HTTPException(status_code=404, detail="Profil kartın bulunamadı.")
+
+        if req.action == "rose" and not _rose_available(me.last_rose_at):
+            raise HTTPException(
+                status_code=429,
+                detail="Günlük ücretsiz Kozmik Yıldız (Rose) hakkını zaten kullandın. 24 saat sonra yenilenir.",
+            )
+
+        existing = (
+            db.query(models.HingeInteraction)
+            .filter(
+                models.HingeInteraction.from_handle == actor_handle,
+                models.HingeInteraction.to_handle == target_handle,
+            )
+            .first()
+        )
+        if existing:
+            return {
+                "status": "duplicate",
+                "matched": existing.status == "matched",
+                "rose_available": _rose_available(me.last_rose_at),
+            }
+
+        if req.action == "pass":
+            row = models.HingeInteraction(
+                from_handle=actor_handle,
+                to_handle=target_handle,
+                action="pass",
+                status="declined",
+            )
+            db.add(row)
+            db.commit()
+            return {"status": "passed", "matched": False, "rose_available": _rose_available(me.last_rose_at)}
+
+        if req.action == "rose":
+            me.last_rose_at = datetime.utcnow()
+
+        my_vec = _parse_5d_vector(me.vector_5d)
+
+        # Hedef küratörlü persona mı?
+        persona = next((c for c in HINGE_CURATED_PROFILES if c["actor_handle"] == target_handle), None)
+        if persona:
+            hl = _compute_5d_highlights(my_vec, persona["vector"])
+            session_obj, seed_msgs = _create_hinge_match_session(
+                db=db,
+                user1_handle=actor_handle,
+                user1_archetype=me.archetype,
+                user2_handle=persona["actor_handle"],
+                user2_archetype=persona["archetype"],
+                user2_gender=persona["gender"],
+                compatibility=hl["compatibility"],
+                intent=me.intent,
+                is_ai_companion=True,
+                liked_question=clean_q,
+                liked_answer=clean_a,
+                opening_comment=clean_comment,
+                liker_alias=me.anon_alias,
+            )
+            inter = models.HingeInteraction(
+                from_handle=actor_handle,
+                to_handle=target_handle,
+                action=req.action,
+                target_prompt_id=clean_pid,
+                target_prompt_question=clean_q,
+                target_prompt_answer=clean_a,
+                comment=clean_comment,
+                status="matched",
+                match_session_id=session_obj.id,
+            )
+            db.add(inter)
+            db.commit()
+            return {
+                "status": "matched",
+                "matched": True,
+                "rose_available": _rose_available(me.last_rose_at),
+                "match": {
+                    "session_id": session_obj.id,
+                    "room_token": session_obj.room_secret,
+                    "partner_name": persona["anon_alias"],
+                    "partner_archetype": persona["archetype"],
+                    "partner_gender": persona["gender"],
+                    "compatibility": hl["compatibility"],
+                    "intent": me.intent,
+                    "is_real_user": False,
+                    "greeting": seed_msgs[-1]["text"] if seed_msgs else "",
+                    "initial_messages": seed_msgs,
+                },
+            }
+
+        # Gerçek kullanıcı profili kontrolü
+        target_profile = (
+            db.query(models.HingeProfile)
+            .filter(models.HingeProfile.actor_handle == target_handle)
+            .first()
+        )
+        if not target_profile:
+            raise HTTPException(status_code=404, detail="Hedef profil artık aktif değil.")
+
+        # Karşı taraf bizi daha önce beğenmiş mi? (Karşılıklı Eşleşme!)
+        reciprocal = (
+            db.query(models.HingeInteraction)
+            .filter(
+                models.HingeInteraction.from_handle == target_handle,
+                models.HingeInteraction.to_handle == actor_handle,
+                models.HingeInteraction.action.in_(["like", "rose"]),
+                models.HingeInteraction.status == "pending",
+            )
+            .first()
+        )
+
+        if reciprocal:
+            hl = _compute_5d_highlights(my_vec, _parse_5d_vector(target_profile.vector_5d))
+            session_obj, seed_msgs = _create_hinge_match_session(
+                db=db,
+                user1_handle=actor_handle,
+                user1_archetype=me.archetype,
+                user2_handle=target_handle,
+                user2_archetype=target_profile.archetype,
+                user2_gender=target_profile.gender,
+                compatibility=hl["compatibility"],
+                intent=me.intent,
+                is_ai_companion=False,
+                liked_question=clean_q or reciprocal.target_prompt_question,
+                liked_answer=clean_a or reciprocal.target_prompt_answer,
+                opening_comment=clean_comment or reciprocal.comment,
+                liker_alias=me.anon_alias,
+            )
+            reciprocal.status = "matched"
+            reciprocal.match_session_id = session_obj.id
+            inter = models.HingeInteraction(
+                from_handle=actor_handle,
+                to_handle=target_handle,
+                action=req.action,
+                target_prompt_id=clean_pid,
+                target_prompt_question=clean_q,
+                target_prompt_answer=clean_a,
+                comment=clean_comment,
+                status="matched",
+                match_session_id=session_obj.id,
+            )
+            db.add(inter)
+            db.commit()
+            return {
+                "status": "matched",
+                "matched": True,
+                "rose_available": _rose_available(me.last_rose_at),
+                "match": {
+                    "session_id": session_obj.id,
+                    "room_token": session_obj.room_secret,
+                    "partner_name": target_profile.anon_alias,
+                    "partner_archetype": target_profile.archetype,
+                    "partner_gender": target_profile.gender,
+                    "compatibility": hl["compatibility"],
+                    "intent": me.intent,
+                    "is_real_user": True,
+                    "greeting": seed_msgs[-1]["text"] if seed_msgs else "Karşılıklı beğeniyle eşleştiniz!",
+                    "initial_messages": seed_msgs,
+                },
+            }
+
+        inter = models.HingeInteraction(
+            from_handle=actor_handle,
+            to_handle=target_handle,
+            action=req.action,
+            target_prompt_id=clean_pid,
+            target_prompt_question=clean_q,
+            target_prompt_answer=clean_a,
+            comment=clean_comment,
+            status="pending",
+        )
+        db.add(inter)
+        db.commit()
+        return {
+            "status": "sent",
+            "matched": False,
+            "rose_available": _rose_available(me.last_rose_at),
+        }
+
+
+@app.post("/api/hinge/undo-pass")
+def hinge_undo_pass(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_undo:{client_ip}", max_requests=20, window_seconds=60)
+    actor_handle, _ = _resolve_hinge_actor(authorization, x_dating_token, db, allow_new_guest=False)
+
+    cutoff = datetime.utcnow() - timedelta(minutes=10)
+    with _SOCIAL_OP_LOCK:
+        last_pass = (
+            db.query(models.HingeInteraction)
+            .filter(
+                models.HingeInteraction.from_handle == actor_handle,
+                models.HingeInteraction.action == "pass",
+                models.HingeInteraction.created_at >= cutoff,
+            )
+            .order_by(models.HingeInteraction.created_at.desc())
+            .first()
+        )
+        if not last_pass:
+            return {"status": "none"}
+        restored_handle = last_pass.to_handle
+        db.delete(last_pass)
+        db.commit()
+    return {"status": "restored", "target_handle": restored_handle}
+
+
+@app.get("/api/hinge/likes-you")
+def hinge_likes_you(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_likes:{client_ip}", max_requests=60, window_seconds=60)
+    actor_handle, _ = _resolve_hinge_actor(authorization, x_dating_token, db, allow_new_guest=False)
+
+    me = (
+        db.query(models.HingeProfile)
+        .filter(models.HingeProfile.actor_handle == actor_handle)
+        .first()
+    )
+    my_vec = _parse_5d_vector(me.vector_5d) if me else [0.5] * 5
+
+    rows = (
+        db.query(models.HingeInteraction)
+        .filter(
+            models.HingeInteraction.to_handle == actor_handle,
+            models.HingeInteraction.action.in_(["like", "rose"]),
+            models.HingeInteraction.status == "pending",
+        )
+        .order_by(models.HingeInteraction.created_at.desc())
+        .limit(40)
+        .all()
+    )
+
+    items = []
+    for row in rows:
+        sender = (
+            db.query(models.HingeProfile)
+            .filter(models.HingeProfile.actor_handle == row.from_handle)
+            .first()
+        )
+        if not sender:
+            continue
+        hl = _compute_5d_highlights(my_vec, _parse_5d_vector(sender.vector_5d))
+        try:
+            sender_prompts = json.loads(sender.prompts_json or "[]")
+        except Exception:
+            sender_prompts = []
+        items.append(
+            {
+                "interaction_id": row.id,
+                "action": row.action,
+                "is_rose": row.action == "rose",
+                "liked_prompt_question": row.target_prompt_question or "Profil Kartın",
+                "liked_prompt_answer": row.target_prompt_answer or "",
+                "comment": row.comment or "",
+                "created_at": row.created_at.isoformat(),
+                "sender": {
+                    "actor_handle": sender.actor_handle,
+                    "anon_alias": sender.anon_alias,
+                    "gender": sender.gender,
+                    "intent": sender.intent,
+                    "city": sender.city or "Kozmos",
+                    "age_band": sender.age_band or "",
+                    "archetype": sender.archetype,
+                    "belief_name": sender.belief_name or "",
+                    "prompts": sender_prompts,
+                    "voice_verified": bool(sender.voice_verified),
+                    "compatibility": hl["compatibility"],
+                    "strongest_bond": hl["strongest_bond"],
+                },
+            }
+        )
+
+    # Hinge kuralı: Kozmik Yıldız (Rose) gönderenler her zaman en üstte!
+    items.sort(key=lambda x: (0 if x["is_rose"] else 1, -x["sender"]["compatibility"]))
+    return {"likes": items}
+
+
+@app.post("/api/hinge/likes-you/{interaction_id}/respond")
+def hinge_respond_like(
+    interaction_id: int,
+    req: HingeLikeRespondRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_respond:{client_ip}", max_requests=30, window_seconds=60)
+    actor_handle, _ = _resolve_hinge_actor(authorization, x_dating_token, db, allow_new_guest=False)
+
+    with _SOCIAL_OP_LOCK:
+        row = (
+            db.query(models.HingeInteraction)
+            .filter(
+                models.HingeInteraction.id == interaction_id,
+                models.HingeInteraction.to_handle == actor_handle,
+                models.HingeInteraction.status == "pending",
+            )
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Bu beğeni artık mevcut değil.")
+
+        if req.decision == "decline":
+            row.status = "declined"
+            db.commit()
+            return {"status": "declined", "matched": False}
+
+        me = (
+            db.query(models.HingeProfile)
+            .filter(models.HingeProfile.actor_handle == actor_handle)
+            .first()
+        )
+        sender = (
+            db.query(models.HingeProfile)
+            .filter(models.HingeProfile.actor_handle == row.from_handle)
+            .first()
+        )
+        if not me or not sender:
+            raise HTTPException(status_code=404, detail="Profil bulunamadı.")
+
+        hl = _compute_5d_highlights(_parse_5d_vector(me.vector_5d), _parse_5d_vector(sender.vector_5d))
+        session_obj, seed_msgs = _create_hinge_match_session(
+            db=db,
+            user1_handle=actor_handle,
+            user1_archetype=me.archetype,
+            user2_handle=sender.actor_handle,
+            user2_archetype=sender.archetype,
+            user2_gender=sender.gender,
+            compatibility=hl["compatibility"],
+            intent=me.intent,
+            is_ai_companion=False,
+            liked_question=row.target_prompt_question,
+            liked_answer=row.target_prompt_answer,
+            opening_comment=row.comment,
+            liker_alias=sender.anon_alias,
+        )
+        row.status = "matched"
+        row.match_session_id = session_obj.id
+        db.commit()
+
+    return {
+        "status": "matched",
+        "matched": True,
+        "match": {
+            "session_id": session_obj.id,
+            "room_token": session_obj.room_secret,
+            "partner_name": sender.anon_alias,
+            "partner_archetype": sender.archetype,
+            "partner_gender": sender.gender,
+            "compatibility": hl["compatibility"],
+            "intent": me.intent,
+            "is_real_user": True,
+            "greeting": seed_msgs[-1]["text"] if seed_msgs else "Eşleştiniz! Sohbete başlayabilirsiniz.",
+            "initial_messages": seed_msgs,
+        },
+    }
+
+
+@app.get("/api/hinge/matches")
+def hinge_matches(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_dating_token: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"hinge_matches:{client_ip}", max_requests=60, window_seconds=60)
+    actor_handle, _ = _resolve_hinge_actor(authorization, x_dating_token, db, allow_new_guest=False)
+
+    rows = (
+        db.query(models.HingeInteraction)
+        .filter(
+            models.HingeInteraction.status == "matched",
+            models.HingeInteraction.match_session_id.isnot(None),
+            (models.HingeInteraction.from_handle == actor_handle)
+            | (models.HingeInteraction.to_handle == actor_handle),
+        )
+        .order_by(models.HingeInteraction.created_at.desc())
+        .limit(50)
+        .all()
+    )
+
+    seen_sessions: set[str] = set()
+    your_turn: list[dict] = []
+    their_turn: list[dict] = []
+
+    for row in rows:
+        sid = row.match_session_id
+        if not sid or sid in seen_sessions:
+            continue
+        seen_sessions.add(sid)
+
+        session_obj = db.query(models.MatchSession).filter(models.MatchSession.id == sid).first()
+        if not session_obj or session_obj.is_closed:
+            continue
+
+        partner_handle = row.to_handle if row.from_handle == actor_handle else row.from_handle
+        persona = next((c for c in HINGE_CURATED_PROFILES if c["actor_handle"] == partner_handle), None)
+        if persona:
+            partner_alias = persona["anon_alias"]
+            partner_arch = persona["archetype"]
+            partner_gender = persona["gender"]
+            is_real = False
+        else:
+            p_prof = (
+                db.query(models.HingeProfile)
+                .filter(models.HingeProfile.actor_handle == partner_handle)
+                .first()
+            )
+            partner_alias = p_prof.anon_alias if p_prof else "Anonim Yolcu"
+            partner_arch = p_prof.archetype if p_prof else (session_obj.user2_archetype or "KOZMİK YOLCU")
+            partner_gender = p_prof.gender if p_prof else (session_obj.user2_gender or "any")
+            is_real = not bool(session_obj.is_ai_companion)
+
+        ephemeral = _get_ephemeral_msgs(sid)
+        last_msg = ephemeral[-1] if ephemeral else None
+        last_text = last_msg["text"] if last_msg else (row.comment or "Sohbete ilk adımı sen at!")
+        # Hinge "Sıra Sende" (Your Turn) mantığı: son mesaj partnerden veya sistemdense sıra bizde
+        is_my_turn = (not last_msg) or (last_msg.get("sender") != "user") or (
+            row.from_handle != actor_handle and len(ephemeral) <= 2
+        )
+
+        card = {
+            "session_id": session_obj.id,
+            "room_token": session_obj.room_secret,
+            "partner_name": partner_alias,
+            "partner_archetype": partner_arch,
+            "partner_gender": partner_gender,
+            "compatibility": session_obj.compatibility or 85,
+            "intent": session_obj.intent or "flirt",
+            "is_real_user": is_real,
+            "is_rose": row.action == "rose",
+            "matched_prompt": row.target_prompt_question or "",
+            "last_message": last_text[:120],
+            "created_at": row.created_at.isoformat(),
+        }
+        if is_my_turn:
+            your_turn.append(card)
+        else:
+            their_turn.append(card)
+
+    return {"your_turn": your_turn, "their_turn": their_turn}
 
 
 

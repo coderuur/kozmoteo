@@ -143,3 +143,41 @@ class Confession(Base):
     text = Column(Text, nullable=False)
     echo_count = Column(Integer, default=1, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class HingeProfile(Base):
+    __tablename__ = "hinge_profiles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    actor_handle = Column(String, unique=True, index=True, nullable=False)
+    anon_alias = Column(String, nullable=False)
+    gender = Column(String, nullable=False, default="male")          # male | female
+    target_gender = Column(String, nullable=False, default="any")    # male | female | any
+    intent = Column(String, nullable=False, default="flirt")         # flirt | friend | both
+    city = Column(String, nullable=True)
+    age_band = Column(String, nullable=True)                         # 18-22 | 23-27 | 28-34 | 35+
+    archetype = Column(String, nullable=False, default="KOZMİK YOLCU")
+    belief_name = Column(String, nullable=True)
+    vector_5d = Column(String, nullable=False, default="[0.5,0.5,0.5,0.5,0.5]")
+    prompts_json = Column(Text, nullable=False, default="[]")        # JSON list of 3 prompts
+    voice_verified = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True, index=True)
+    last_rose_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class HingeInteraction(Base):
+    __tablename__ = "hinge_interactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    from_handle = Column(String, index=True, nullable=False)
+    to_handle = Column(String, index=True, nullable=False)
+    action = Column(String, nullable=False, index=True)              # like | rose | pass
+    target_prompt_id = Column(String, nullable=True)
+    target_prompt_question = Column(String, nullable=True)
+    target_prompt_answer = Column(Text, nullable=True)
+    comment = Column(Text, nullable=True)
+    status = Column(String, default="pending", index=True)           # pending | matched | declined
+    match_session_id = Column(String, nullable=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)

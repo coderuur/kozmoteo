@@ -12,6 +12,7 @@ import { ArchetypeModal } from '../components/ArchetypeModal';
 import { BeliefDetailModal } from '../components/BeliefDetailModal';
 import { VoiceVerification } from '../components/VoiceVerification';
 import { ChatRoom } from '../components/ChatRoom';
+import { HingeDatingHub } from '../components/HingeDatingHub';
 import { FriendsModal } from '../components/FriendsModal';
 import { ModerationModal } from '../components/ModerationModal';
 import { AuthModal } from '../components/AuthModal';
@@ -137,6 +138,7 @@ export default function Home() {
   const [showZodiacModal, setShowZodiacModal] = useState(false);
   const [showCoffeeModal, setShowCoffeeModal] = useState(false);
   const [showTarotModal, setShowTarotModal] = useState(false);
+  const [showHingeHub, setShowHingeHub] = useState(false);
   const [activePortalIntro, setActivePortalIntro] = useState<PortalIntroKind | null>(null);
   const [selectedZodiac, setSelectedZodiac] = useState<string | null>(null);
 
@@ -413,7 +415,7 @@ export default function Home() {
       showArchetype || showModal || showAuth || showProfile || showPolicy ||
       showOracle || showConstellation || showDuoReport || showDuelModal || activeDuel || showConfessionWall ||
       showEvolution || showShadowSelf || showBlindSpot || showDreamArchive || showCosmicCourt ||
-      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal || activePortalIntro
+      showOppositeDuel || showZodiacModal || showCoffeeModal || showTarotModal || showHingeHub || activePortalIntro
     );
     if (isAnyModalOpen) {
       document.documentElement.dataset.modalOpen = 'true';
@@ -435,7 +437,7 @@ export default function Home() {
     showArchetype, showModal, showAuth, showProfile, showPolicy,
     showOracle, showConstellation, showDuoReport, showDuelModal, activeDuel, showConfessionWall,
     showEvolution, showShadowSelf, showBlindSpot, showDreamArchive, showCosmicCourt,
-    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal, activePortalIntro
+    showOppositeDuel, showZodiacModal, showCoffeeModal, showTarotModal, showHingeHub, activePortalIntro
   ]);
 
   // Test Ortası Anlık Zihin Sinyali (Test yarıda bırakılmasın diye nazik merak uyandırıcı)
@@ -2079,17 +2081,56 @@ export default function Home() {
               )}
             </div>
 
-            {/* CANLI ANONİM AĞ VE SES DOĞRULAMA MODÜLÜ */}
-            <div style={{ backgroundColor: '#110f1c', padding: '25px', borderRadius: '8px', border: '1px solid #2d2645', marginTop: '30px', textAlign: 'left' }}>
-              <h3 style={{ color: '#f8fafc', marginBottom: '8px' }}>🌌 Kozmos'ta Yalnız mısın? • Anonim Ağ</h3>
-              <p style={{ color: '#94a3af', fontSize: '13px', marginBottom: '20px' }}>
-                Koda gerek kalmadan sesli canlılık doğrulamasıyla botlardan arındırılmış gerçek insanlarla eşleş ve anonim felsefi sohbet başlat.
+            {/* CANLI ANONİM AĞ & HINGE TARZI EŞLEŞME MERKEZİ */}
+            <div style={{ backgroundColor: '#110f1c', padding: '25px', borderRadius: '12px', border: '1px solid rgba(214, 180, 108, 0.34)', marginTop: '30px', textAlign: 'left' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                <h3 style={{ color: '#f8fafc', margin: 0 }}>🌌 Kozmos&apos;ta Yalnız mısın? · Anonim Ağ</h3>
+                <span style={{ fontSize: '11px', color: '#ead29c', backgroundColor: 'rgba(214, 180, 108, 0.14)', border: '1px solid rgba(214, 180, 108, 0.32)', borderRadius: '999px', padding: '3px 10px', fontWeight: 600 }}>
+                  F0 Ses Onaylı · Soru Odaklı Eşleşme
+                </span>
+              </div>
+              <p style={{ color: '#9e99a8', fontSize: '13px', lineHeight: 1.55, marginBottom: '18px' }}>
+                Fotoğraf kaydırmak yerine 3 derin soruya verdiğin cevaplar ve 5 boyutlu zihin frekansınla eşleş. Beğendiğin bir cevaba not bırak, Kozmik Yıldız gönder ve sıfır kayıtlı anonim sohbete geç.
               </p>
 
               {socialStep === 'none' && (
-                <button onClick={() => setSocialStep('opt-in')} style={{ width: '100%', padding: '15px', backgroundColor: '#e2e8f0', color: '#07060c', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}>
-                  Anonim Ağa Katıl
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTone(520, 'triangle', 0.24, soundEnabled);
+                      setShowHingeHub(true);
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '15px',
+                      backgroundColor: '#d6b46c',
+                      color: '#09080d',
+                      border: 'none',
+                      borderRadius: '10px',
+                      cursor: 'pointer',
+                      fontWeight: 700,
+                      fontSize: '15px',
+                    }}
+                  >
+                    ✦ Anonim Ağa Katıl (Keşfet · Beğenenler · Eşleşmeler)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSocialStep('opt-in')}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#9e99a8',
+                      fontSize: '12px',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      padding: '4px',
+                    }}
+                  >
+                    veya hızlı rastgele canlı kuyruğa gir
+                  </button>
+                </div>
               )}
 
               {socialStep === 'opt-in' && (
@@ -2413,7 +2454,7 @@ export default function Home() {
                     Kozmos Stack · Mini Oyunumuzu Dene
                   </span>
                   <span className="kozmo-stack-banner-sub">
-                    Kısa bir mola ver — 2.5D kozmik kuleyi dengede tut
+                    Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?
                   </span>
                 </span>
               </div>
@@ -2962,6 +3003,24 @@ export default function Home() {
             setShowFriendsModal(false);
             setFriendsFocusDmId(null);
           }}
+        />
+      )}
+
+      {/* 23B. HINGE TARZI ANONİM AĞ & EŞLEŞME UYGULAMASI */}
+      {showHingeHub && (
+        <HingeDatingHub
+          vector5d={compressVectorTo5D(vector, categoryMap)}
+          archetype={result?.archetype || currentUser?.archetype || 'KOZMİK YOLCU'}
+          beliefName={result?.belief_name || ''}
+          currentUsername={activeSocialUsername}
+          soundEnabled={soundEnabled}
+          onClose={() => setShowHingeHub(false)}
+          onOpenFriendsModal={(dmId) => {
+            setShowHingeHub(false);
+            setFriendsFocusDmId(dmId || null);
+            setShowFriendsModal(true);
+          }}
+          onFriendsUpdated={() => refreshFriendRequestsCount(activeSocialUsername)}
         />
       )}
 

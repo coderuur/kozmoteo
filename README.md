@@ -43,7 +43,12 @@
 - **♈ Günlük Burç & Küresel Yükselen Hesaplayıcı:**
   - Her gün yenilenen 12 burç yorumu, takımyıldız çizim animasyonları, **41 ülke** ve **Türkiye'nin 81 ili** için koordinat + yaz/kış saati (DST) destekli gerçek gökyüzü yükselen hesabı.
 
-### 💬 Anonim Felsefi Ağ, Arkadaşlık & Grup Sohbetleri
+### 💬 Hinge Tarzı Anonim Flört & Felsefi Eşleşme Ağı, Arkadaşlık & Grup Sohbetleri
+- **💘 Hinge Tarzı Anonim Tanışma Merkezi (`HingeDatingHub`):**
+  - **Anonim Ağa Katıl** tıklandığında tam ekran 4 sekmeli (**Keşfet · Beğenenler · Eşleşmeler · Kartım**) tanışma uygulamasına geçer.
+  - **Soru Odaklı Dikey Profil Kartları:** Fotoğraf kaydırmak yerine 3 derin/samimi hikâye kartı, Vitals özet şeridi (amaç, şehir, yaş aralığı, ortak bağ, tartışma kıvılcımı) ve 5 boyutlu zihin frekans karşılaştırması.
+  - **Hinge İmza Etkileşimi (Cevaba Özel ♥ + Not + Kozmik Yıldız/Rose):** Her bir soru kartı veya zihin haritası ayrı ayrı beğenilip açılış notuyla gönderilebilir; günlük 1 ücretsiz **Kozmik Yıldız (Rose)** karşı tarafın *Seni Beğenenler* listesinde en üste taşır; **↺ Geri Al (Undo)** ile son geçilen kart kurtarılabilir.
+  - **Sıra Sende / Karşı Tarafta (Your Turn / Their Turn) & IDOR Koruması:** Eşleşmeler doğrudan sıfır kayıtlı WebSocket sohbetine (`ChatRoom`) açılır; tüm `/api/hinge/*` uç noktaları Bearer veya HMAC-SHA256 imzalı `X-Dating-Token`, hız sınırlaması (429) ve kritik güvenlik taramasıyla korunur.
 - **🎙️ Sesli Canlılık Doğrulaması (YIN F0):** 65–900 Hz bant geçiren filtre, YIN CMNDF + parabolik enterpolasyon ve 2. harmonik korumasıyla mikrofon kaydından yüksek hassasiyetli temel insan ses frekansı analizi.
 - **🎭 Sıkı Anonimlik & Çift Taraflı İfşa:** Karşılıklı onay verilene kadar tüm kullanıcılar yalnızca *"✦ Anonim Yolcu"* olarak görünür; onay sonrası kısmi profil kartı açılır ve arkadaşlık isteği gönderilebilir.
 - **🔄 Kapat & Yeni Yolcu Bul + Anti-Spam:** Mevcut eşleşmeyi kapatıp farklı bir yolcuyla yeniden eşleşme, çift katmanlı hız/spam koruması ve şikayet bildirimi.
@@ -121,7 +126,9 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.8.6-kozmos-stack-game-banner`** | Ana ekran, sonuç alt bilgisi ve mobil Portallar çekmecesine [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D izometrik mini oyununu denemek için editoryal yönlendirme şeridi eklendi |
+| **`v2.9.1-kozmos-stack-banner-copy`** | Kozmos Stack mini oyun yönlendirme şeridinin ve mobil Portallar alt metninin davet metni güncellendi (*"Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?"*) |
+| `v2.9.0-hinge-style-anon-dating-hub` | Anonim Ağ tamamen Hinge mimarisiyle yenilendi: 3 adımlı F0 ses onaylı kart kurulumu, 4 sekmeli tam ekran uygulama (`Keşfet · Beğenenler · Eşleşmeler · Kartım`), soru kartına özel ♥ + açılış notu + günlük Kozmik Yıldız (Rose), `↺ Geri Al`, `Sıra Sende / Karşı Tarafta` kutusu ve HMAC/Bearer IDOR korumalı `/api/hinge/*` motoru eklendi |
+| `v2.8.6-kozmos-stack-game-banner` | Ana ekran, sonuç alt bilgisi ve mobil Portallar çekmecesine [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D izometrik mini oyununu denemek için editoryal yönlendirme şeridi eklendi |
 | `v2.8.5-voice-recorder-fallback-and-music-mute` | Ses kaydı başladığında arka plan müziği (Kozmos Noktürn) anında susturulur ve kayıt bitince geri açılır; `MediaRecorder` + saf Web Audio PCM çift motorlu kayıt yedeklemesi, `requesting` durumu ve net mikrofon hata yönlendirmeleri eklendi |
 | `v2.8.4-voice-f0-yin-gender-fix` | Ses doğrulama F0 motoru 65–900 Hz bant geçiren filtreli YIN (CMNDF) + 2. harmonik korumasına yükseltildi; erkek/kadın geçiş bölgesi etiket tutarsızlığı giderildi ve seçilen profil/değiştir rozeti eklendi |
 | `v2.8.3-mid-test-signal-2s-autohide` | Test ortası anlık zihin sinyali pop-up'ındaki zamanlayıcı iptal hatası giderildi; 2 saniye sonra yumuşak geçişle otomatik gizlenecek şekilde düzeltildi ve PWA kurulum çubuğu tıklanabilir bırakıldı |
