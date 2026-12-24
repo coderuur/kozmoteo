@@ -2115,9 +2115,11 @@ export default function Home() {
 
               {socialStep === 'voice-verify' && userGender && (
                 <VoiceVerification
+                  key={userGender}
                   userGender={userGender}
                   vector={compressVectorTo5D(vector, categoryMap)}
                   soundEnabled={soundEnabled}
+                  onChangeGender={() => setSocialStep('user-gender')}
                   onVerified={() => setSocialStep('target-gender')}
                 />
               )}

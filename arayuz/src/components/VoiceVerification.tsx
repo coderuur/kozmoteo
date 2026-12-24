@@ -8,6 +8,7 @@ interface VoiceVerificationProps {
   userGender: 'male' | 'female';
   vector: number[];
   onVerified: () => void;
+  onChangeGender?: () => void;
   soundEnabled: boolean;
 }
 
@@ -73,6 +74,7 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
   userGender,
   vector,
   onVerified,
+  onChangeGender,
   soundEnabled
 }) => {
   const [isRecording, setIsRecording] = useState(false);
@@ -230,6 +232,20 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
       <h4 style={{ color: '#ead29c', marginBottom: '6px', fontSize: '14px', letterSpacing: '1px' }}>
         SESLİ CANLILIK VE AKUSTİK DOĞRULAMA (F0)
       </h4>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '12px', padding: '4px 12px', borderRadius: '999px', backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.28)', fontSize: '11.5px', color: '#cbd5e1' }}>
+        <span>
+          Seçilen Profil: <strong style={{ color: '#ead29c' }}>{userGender === 'male' ? 'Erkek (70–185 Hz)' : 'Kadın (152–330 Hz)'}</strong>
+        </span>
+        {onChangeGender && voiceStatus !== 'verified' && !isRecording && (
+          <button
+            type="button"
+            onClick={onChangeGender}
+            style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '11px', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+          >
+            Değiştir
+          </button>
+        )}
+      </div>
       <p style={{ fontSize: '12px', color: '#9e99a8', marginBottom: '14px', lineHeight: 1.5 }}>
         Sahte profilleri ve kayıt tekrarını engellemek için sana özel üretilen bu cümleyi mikrofona oku. Ses kaydın analiz sonrası anında silinir.
       </p>

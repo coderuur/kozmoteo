@@ -44,7 +44,7 @@
   - Her gün yenilenen 12 burç yorumu, takımyıldız çizim animasyonları, **41 ülke** ve **Türkiye'nin 81 ili** için koordinat + yaz/kış saati (DST) destekli gerçek gökyüzü yükselen hesabı.
 
 ### 💬 Anonim Felsefi Ağ, Arkadaşlık & Grup Sohbetleri
-- **🎙️ Sesli Canlılık Doğrulaması (F0):** Mikrofon kaydından temel insan ses frekansı analizi.
+- **🎙️ Sesli Canlılık Doğrulaması (YIN F0):** 65–900 Hz bant geçiren filtre, YIN CMNDF + parabolik enterpolasyon ve 2. harmonik korumasıyla mikrofon kaydından yüksek hassasiyetli temel insan ses frekansı analizi.
 - **🎭 Sıkı Anonimlik & Çift Taraflı İfşa:** Karşılıklı onay verilene kadar tüm kullanıcılar yalnızca *"✦ Anonim Yolcu"* olarak görünür; onay sonrası kısmi profil kartı açılır ve arkadaşlık isteği gönderilebilir.
 - **🔄 Kapat & Yeni Yolcu Bul + Anti-Spam:** Mevcut eşleşmeyi kapatıp farklı bir yolcuyla yeniden eşleşme, çift katmanlı hız/spam koruması ve şikayet bildirimi.
 - **👥 3–9 Kişilik Anonim Grup Sohbetleri:** Arkadaşlarla tamamen anonim grup kurma; sohbet mesajları veritabanına kaydedilmez, yalnızca bellek içi geçici (ephemeral) olarak iletilir.
@@ -120,7 +120,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.8.3-mid-test-signal-2s-autohide`** | Test ortası anlık zihin sinyali pop-up'ındaki zamanlayıcı iptal hatası giderildi; 2 saniye sonra yumuşak geçişle otomatik gizlenecek şekilde düzeltildi ve PWA kurulum çubuğu tıklanabilir bırakıldı |
+| **`v2.8.4-voice-f0-yin-gender-fix`** | Ses doğrulama F0 motoru 65–900 Hz bant geçiren filtreli YIN (CMNDF) + 2. harmonik korumasına yükseltildi; erkek/kadın geçiş bölgesi etiket tutarsızlığı giderildi ve seçilen profil/değiştir rozeti eklendi |
+| `v2.8.3-mid-test-signal-2s-autohide` | Test ortası anlık zihin sinyali pop-up'ındaki zamanlayıcı iptal hatası giderildi; 2 saniye sonra yumuşak geçişle otomatik gizlenecek şekilde düzeltildi ve PWA kurulum çubuğu tıklanabilir bırakıldı |
 | `v2.8.2-pwa-popup-2s-autohide` | PWA kurulum pop-up'ı 2 saniyelik otomatik gizleme denemesi (sonraki sürümde test sinyaline taşındı) |
 | `v2.8.1-native-mobile-app-shell` | Mobil uygulama kabuğu: 5 sekmeli alt gezinme çubuğu + Portallar alt çekmecesi (`MobileBottomNav`), tek satırlı sade mobil üst bar, iOS/Android çentik & alt çubuk `safe-area-inset` uyumu, iOS input auto-zoom engellemesi ve PWA standalone `overscroll` koruması eklendi |
 | `v2.8.0-pwa-installable-app` | Tam kapsamlı PWA desteği eklendi: `manifest.ts` (`/manifest.webmanifest`), 192/512/Apple ikonları, API/oturum verilerini asla önbelleklemeyen güvenli `public/sw.js` Service Worker, `offline.html` ve Android/Desktop/iOS kurulum çubuğu (`PwaRegistrar`) |
