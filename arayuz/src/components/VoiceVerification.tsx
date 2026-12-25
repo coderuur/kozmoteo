@@ -17,9 +17,9 @@ interface VoiceVerificationProps {
 }
 
 const CHALLENGE_TEMPLATES = [
-  'Ben Kozmos yolcusuyum, sesim bugün {CODE} frekansında canlıdır.',
+  'Ben Kozmos üyesiyim, bugünkü doğrulama kodum {CODE}.',
   'Bu ses kaydı bana aittir, canlı doğrulama kodum {CODE}.',
-  'Zihnim açık ve sesim gerçek, doğrulama kodum {CODE}.',
+  'Sesim gerçek ve canlıdır, doğrulama kodum {CODE}.',
 ];
 
 function encodeMonoWav(samples: Float32Array, sampleRate: number): Blob {
@@ -377,7 +377,7 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
     if (!isRecording) return;
     setIsRecording(false);
     setVoiceStatus('verifying');
-    setVoiceMessage('Temel frekans (F0) ve canlılık spektrumu analiz ediliyor...');
+    setVoiceMessage('Sesin analiz ediliyor...');
 
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       try {
@@ -431,7 +431,7 @@ export const VoiceVerification: React.FC<VoiceVerificationProps> = ({
   return (
     <div style={{ backgroundColor: '#0a0a0c', border: '1px solid rgba(214, 180, 108, 0.45)', borderRadius: '10px', padding: '20px', textAlign: 'center' }}>
       <h4 style={{ color: '#ead29c', marginBottom: '6px', fontSize: '14px', letterSpacing: '1px' }}>
-        SESLİ CANLILIK VE AKUSTİK DOĞRULAMA (F0)
+        SESLİ GERÇEK KİŞİ DOĞRULAMASI
       </h4>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '12px', padding: '4px 12px', borderRadius: '999px', backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.28)', fontSize: '11.5px', color: '#cbd5e1' }}>
         <span>

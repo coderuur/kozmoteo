@@ -474,11 +474,11 @@ export default function Home() {
     if (currentStep === halfway) {
       const vec5d = compressVectorTo5D(vector, categoryMap);
       const dims = [
-        { val: vec5d[0], msg: 'Zihnindeki işaretler: Yüksek düzen ve kaynak arayışı sinyali belirginleşiyor.' },
-        { val: vec5d[1], msg: 'Zihnindeki işaretler: İçsel disiplin ve ritüel eğilimi dikkat çekiyor.' },
-        { val: vec5d[2], msg: 'Zihnindeki işaretler: Ölüm sonrası ve sonsuzluk algın oldukça derin.' },
-        { val: vec5d[3], msg: 'Zihnindeki işaretler: Köklü ilkeler ile özgür sorgulama arasında keskin bir denge var.' },
-        { val: vec5d[4], msg: 'Zihnindeki işaretler: Doğa ile bütünlük ve kozmik aidiyet hissin öne çıkıyor.' },
+        { val: vec5d[0], msg: 'İlk izlenim: Evrende bir düzen ve yaratıcı fikrine daha yakınsın.' },
+        { val: vec5d[1], msg: 'İlk izlenim: Düzenli alışkanlıklar ve manevi pratikler sana iyi geliyor.' },
+        { val: vec5d[2], msg: 'İlk izlenim: Ölüm sonrası ve hayatın anlamı üzerine çok düşünüyorsun.' },
+        { val: vec5d[3], msg: 'İlk izlenim: Kurallara uymakla özgürce sorgulamak arasında kendi dengeni kurmuşsun.' },
+        { val: vec5d[4], msg: 'İlk izlenim: Doğa ve evrenle kurduğun bağ oldukça güçlü görünüyor.' },
       ].sort((a, b) => b.val - a.val);
       setHasShownMidSignal(true);
       setMidTestSignal(dims[0].msg);
@@ -1284,7 +1284,7 @@ export default function Home() {
             <SidePortalCard
               kind="dream"
               title="Rüya Analizi"
-              subtitle="Sembolik & felsefi rüya çözümü"
+              subtitle="Rüyalarının anlamı ve derin yorumu"
               onClick={() => setActivePortalIntro('dream')}
             />
             <SidePortalCard
@@ -1306,7 +1306,7 @@ export default function Home() {
               style={{ textAlign: 'center', color: '#ead29c', fontSize: 'clamp(1.75rem, 4.6vw, 2.4rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '0.8px', lineHeight: 1.15 }}
             />
             <p data-motion="reveal" style={{ textAlign: 'center', color: '#9e99a8', fontSize: 'clamp(13px, 3.2vw, 14px)', letterSpacing: '0.2px', maxWidth: '560px', margin: '0 auto 12px auto', lineHeight: '1.5', padding: '0 4px' }}>
-              {timeMood ? timeMood.subtitle : 'Geceleri tek başına kaldığında evrenle fısıldaşan zihnin... 45 kadim ve çağdaş felsefeden hangisinin frekansında titreşiyor?'}
+              {timeMood ? timeMood.subtitle : 'Sessiz kaldığında aklından geçenler seni nereye götürüyor? 45 felsefe ve inançtan hangisi sana en yakın, keşfet.'}
             </p>
 
             {/* Etkileşimli Editoryal Günün Fragmanı */}
@@ -1329,7 +1329,7 @@ export default function Home() {
         {result && (
           <div className="kozmo-result-card kozmo-view-enter" style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '12px', textAlign: 'center', boxShadow: '0 20px 48px rgba(0, 0, 0, 0.5)' }}>
             <p style={{ color: '#9e99a8', fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase' }}>
-              Bilinçaltı İnanç Eşleşmesi {personalSignature ? `· İmza ${personalSignature}` : ''}
+              Sana En Yakın Görüş {personalSignature ? `· İmza ${personalSignature}` : ''}
             </p>
             <h3 style={{ margin: '10px 0', color: '#f2efe9', fontSize: 'clamp(1.55rem, 5.5vw, 2.2rem)', wordBreak: 'break-word' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
             <h2 style={{ margin: '0 0 10px 0', color: '#ead29c', fontSize: 'clamp(2.4rem, 9vw, 3.4rem)' }}>
@@ -1959,7 +1959,7 @@ export default function Home() {
                   Karakterine Özel Felsefi Analiz Metnini Oluştur
                 </button>
               )}
-              {isAiLoading && <p style={{ color: '#94a3af', fontSize: '13px', fontStyle: 'italic', textAlign: 'center', margin: '14px 0' }}>Kadim felsefi metinler ve düşünsel argümanlar inceleniyor...</p>}
+              {isAiLoading && <p style={{ color: '#94a3af', fontSize: '13px', fontStyle: 'italic', textAlign: 'center', margin: '14px 0' }}>Cevapların inceleniyor, sana özel yorumun hazırlanıyor...</p>}
               {aiReading && <p style={{ color: '#f1f5f9', fontSize: '14px', lineHeight: '1.85', whiteSpace: 'pre-wrap', fontStyle: 'italic', margin: 0, textAlign: 'justify' }}>{aiReading}</p>}
             </div>
 
@@ -1985,7 +1985,7 @@ export default function Home() {
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
                   <span style={{ fontSize: '11px', color: '#c97a63', letterSpacing: '1.8px', textTransform: 'uppercase', fontWeight: 600 }}>
-                    Kozmik Ayna · Gölge Paradoksu
+                    İçindeki Çelişki · Gizli Yönün
                   </span>
                   <span style={{ fontSize: '11px', color: '#9e99a8', fontStyle: 'italic' }}>
                     {shadowParadox.tension}
@@ -2092,11 +2092,11 @@ export default function Home() {
                   {duoAnalysis && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', backgroundColor: '#0a0912', padding: '14px 18px', borderRadius: '6px', margin: '15px 0', border: '1px solid #2d2645', fontSize: '13px' }}>
                       <div style={{ textAlign: 'left' }}>
-                        <span style={{ color: '#9ca3af', display: 'block', marginBottom: '4px', fontSize: '11px' }}>En Güçlü Ortak Frekans:</span>
+                        <span style={{ color: '#9ca3af', display: 'block', marginBottom: '4px', fontSize: '11px' }}>En Güçlü Ortak Noktanız:</span>
                         <strong style={{ color: '#10b981', fontSize: '14px' }}>✦ {duoAnalysis.strongestBond}</strong>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <span style={{ color: '#9ca3af', display: 'block', marginBottom: '4px', fontSize: '11px' }}>En Büyük Teolojik Ayrışma:</span>
+                        <span style={{ color: '#9ca3af', display: 'block', marginBottom: '4px', fontSize: '11px' }}>En Çok Ayrıştığınız Konu:</span>
                         <strong style={{ color: '#f43f5e', fontSize: '14px' }}>⚡ {duoAnalysis.potentialConflict}</strong>
                       </div>
                     </div>
@@ -2114,7 +2114,7 @@ export default function Home() {
             <div style={{ backgroundColor: '#110f1c', padding: '25px', borderRadius: '8px', border: '1px solid #2d2645', marginTop: '30px', textAlign: 'left' }}>
               <h3 style={{ color: '#f8fafc', marginBottom: '8px' }}>🌌 Kozmos'ta Yalnız mısın? • Anonim Ağ</h3>
               <p style={{ color: '#94a3af', fontSize: '13px', marginBottom: '20px' }}>
-                Koda gerek kalmadan sesli canlılık doğrulamasıyla botlardan arındırılmış gerçek insanlarla eşleş ve anonim felsefi sohbet başlat.
+                Ses doğrulamasıyla sadece gerçek insanlarla anonim olarak eşleş ve sohbete başla.
               </p>
 
               <div key={socialStep} className="kozmo-step-enter">
@@ -2136,8 +2136,8 @@ export default function Home() {
 
               {socialStep === 'user-gender' && (
                 <div>
-                  <h4 style={{ color: '#e2e8f0', marginBottom: '10px', fontSize: '14px' }}>Biyolojik Cinsiyetiniz</h4>
-                  <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '15px' }}>*Güvenlik ve sahte profilleri engellemek için sesli canlılık analizi yapılacaktır.</p>
+                  <h4 style={{ color: '#e2e8f0', marginBottom: '10px', fontSize: '14px' }}>Cinsiyetin</h4>
+                  <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '15px' }}>*Sahte hesapları engellemek için kısa bir ses doğrulaması yapılacak.</p>
                   <div style={{ display: 'flex', gap: '15px' }}>
                     <button onClick={() => { setUserGender('male'); setSocialStep('voice-verify'); }} style={{ padding: '12px', backgroundColor: '#171426', border: '1px solid #3d3558', color: '#e2e8f0', cursor: 'pointer', flex: 1, borderRadius: '6px' }}>Erkek</button>
                     <button onClick={() => { setUserGender('female'); setSocialStep('voice-verify'); }} style={{ padding: '12px', backgroundColor: '#171426', border: '1px solid #3d3558', color: '#e2e8f0', cursor: 'pointer', flex: 1, borderRadius: '6px' }}>Kadın</button>
@@ -2171,7 +2171,7 @@ export default function Home() {
                 <div>
                   <h4 style={{ color: '#e2e8f0', marginBottom: '15px', fontSize: '14px' }}>İnanç Filtresi</h4>
                   <div style={{ display: 'flex', gap: '15px' }}>
-                    <button onClick={() => startMatching('similar')} style={{ padding: '12px', backgroundColor: '#171426', border: '1px solid #D4AF37', color: '#FFE699', cursor: 'pointer', flex: 1, borderRadius: '6px', fontWeight: 'bold' }}>Benzer İnanç Frekansı</button>
+                    <button onClick={() => startMatching('similar')} style={{ padding: '12px', backgroundColor: '#171426', border: '1px solid #D4AF37', color: '#FFE699', cursor: 'pointer', flex: 1, borderRadius: '6px', fontWeight: 'bold' }}>Benzer Düşünenler</button>
                     <button onClick={() => startMatching('opposite')} style={{ padding: '12px', backgroundColor: '#171426', border: '1px solid #3d3558', color: '#e2e8f0', cursor: 'pointer', flex: 1, borderRadius: '6px' }}>Zıt Kutuplar</button>
                   </div>
                 </div>
@@ -2245,7 +2245,7 @@ export default function Home() {
                   <p style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 10px 0', fontStyle: 'italic' }}>
                     Kimliği gizli · İsterseniz sohbette karşılıklı onayla anonimliği kaldırabilirsiniz.
                   </p>
-                  <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '20px' }}>Teolojik Uyum Skoru: <span style={{ color: '#FFE699', fontSize: '18px', fontWeight: 'bold' }}>%{matchSession.compatibility}</span></p>
+                  <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '20px' }}>Düşünce Uyumu: <span style={{ color: '#FFE699', fontSize: '18px', fontWeight: 'bold' }}>%{matchSession.compatibility}</span></p>
                   <button onClick={() => setSocialStep('chat')} style={{ padding: '12px 28px', backgroundColor: '#D4AF37', color: '#07060c', border: 'none', cursor: 'pointer', fontWeight: 'bold', borderRadius: '6px', fontSize: '14px' }}>
                     ✦ Sohbete Başla
                   </button>
@@ -2327,7 +2327,7 @@ export default function Home() {
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
-                  Kısa ve odaklanmış profil · 12 Soru ve 1 Hayati İkilem
+                  Kısa ve net test · 12 Soru ve 1 Hayati İkilem
                 </p>
               </SpotlightButton>
 
@@ -2359,7 +2359,7 @@ export default function Home() {
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
-                  Dengeli felsefi harita · 24 Soru ve 2 Hayati İkilem
+                  Dengeli ve net sonuç · 24 Soru ve 2 Hayati İkilem
                 </p>
               </SpotlightButton>
 
@@ -2390,7 +2390,7 @@ export default function Home() {
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: '12px', color: '#9e99a8', lineHeight: '1.45' }}>
-                  Tüm nüanslarıyla tam analiz · 36 Soru ve 3 Hayati İkilem
+                  Tüm ayrıntılarıyla detaylı analiz · 36 Soru ve 3 Hayati İkilem
                 </p>
               </SpotlightButton>
             </div>
@@ -2473,10 +2473,10 @@ export default function Home() {
                 <div style={{ fontSize: '12px', color: '#cbd5e1', marginBottom: '20px', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   {(() => {
                     const ratio = currentStep / Math.max(1, currentQuestions.length);
-                    if (ratio < 0.25) return 'İlk adımlar: Aklına gelen ilk içgüdüsel hisse güven.';
-                    if (ratio < 0.55) return 'Derinleşiyoruz: Zihinsel desenlerin belirginleşmeye başlıyor.';
-                    if (ratio < 0.85) return 'Derin sulardayız: Yanıtların dengeli bir felsefi portre çiziyor.';
-                    return 'Son aşama: Arketipini ortaya çıkarmaya çok az kaldı.';
+                    if (ratio < 0.25) return 'İlk adımlar: Fazla düşünmeden aklına ilk geleni seç.';
+                    if (ratio < 0.55) return 'Güzel gidiyorsun: Bakış açın yavaş yavaş ortaya çıkıyor.';
+                    if (ratio < 0.85) return 'Az kaldı: Cevapların net bir tablo çizmeye başladı.';
+                    return 'Son sorular: Sonucunu görmeye çok az kaldı.';
                   })()}
                 </div>
 

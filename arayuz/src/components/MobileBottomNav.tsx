@@ -19,7 +19,7 @@ interface MobileBottomNavProps {
 }
 
 const PORTAL_ITEMS: { kind: 'dream' | 'zodiac' | 'tarot' | 'coffee'; title: string; desc: string }[] = [
-  { kind: 'dream', title: 'Rüya Analizi', desc: 'Sembolik & Jungcu rüya çözümü' },
+  { kind: 'dream', title: 'Rüya Analizi', desc: 'Rüyalarının anlamı ve yorumu' },
   { kind: 'zodiac', title: 'Burç & Yükselen', desc: 'Günlük yorum & 81 il yükselen' },
   { kind: 'tarot', title: 'Tarot Falı', desc: 'Yarım ay masa & niyetli yorum' },
   { kind: 'coffee', title: 'Kahve Falı', desc: 'Çok açılı gerçek fincan okuması' },

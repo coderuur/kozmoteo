@@ -21,39 +21,39 @@ interface OracleQuestion {
 const ORACLES: OracleQuestion[] = [
   {
     id: 1,
-    question: "Eğer evrenin başlangıcındaki Büyük Patlama'yı geriye sarsaydın, her şey yine aynı noktaya mı gelirdi yoksa bilinç bir kırılma yaratır mıydı?",
-    leftPole: "Mutlak Determinizm (Kader)",
-    rightPole: "Özgür İrade & Kuantum Sapma",
-    leftConcept: "Kaderci Evren",
+    question: "Zamanı en başa sarsaydık, hayatında yaşadığın her şey yine birebir aynı mı olurdu yoksa seçimlerinle her şeyi değiştirebilir miydin?",
+    leftPole: "Her Şey Yazılıdır (Kader)",
+    rightPole: "Özgür İrade & Kendi Seçimim",
+    leftConcept: "Kaderci Bakış",
     rightConcept: "Özgür İrade",
-    insight: "Spinoza evrenin her parçasının zorunlu bir nedensellik zinciriyle aktığını savunurken, varoluşçular bilincin evrende kendi kurallarını yazan yegane sapma olduğunu söyler."
+    insight: "Spinoza evrendeki her şeyin birbirine bağlı zorunlu bir zincirle aktığını savunurken, varoluşçular insanın kendi yolunu kendi seçimleriyle çizdiğini söyler."
   },
   {
     id: 2,
-    question: "Ölüm bilincin sonsuza dek silinmesi midir, yoksa kozmik bir okyanusa geri dökülen bir damla mıdır?",
-    leftPole: "Mutlak Hiçlik & Biyolojik Son",
-    rightPole: "Aşkın Bilinç & Kozmik Bütünlük",
-    leftConcept: "Materyalist Son",
-    rightConcept: "Ruhsal Bütünleşme",
-    insight: "Epikuros 'Ölüm varken biz yokuz, biz varken ölüm yok' derken; Doğu bilgeliği ölümün sadece bireysellik yanılsamasının yırtılması olduğunu fısıldar."
+    question: "Ölümle birlikte bilincimiz tamamen biter mi, yoksa bir damlanın okyanusa karışması gibi başka bir biçimde devam mı eder?",
+    leftPole: "Ölümle Her Şey Biter",
+    rightPole: "Ruh Bir Şekilde Devam Eder",
+    leftConcept: "Biyolojik Son",
+    rightConcept: "Ruhsal Devamlılık",
+    insight: "Epikuros 'Ölüm varken biz yokuz, biz varken ölüm yok' derken; Doğu bilgeliği ölümün sadece bedenden ayrılıp bütüne karışmak olduğunu söyler."
   },
   {
     id: 3,
-    question: "Ahlak ve vicdan evrenin dokusunda saklı objektif bir yasa mıdır, yoksa insanın hayatta kalmak için uydurduğu ortak bir kurgu mu?",
-    leftPole: "İnsani ve Evrimsel Kurgu",
-    rightPole: "Kozmik & Objektif Vicdan Yasası",
-    leftConcept: "Kültürel Kurgu",
-    rightConcept: "Kozmik Adalet",
-    insight: "Nietzsche ahlakın zayıfların icadı olduğunu iddia ederken, Kant 'üzerimdeki yıldızlı gökyüzü ve içimdeki ahlak yasası' diyerek vicdanı evrensel kabul eder."
+    question: "İyi ve kötü duygusu doğuştan gelen evrensel bir gerçek midir, yoksa insanların bir arada yaşamak için uydurduğu kurallar mı?",
+    leftPole: "İnsanların Uydurduğu Kurallar",
+    rightPole: "Doğuştan Gelen Evrensel Vicdan",
+    leftConcept: "Toplumsal Kural",
+    rightConcept: "Evrensel Vicdan",
+    insight: "Nietzsche ahlak kurallarının zamanla insanlar tarafından kurulduğunu savunurken, Kant içimizdeki vicdan duygusunun herkes için ortak ve evrensel olduğunu söyler."
   },
   {
     id: 4,
-    question: "Evrendeki acı ve ıstırap varoluşun trajik bir hatası mıdır, yoksa ruhun derinleşmesi için zorunlu bir simya mı?",
-    leftPole: "Anlamsız ve Trajik Kusur",
-    rightPole: "Bilgeliğe Götüren Zorunlu Simya",
-    leftConcept: "Varoluşsal Isdırap",
-    rightConcept: "Dönüştürücü Çile",
-    insight: "Budizm ıstırabın arzulardan doğduğunu söylerken, Dostoyevski insanın ancak acıyla gerçek bilince ve derinliğe ulaşabileceğini savunur."
+    question: "Hayattaki acılar anlamsız bir talihsizlik midir, yoksa insanı olgunlaştıran zorunlu bir deneyim mi?",
+    leftPole: "Anlamsız Bir Talihsizlik",
+    rightPole: "İnsanı Olgunlaştıran Deneyim",
+    leftConcept: "Anlamsız Acı",
+    rightConcept: "Olgunlaştıran Sınav",
+    insight: "Budizm acının insanın bitmeyen arzularından doğduğunu söylerken, Dostoyevski insanın ancak zorluklarla yüzleşerek gerçek bir derinliğe ulaşabileceğini savunur."
   }
 ];
 
@@ -127,7 +127,7 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
 
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <span style={{ fontSize: '11px', color: '#D4AF37', letterSpacing: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
-            ✦ GÜNÜN KOZMİK KEHANETİ ✦
+            ✦ GÜNÜN SORUSU ✦
           </span>
           <h3 style={{ color: '#FFE699', fontSize: '20px', margin: '8px 0 0 0' }}>
             Ortak Zihin İkilemi
@@ -197,12 +197,12 @@ export const DailyOracle: React.FC<DailyOracleProps> = ({ onClose, soundEnabled 
               marginBottom: '20px'
             }}
           >
-            ✦ Kozmik Nabzımı Mühürle (Oy Ver)
+            ✦ Oyumla Katıl
           </button>
         ) : (
           <div style={{ backgroundColor: '#0a0912', padding: '18px', borderRadius: '10px', border: '1px solid #D4AF37', marginBottom: '20px', textAlign: 'center' }}>
             <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
-              ✓ Oyunuz Mühürlendi • Bugünün Kozmik Nabzı
+              ✓ Oyun Kaydedildi • Bugünün Sonuçları
             </span>
 
             {/* İkili Dağılım Çubuğu */}

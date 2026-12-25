@@ -234,8 +234,8 @@ export const analyzeShadowParadox = (v: number[]): ShadowParadox => {
   if (dogma <= 0.40 && (olum >= 0.58 || doga >= 0.70)) {
     return {
       title: 'Hüzünlü Materyalist',
-      subtitle: 'Akıl ile Ruhun Çatışması',
-      tension: 'Rasyonalist Kuşku vs. Aşkınlık Özlemi',
+      subtitle: 'Akıl ile Kalbin Çatışması',
+      tension: 'Akılcı Şüphe vs. Anlam Arayışı',
       analysis:
         'Zihnin bilime ve somut gerçekliğe teslim; dogmatik masalları ve kör inançları net bir şekilde reddediyorsun. Fakat bilinçaltın ölüm karşısında yok oluş fikrini kabul etmekte zorlanıyor ve evrenle açıklanamaz bir kozmik bağ arıyor. Aklın \'madde biterse her şey biter\' derken, içindeki bir ses evrenin bu kadar sıradan olamayacağını fısıldıyor.',
       advice:
@@ -246,8 +246,8 @@ export const analyzeShadowParadox = (v: number[]): ShadowParadox => {
   if (tek <= 0.40 && (rit >= 0.55 || doga >= 0.65)) {
     return {
       title: 'Dinsiz Derviş',
-      subtitle: 'Tanrısız Kutsallık Arayışı',
-      tension: 'Teolojik Bağımsızlık vs. Meditatif Ritüel İhtiyacı',
+      subtitle: 'Kuralsız Huzur Arayışı',
+      tension: 'Özgür İnanç vs. Huzurlu Ritüel İhtiyacı',
       analysis:
         'Geleneksel tanrı kavramına ve göksel bir yargıca inanmıyorsun; fakat bir tapınağın loş dinginliğini, tütsü kokusunu, meditatif derinliği ve doğayla bir olma ritüelini derinden arzuluyorsun. Kiliseye veya camiye değil, bizzat varoluşun kendi nefesine secde eden bir pagan duyarlılığı taşıyorsun.',
       advice:
@@ -258,8 +258,8 @@ export const analyzeShadowParadox = (v: number[]): ShadowParadox => {
   if (tek >= 0.55 && dogma <= 0.35) {
     return {
       title: 'Spinoza\'nın Gezgini',
-      subtitle: 'Kutsal Metinleri Yıkan Kozmik Mimar',
-      tension: 'Kozmik İntizam vs. Din Kurumuna İsyan',
+      subtitle: 'Kalıpları Aşan Özgür Zihin',
+      tension: 'Evrendeki Düzen vs. Katı Kurallara Mesafe',
       analysis:
         'Evrende akıl almaz bir geometri, matematiksel bir intizam ve yüksek bir zeka olduğunu seziyorsun. Fakat insanların yazdığı kutsal kitapları, cehennem tehditlerini ve kuralcı din adamlarını kesin bir tavırla reddediyorsun. Sen tanrıyı gökte bir kral değil, doğanın ve evrenin kendisi olarak görüyorsun.',
       advice:
@@ -280,9 +280,9 @@ export const analyzeShadowParadox = (v: number[]): ShadowParadox => {
   }
 
   return {
-    title: 'Kozmik Arayıcı',
-    subtitle: 'Zıt Kutupların Sessiz Simyası',
-    tension: 'Yeryüzü Maddesi vs. Göksel Sezgi',
+    title: 'Özgür Arayıcı',
+    subtitle: 'Akıl ve Sezginin Dengesi',
+    tension: 'Mantık vs. İçsel Sezgi',
     analysis:
       'Zihnin tek bir ideolojiye veya inanç kafesine sığmayı reddediyor. Bir yanın rasyonel ve kuşkucu, diğer yanın ise varoluşun ardındaki derin gizeme karşı güçlü bir saygı besliyor. Kutuplar arasında gidip gelmek seni kararsız değil, çok boyutlu ve dikkatli bir gözlemci kılıyor.',
     advice:
@@ -324,7 +324,7 @@ export const computeLocalBeliefMatch = (vector5d: number[]) => {
   return {
     similarity_percentage: top.percentage,
     belief_name: top.name,
-    description: `${top.archetype} frekansında, 5 boyutlu zihin haritanla yüksek uyum gösteren felsefi yönelim.`,
+    description: `Verdiğin cevaplara göre düşünce yapınla en yüksek uyumu gösteren görüş.`,
     belief_base_vector: top.base,
     secondary_matches,
     details: `${top.name}, verdiğin yanıtların 5 boyutlu ağırlık merkeziyle en yakın örtüşen düşünsel yaklaşımdır.`,
