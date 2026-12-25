@@ -143,3 +143,17 @@ class Confession(Base):
     text = Column(Text, nullable=False)
     echo_count = Column(Integer, default=1, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class StackScore(Base):
+    __tablename__ = "stack_scores"
+
+    id = Column(Integer, primary_key=True, index=True)
+    player_name = Column(String, index=True, nullable=False)
+    player_key = Column(String, index=True, nullable=False)
+    score = Column(Integer, index=True, nullable=False)
+    max_streak = Column(Integer, default=0, nullable=False)
+    perfect_count = Column(Integer, default=0, nullable=False)
+    mode = Column(String, default="classic", index=True, nullable=False)
+    stratum = Column(String, default="Kıvılcım", nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playTone } from '../lib/audio';
+import { getStackGameUrl } from '../lib/api';
 
 interface MobileBottomNavProps {
   isLoggedIn: boolean;
@@ -129,7 +130,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               ))}
             </div>
             <a
-              href="https://coderuur.github.io/kozmos-stack/"
+              href={getStackGameUrl(username)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {

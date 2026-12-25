@@ -104,13 +104,15 @@ async def security_headers_and_admin_guard(request: Request, call_next):
 
 
 # CORS Yapılandırması (Üretim ve Geliştirme Uyumlu)
-default_origins = "http://localhost:3000,http://127.0.0.1:3000,https://kozmoss.vercel.app,https://kozmoteo.vercel.app"
+default_origins = "http://localhost:3000,http://127.0.0.1:3000,https://kozmoss.vercel.app,https://kozmoteo.vercel.app,https://coderuur.github.io"
 allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", default_origins)
 if allowed_origins_env.strip() == "*":
     origins = ["*"]
     allow_creds = False
 else:
     origins = [orig.strip() for orig in allowed_origins_env.split(",") if orig.strip()]
+    if "https://coderuur.github.io" not in origins:
+        origins.append("https://coderuur.github.io")
     allow_creds = True
 
 app.add_middleware(
@@ -5116,6 +5118,183 @@ async def read_coffee_fortune(
         "uploaded_angles": uploaded_angles_summary,
         "focus_label": focus_label,
     }
+
+
+# ============================================================
+# KOZMOS STACK — GLOBAL LİDERLİK TABLOSU API
+# ============================================================
+STACK_ALLOWED_MODES = {"classic", "turbo", "zen"}
+STACK_NAME_RE = re.compile(r"^[A-Za-z0-9çğıöşüÇĞİÖŞÜ _.\-]{2,20}$")
+
+
+def _compute_stack_stratum(score: int) -> str:
+    if score >= 45:
+        return "Kozmos"
+    if score >= 30:
+        return "Apeiron"
+    if score >= 20:
+        return "Gnosis"
+    if score >= 12:
+        return "Panteon"
+    if score >= 5:
+        return "Stoa"
+    return "Kıvılcım"
+
+
+class StackScoreCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    player_name: str = Field(..., min_length=2, max_length=20)
+    score: int = Field(..., ge=1, le=500)
+    max_streak: int = Field(0, ge=0, le=500)
+    perfect_count: int = Field(0, ge=0, le=500)
+    mode: str = Field("classic", min_length=3, max_length=12)
+    duration_ms: int = Field(..., ge=500, le=7200000)
+
+    @field_validator("player_name")
+    @classmethod
+    def validate_player_name(cls, v: str) -> str:
+        cleaned = re.sub(r"\s+", " ", (v or "").strip())
+        if not STACK_NAME_RE.match(cleaned):
+            raise ValueError("İsim 2-20 karakter olmalı ve yalnızca harf, rakam veya boşluk içermelidir.")
+        return cleaned
+
+    @field_validator("mode")
+    @classmethod
+    def validate_mode(cls, v: str) -> str:
+        m = (v or "").strip().lower()
+        if m not in STACK_ALLOWED_MODES:
+            raise ValueError("Geçersiz oyun modu.")
+        return m
+
+
+@app.get("/api/stack/leaderboard")
+def get_stack_leaderboard(
+    request: Request,
+    mode: str = Query("all"),
+    limit: int = Query(15, ge=1, le=30),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"stack_lb_get:{client_ip}", max_requests=45, window_seconds=60)
+
+    q = db.query(models.StackScore)
+    clean_mode = (mode or "all").strip().lower()
+    if clean_mode in STACK_ALLOWED_MODES:
+        q = q.filter(models.StackScore.mode == clean_mode)
+    elif clean_mode != "all":
+        raise HTTPException(status_code=400, detail="Geçersiz mod filtresi.")
+
+    rows = (
+        q.order_by(
+            models.StackScore.score.desc(),
+            models.StackScore.max_streak.desc(),
+            models.StackScore.created_at.asc(),
+        )
+        .limit(limit)
+        .all()
+    )
+
+    return {
+        "mode": clean_mode,
+        "entries": [
+            {
+                "id": r.id,
+                "player_name": r.player_name,
+                "score": r.score,
+                "max_streak": r.max_streak,
+                "perfect_count": r.perfect_count,
+                "mode": r.mode,
+                "stratum": r.stratum,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@app.post("/api/stack/score")
+def submit_stack_score(
+    payload: StackScoreCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(f"stack_lb_post:{client_ip}", max_requests=12, window_seconds=60)
+
+    if payload.max_streak > payload.score or payload.perfect_count > payload.score:
+        raise HTTPException(status_code=400, detail="Skor istatistikleri tutarsız.")
+
+    # Temel anti-bot süre doğrulaması (her blok için asgari insani süre)
+    min_blocks = max(1, payload.score // (2 if payload.mode == "turbo" else 1))
+    if payload.duration_ms < min_blocks * 110:
+        raise HTTPException(status_code=400, detail="Geçersiz oyun süresi tespit edildi.")
+
+    player_key = payload.player_name.lower()
+    stratum = _compute_stack_stratum(payload.score)
+
+    existing = (
+        db.query(models.StackScore)
+        .filter(
+            models.StackScore.player_key == player_key,
+            models.StackScore.mode == payload.mode,
+        )
+        .first()
+    )
+
+    updated = False
+    if existing:
+        if payload.score > existing.score or (
+            payload.score == existing.score and payload.max_streak > existing.max_streak
+        ):
+            existing.player_name = payload.player_name
+            existing.score = payload.score
+            existing.max_streak = payload.max_streak
+            existing.perfect_count = payload.perfect_count
+            existing.stratum = stratum
+            existing.created_at = datetime.utcnow()
+            updated = True
+        record = existing
+    else:
+        record = models.StackScore(
+            player_name=payload.player_name,
+            player_key=player_key,
+            score=payload.score,
+            max_streak=payload.max_streak,
+            perfect_count=payload.perfect_count,
+            mode=payload.mode,
+            stratum=stratum,
+        )
+        db.add(record)
+        updated = True
+
+    db.commit()
+    db.refresh(record)
+
+    rank = (
+        db.query(models.StackScore)
+        .filter(
+            models.StackScore.mode == payload.mode,
+            models.StackScore.score > record.score,
+        )
+        .count()
+        + 1
+    )
+
+    return {
+        "saved": True,
+        "updated": updated,
+        "rank": rank,
+        "entry": {
+            "id": record.id,
+            "player_name": record.player_name,
+            "score": record.score,
+            "max_streak": record.max_streak,
+            "perfect_count": record.perfect_count,
+            "mode": record.mode,
+            "stratum": record.stratum,
+        },
+    }
+
 
 
 

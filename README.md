@@ -56,7 +56,7 @@
 - **✨ Unslop & Hallmark Editoryal Arayüz:** Bulanık renk parlamalarından arındırılmış sessiz koyu çerçeveler, 4px ızgara ritmi, `overflow-x: clip`, `:focus-visible` klavye odak halkası ve saf ince çizgili portal illüstrasyonları.
 - **🎵 Kozmos Noktürn (Telifsiz):** Web Audio API ile gerçek zamanlı sentezlenen katedral yankılı çello, arp ve piyano ambiyans müziği.
 - **📸 Story Paylaşım Kartı & İkili Uyum (Duo Match):** 1080×1920 dikey paylaşım PNG'si ve iki kişinin felsefi uyum/çatışma raporu.
-- **🎮 Kozmos Stack Mini Oyun Bağlantısı:** Ana menü, sonuç alt bilgisi ve mobil Portallar çekmecesinde [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D izometrik kule mini oyununa güvenli (`rel="noopener noreferrer"`) editoryal yönlendirme şeridi.
+- **🎮 Kozmos Stack Mini Oyun & Global Liderlik API:** Ana menü, sonuç alt bilgisi ve mobil Portallar çekmecesinde [Kozmos Stack](https://coderuur.github.io/kozmos-stack/) 2.5D/3D izometrik kule mini oyununa (`getStackGameUrl`) güvenli yönlendirme ve FastAPI üzerinde rate-limit + süre/aralık doğrulamalı `GET /api/stack/leaderboard` · `POST /api/stack/score` global sıralama motoru.
 
 ---
 
@@ -121,7 +121,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.10.0-smooth-transitions-motion-polish`** | Site geneli akıcı geçiş animasyonları eklendi: yönlü soru geçişleri (`FadeSlideContent` ileri/geri kayma), sonuç ekranı `CountUpNumber` sayaç animasyonu, tüm modallar için otomatik GSAP giriş koreografisi (`MotionPolish`), kademeli yan portal kartları, Anonim Ağ adım geçişleri, dokunsal buton/kart tepkisi, yumuşak ilerleme çubuğu ve `prefers-reduced-motion` desteği |
+| **`v2.10.1-stack-global-leaderboard-api`** | Kozmos Stack v2.0 için güvenli global liderlik tablosu API'si (`StackScore` tablosu, `GET /api/stack/leaderboard`, `POST /api/stack/score`, rate-limit, süre/aralık doğrulaması, `extra="forbid"`, `https://coderuur.github.io` CORS izni) ve Kozmos'tan `getStackGameUrl` ile otomatik API/kullanıcı aktarımı eklendi |
+| `v2.10.0-smooth-transitions-motion-polish` | Site geneli akıcı geçiş animasyonları eklendi: yönlü soru geçişleri (`FadeSlideContent` ileri/geri kayma), sonuç ekranı `CountUpNumber` sayaç animasyonu, tüm modallar için otomatik GSAP giriş koreografisi (`MotionPolish`), kademeli yan portal kartları, Anonim Ağ adım geçişleri, dokunsal buton/kart tepkisi, yumuşak ilerleme çubuğu ve `prefers-reduced-motion` desteği |
 | `v2.9.5-ambient-immediate-autoplay-and-fast-attack` | Arka plan müziği (`Kozmos Noktürn`) açılışta doğrudan `ctx.resume()` (`tryImmediateAutoplayAmbient`) + `pageshow`/`focus` ile dokunmadan başlatılmaya çalışılır; açılış gecikmesi `0.65s` / `0.08s` arp ile hızlandırıldı ve mobil tarayıcı kısıtında `capture` aşaması (`touchstart`/`touchend`/`pointerup`) ile ilk temasta anında açılır hale getirildi |
 | `v2.9.4-mobile-bottom-nav-fixed-pin` | Mobil alt gezinme çubuğunun Android Chrome'da kaydırma sırasında kaybolma/zıplama sorunu giderildi: `MobileBottomNav` `document.body` portalına taşındı, `html/body` üzerindeki `overflow-x: clip` kaldırıldı, GPU sabit katman + alt güvenli etek eklendi ve mobil dokunmatik cihazlarda yerel kaydırma korundu |
 | `v2.9.3-revert-hinge-dating-hub` | Hinge tarzı tanışma uygulaması (`v2.9.0`) kullanıcı isteğiyle geri alındı; klasik ses onaylı Anonim Ağ & Canlı Kuyruk akışına dönüldü (Kozmos Stack metin güncellemeleri korundu) |
