@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { MatchResult, MatchSessionData, ChatMessageItem } from '../lib/types';
 import { QUESTION_POOL, getRandomSample, generateRandomizedTest, pickRandomScale, ANSWER_SCALE_VARIANTS, AnswerScaleOption } from '../lib/questions';
 import { compressVectorTo5D, getCategoryOrderedVector } from '../lib/dictionary';
-import { playTone, playCosmicChime, startCosmicAmbient, stopCosmicAmbient, unlockAmbientAudio } from '../lib/audio';
+import { playTone, playCosmicChime, startCosmicAmbient, stopCosmicAmbient, unlockAmbientAudio, tryImmediateAutoplayAmbient } from '../lib/audio';
 import { getApiUrl, getAuthHeaders } from '../lib/api';
 
 import { CosmicBackground } from '../components/CosmicBackground';
@@ -331,29 +331,57 @@ export default function Home() {
       }
     } catch {}
 
-    // 5. Rahatlatıcı arka plan müziğini başlat (otomatik veya ilk kullanıcı etkileşiminde açılır)
+    // 5. Rahatlatıcı arka plan müziğini açıldığı an başlat (tarayıcı politikası engellerse ilk etkileşimde anında açılır)
     let audioDisposed = false;
-    const audioUnlockEvents = ['pointerdown', 'touchstart', 'keydown', 'click'] as const;
+    let audioUnlocked = false;
+    const audioUnlockEvents = [
+      'pointerdown',
+      'pointerup',
+      'touchstart',
+      'touchend',
+      'mousedown',
+      'click',
+      'keydown',
+    ] as const;
 
     const detachAudioListeners = () => {
-      audioUnlockEvents.forEach((ev) => window.removeEventListener(ev, unlockAudio));
+      audioUnlockEvents.forEach((ev) => window.removeEventListener(ev, unlockAudio, true));
+      window.removeEventListener('pageshow', attemptImmediateStart);
+      window.removeEventListener('focus', attemptImmediateStart);
+    };
+
+    const handleStarted = (started: boolean) => {
+      if (audioDisposed) {
+        stopCosmicAmbient();
+        detachAudioListeners();
+        return;
+      }
+      if (started) {
+        audioUnlocked = true;
+        detachAudioListeners();
+      }
     };
 
     const unlockAudio = () => {
-      unlockAmbientAudio().then((started) => {
-        if (audioDisposed) {
-          stopCosmicAmbient();
-          detachAudioListeners();
-          return;
-        }
-        if (started) {
-          detachAudioListeners();
-        }
-      });
+      if (audioUnlocked || audioDisposed) return;
+      unlockAmbientAudio().then(handleStarted);
     };
 
+    const attemptImmediateStart = () => {
+      if (audioUnlocked || audioDisposed) return;
+      tryImmediateAutoplayAmbient().then(handleStarted);
+    };
+
+    // Önce dokunmadan hemen başlatmayı dene (ctx.resume dahil); kısıtlıysa capture aşamasında tüm ilk etkileşimleri dinle
     if (!startCosmicAmbient()) {
-      audioUnlockEvents.forEach((ev) => window.addEventListener(ev, unlockAudio, { passive: true }));
+      audioUnlockEvents.forEach((ev) =>
+        window.addEventListener(ev, unlockAudio, { capture: true, passive: true })
+      );
+      window.addEventListener('pageshow', attemptImmediateStart);
+      window.addEventListener('focus', attemptImmediateStart);
+      attemptImmediateStart();
+    } else {
+      audioUnlocked = true;
     }
 
     return () => {

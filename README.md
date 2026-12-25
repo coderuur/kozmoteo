@@ -121,7 +121,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.9.4-mobile-bottom-nav-fixed-pin`** | Mobil alt gezinme çubuğunun Android Chrome'da kaydırma sırasında kaybolma/zıplama sorunu giderildi: `MobileBottomNav` `document.body` portalına taşındı, `html/body` üzerindeki `overflow-x: clip` kaldırıldı, GPU sabit katman + alt güvenli etek eklendi ve mobil dokunmatik cihazlarda yerel kaydırma korundu |
+| **`v2.9.5-ambient-immediate-autoplay-and-fast-attack`** | Arka plan müziği (`Kozmos Noktürn`) açılışta doğrudan `ctx.resume()` (`tryImmediateAutoplayAmbient`) + `pageshow`/`focus` ile dokunmadan başlatılmaya çalışılır; açılış gecikmesi `0.65s` / `0.08s` arp ile hızlandırıldı ve mobil tarayıcı kısıtında `capture` aşaması (`touchstart`/`touchend`/`pointerup`) ile ilk temasta anında açılır hale getirildi |
+| `v2.9.4-mobile-bottom-nav-fixed-pin` | Mobil alt gezinme çubuğunun Android Chrome'da kaydırma sırasında kaybolma/zıplama sorunu giderildi: `MobileBottomNav` `document.body` portalına taşındı, `html/body` üzerindeki `overflow-x: clip` kaldırıldı, GPU sabit katman + alt güvenli etek eklendi ve mobil dokunmatik cihazlarda yerel kaydırma korundu |
 | `v2.9.3-revert-hinge-dating-hub` | Hinge tarzı tanışma uygulaması (`v2.9.0`) kullanıcı isteğiyle geri alındı; klasik ses onaylı Anonim Ağ & Canlı Kuyruk akışına dönüldü (Kozmos Stack metin güncellemeleri korundu) |
 | `v2.9.2-kozmos-stack-natural-copy` | Kozmos Stack yönlendirme başlığı ve alt metnindeki çizgiler kaldırılarak daha doğal ifadeye (*"Biraz mola ver, bakalım kozmik kuleni kurabilecek misin?"*) geçildi |
 | `v2.9.1-kozmos-stack-banner-copy` | Kozmos Stack mini oyun yönlendirme şeridinin ve mobil Portallar alt metninin davet metni güncellendi (*"Biraz mola ver — bakalım kozmik kuleni kurabilecek misin?"*) |

@@ -366,7 +366,7 @@ export const startCosmicAmbient = (targetVolume = DEFAULT_AMBIENT_VOLUME): boole
 
     const masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(0.0001, now);
-    masterGain.gain.exponentialRampToValueAtTime(targetVolume, now + 2.2);
+    masterGain.gain.exponentialRampToValueAtTime(targetVolume, now + 0.65);
     masterGain.connect(compressor);
 
     // Katedral / Gözlemevi Stereo Reverb
@@ -504,10 +504,10 @@ export const startCosmicAmbient = (targetVolume = DEFAULT_AMBIENT_VOLUME): boole
     document.addEventListener('visibilitychange', engine.visibilityHandler);
     activeAmbient = engine;
 
-    // Açılış akoru + ilk mistik arp yürüyüşü (hemen duyulur)
+    // Açılış akoru + ilk mistik arp yürüyüşü (açıldığı an hemen duyulur)
     scheduleNocturneChord(engine, NOCTURNE_PROGRESSION[0]);
-    scheduleHarpPluck(engine, NOCTURNE_PROGRESSION[0].harp[0], 0.45, 0.22);
-    scheduleHarpPluck(engine, NOCTURNE_PROGRESSION[0].harp[2], 1.15, 0.18);
+    scheduleHarpPluck(engine, NOCTURNE_PROGRESSION[0].harp[0], 0.08, 0.26);
+    scheduleHarpPluck(engine, NOCTURNE_PROGRESSION[0].harp[2], 0.72, 0.20);
 
     return true;
   } catch {
@@ -521,7 +521,7 @@ export const unlockAmbientAudio = async (targetVolume = DEFAULT_AMBIENT_VOLUME):
   const ctx = getAudioContext();
   if (!ctx) return false;
 
-  if (ctx.state === 'suspended') {
+  if (ctx.state !== 'running') {
     try {
       await ctx.resume();
     } catch {
@@ -529,8 +529,41 @@ export const unlockAmbientAudio = async (targetVolume = DEFAULT_AMBIENT_VOLUME):
     }
   }
 
+  // Bazı tarayıcılarda resume() sözü çözülse bile state 'running' olmayabilir (autoplay kısıtı)
+  if ((ctx.state as AudioContextState) !== 'running') return false;
   if (!ambientDesired || pausedForRecording) return false;
   return startCosmicAmbient(targetVolume);
+};
+
+/** Sayfa ilk açıldığında tarayıcı izin veriyorsa dokunmadan hemen sesi başlatmayı dener */
+export const tryImmediateAutoplayAmbient = async (
+  targetVolume = DEFAULT_AMBIENT_VOLUME
+): Promise<boolean> => {
+  if (typeof window === 'undefined') return false;
+  ambientDesired = true;
+  if (pausedForRecording) return false;
+
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+
+  if (ctx.state === 'running') {
+    return startCosmicAmbient(targetVolume);
+  }
+
+  // Tarayıcı izin veriyorsa (PWA, yüksek MEI, izinli masaüstü/mobil) anında resume ile başlar
+  try {
+    await Promise.race([
+      ctx.resume(),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 350)),
+    ]);
+  } catch {
+    return false;
+  }
+
+  if ((ctx.state as AudioContextState) === 'running' && ambientDesired && !pausedForRecording) {
+    return startCosmicAmbient(targetVolume);
+  }
+  return false;
 };
 
 /** Ses kaydı başlarken arka plan müziğini anında susturur ve AudioContext'i serbest bırakır */
