@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { playTone } from '../lib/audio';
 
 interface MobileBottomNavProps {
@@ -36,11 +37,16 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   onOpenProfileOrAuth,
 }) => {
   const [portalSheetOpen, setPortalSheetOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Aktif test çözülürken tam ekran odak için alt bar gizlenir
-  if (activeView === 'quiz') return null;
+  if (!mounted || activeView === 'quiz') return null;
 
-  return (
+  return createPortal(
     <>
       {/* Mobil Portallar Alt Çekmecesi (Bottom Sheet) */}
       {portalSheetOpen && (
@@ -253,6 +259,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <span>{isLoggedIn ? (username ? `@${username.slice(0, 8)}` : 'Profil') : 'Giriş'}</span>
         </button>
       </nav>
-    </>
+    </>,
+    document.body
   );
 };

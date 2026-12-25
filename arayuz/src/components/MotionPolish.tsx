@@ -41,38 +41,50 @@ export const MotionPolish = () => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    // 1. Lenis smooth scroll synchronized with GSAP ticker & ScrollTrigger
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.35,
-      prevent: (node) =>
-        document.documentElement.dataset.modalOpen === 'true' ||
-        document.body.style.overflow === 'hidden' ||
-        isInsideScrollableContainer(node as HTMLElement | null),
-    });
+    // Mobil dokunmatik cihazlarda tarayıcının yerel donanım ivmeli kaydırmasını koru
+    // (Android Chrome'da fixed alt çubuğun adres çubuğuyla birlikte zıplamasını/kaybolmasını önler)
+    const isTouchMobile =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
 
-    const syncModalScrollLock = () => {
-      const locked =
-        document.documentElement.dataset.modalOpen === 'true' ||
-        document.body.style.overflow === 'hidden';
-      if (locked) {
-        lenis.stop();
-      } else {
-        lenis.start();
-      }
-    };
-    window.addEventListener('kozmo-modal-toggle', syncModalScrollLock);
-    syncModalScrollLock();
+    let lenis: Lenis | null = null;
+    let onTick: ((time: number) => void) | null = null;
+    let syncModalScrollLock: (() => void) | null = null;
 
-    lenis.on('scroll', ScrollTrigger.update);
+    if (!isTouchMobile) {
+      // 1. Masaüstünde Lenis smooth scroll + GSAP ScrollTrigger senkronizasyonu
+      lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.35,
+        prevent: (node) =>
+          document.documentElement.dataset.modalOpen === 'true' ||
+          document.body.style.overflow === 'hidden' ||
+          isInsideScrollableContainer(node as HTMLElement | null),
+      });
 
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+      syncModalScrollLock = () => {
+        if (!lenis) return;
+        const locked =
+          document.documentElement.dataset.modalOpen === 'true' ||
+          document.body.style.overflow === 'hidden';
+        if (locked) {
+          lenis.stop();
+        } else {
+          lenis.start();
+        }
+      };
+      window.addEventListener('kozmo-modal-toggle', syncModalScrollLock);
+      syncModalScrollLock();
+
+      lenis.on('scroll', ScrollTrigger.update);
+
+      onTick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     // 2. Initial hero & above-the-fold reveal + dynamic ScrollTrigger binding
     const animatedScrollEls = new WeakSet<HTMLElement>();
@@ -142,10 +154,12 @@ export const MotionPolish = () => {
 
     return () => {
       if (refreshTimer !== null) window.clearTimeout(refreshTimer);
-      window.removeEventListener('kozmo-modal-toggle', syncModalScrollLock);
+      if (syncModalScrollLock) {
+        window.removeEventListener('kozmo-modal-toggle', syncModalScrollLock);
+      }
       observer.disconnect();
-      gsap.ticker.remove(onTick);
-      lenis.destroy();
+      if (onTick) gsap.ticker.remove(onTick);
+      lenis?.destroy();
       ctx.revert();
     };
   }, []);
