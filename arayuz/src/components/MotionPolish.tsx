@@ -86,9 +86,52 @@ export const MotionPolish = () => {
       gsap.ticker.lagSmoothing(0);
     }
 
-    // 2. Initial hero & above-the-fold reveal + dynamic ScrollTrigger binding
+    // 2. Initial hero & above-the-fold reveal + dynamic ScrollTrigger & Modal binding
     const animatedScrollEls = new WeakSet<HTMLElement>();
+    const animatedModals = new WeakSet<HTMLElement>();
     let refreshTimer: number | null = null;
+
+    const animateNewModals = (mutations: MutationRecord[]) => {
+      for (const m of mutations) {
+        m.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+          if (animatedModals.has(node)) return;
+          if (
+            node.classList.contains('kozmo-mobile-nav') ||
+            node.classList.contains('kozmo-mobile-sheet-backdrop') ||
+            node.classList.contains('kozmo-pwa-install-wrap') ||
+            node.classList.contains('kozmo-grain')
+          ) {
+            return;
+          }
+          const inlinePos = node.style?.position;
+          const zVal = Number(node.style?.zIndex || 0);
+          if (inlinePos === 'fixed' && zVal >= 900) {
+            animatedModals.add(node);
+            gsap.fromTo(
+              node,
+              { opacity: 0 },
+              { opacity: 1, duration: 0.24, ease: 'power2.out', clearProps: 'opacity' }
+            );
+            const firstCard = node.firstElementChild;
+            if (firstCard instanceof HTMLElement && node.style.inset === '0px') {
+              gsap.fromTo(
+                firstCard,
+                { opacity: 0, y: 16, scale: 0.975 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  duration: 0.34,
+                  ease: 'power3.out',
+                  clearProps: 'transform,opacity',
+                }
+              );
+            }
+          }
+        });
+      }
+    };
 
     const ctx = gsap.context(() => {
       const revealEls = gsap.utils.toArray<HTMLElement>('[data-motion="reveal"]');
@@ -143,8 +186,9 @@ export const MotionPolish = () => {
 
     bindScrollReveals();
 
-    // Watch for view transitions (landing -> test -> results) to bind new scroll-reveal sections
-    const observer = new MutationObserver(() => {
+    // Watch for view transitions (landing -> test -> results) & newly opened modals
+    const observer = new MutationObserver((mutations) => {
+      animateNewModals(mutations);
       if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(() => {
         bindScrollReveals();

@@ -5,6 +5,22 @@ export const getApiUrl = (): string => {
   return 'http://127.0.0.1:8000';
 };
 
+export const getStackGameUrl = (username?: string): string => {
+  const params = new URLSearchParams();
+  const apiUrl = getApiUrl();
+  if (apiUrl) {
+    params.set('api', apiUrl);
+  }
+  const cleanName = (username || '').trim().slice(0, 20);
+  if (cleanName) {
+    params.set('player', cleanName);
+  }
+  const qs = params.toString();
+  return qs
+    ? `https://coderuur.github.io/kozmos-stack/?${qs}`
+    : 'https://coderuur.github.io/kozmos-stack/';
+};
+
 export const getWebSocketUrl = (path: string): string => {
   const apiUrl = getApiUrl();
   const cleanPath = path.startsWith('/') ? path : `/${path}`;

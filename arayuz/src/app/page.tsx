@@ -4,7 +4,7 @@ import { MatchResult, MatchSessionData, ChatMessageItem } from '../lib/types';
 import { QUESTION_POOL, getRandomSample, generateRandomizedTest, pickRandomScale, ANSWER_SCALE_VARIANTS, AnswerScaleOption } from '../lib/questions';
 import { compressVectorTo5D, getCategoryOrderedVector } from '../lib/dictionary';
 import { playTone, playCosmicChime, startCosmicAmbient, stopCosmicAmbient, unlockAmbientAudio, tryImmediateAutoplayAmbient } from '../lib/audio';
-import { getApiUrl, getAuthHeaders } from '../lib/api';
+import { getApiUrl, getAuthHeaders, getStackGameUrl } from '../lib/api';
 
 import { CosmicBackground } from '../components/CosmicBackground';
 import { RadarChart } from '../components/RadarChart';
@@ -40,7 +40,7 @@ import { TarotCardModal } from '../components/TarotCardModal';
 import { SidePortalCard } from '../components/SidePortalCards';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { PortalTransitionOverlay, PortalIntroKind } from '../components/PortalTransitionOverlay';
-import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent } from '../components/ReactBits';
+import { BlurText, SpotlightButton, MagneticButton, FadeSlideContent, CountUpNumber } from '../components/ReactBits';
 import {
   getHistoricalPersona,
   getMusicCuration,
@@ -155,6 +155,7 @@ export default function Home() {
   // Stepper / Kart Modu
   const [viewMode, setViewMode] = useState<'stepper' | 'list'>('stepper');
   const [currentStep, setCurrentStep] = useState(0);
+  const [stepDirection, setStepDirection] = useState<'forward' | 'back'>('forward');
 
   // Yarıda Kalan Testi Kurtarma (Auto-Save)
   const [hasSavedDraft, setHasSavedDraft] = useState(false);
@@ -1167,7 +1168,7 @@ export default function Home() {
 
       {/* KAYDEDILDI TOAST BILDIRIMI */}
       {saveToast && (
-        <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', maxWidth: '92vw', textAlign: 'center', backgroundColor: '#181523', border: '1px solid #6fa894', color: '#f2efe9', padding: '12px 20px', borderRadius: '10px', fontWeight: 600, fontSize: '13px', zIndex: 1001, boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+        <div className="kozmo-toast-enter" style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', maxWidth: '92vw', textAlign: 'center', backgroundColor: '#181523', border: '1px solid #6fa894', color: '#f2efe9', padding: '12px 20px', borderRadius: '10px', fontWeight: 600, fontSize: '13px', zIndex: 1001, boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
           {saveToast}
         </div>
       )}
@@ -1255,8 +1256,8 @@ export default function Home() {
             </div>
           </div>
           {/* İlerleme Çubuğu */}
-          <div style={{ width: '100%', height: '4px', backgroundColor: '#181523', borderRadius: '2px', overflow: 'hidden' }}>
-            <div style={{ width: `${Math.round(((currentStep + 1) / (totalQuestions || 1)) * 100)}%`, height: '100%', backgroundColor: '#d6b46c', transition: 'width 0.3s ease-out' }}></div>
+          <div style={{ width: '100%', height: '5px', backgroundColor: '#181523', borderRadius: '999px', overflow: 'hidden' }}>
+            <div className="kozmo-progress-fill" style={{ width: `${Math.round(((currentStep + 1) / (totalQuestions || 1)) * 100)}%` }}></div>
           </div>
         </div>
       )}
@@ -1326,12 +1327,14 @@ export default function Home() {
 
         {/* SONUÇ EKRANI */}
         {result && (
-          <div className="kozmo-result-card" style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '12px', textAlign: 'center', boxShadow: '0 20px 48px rgba(0, 0, 0, 0.5)' }}>
+          <div className="kozmo-result-card kozmo-view-enter" style={{ marginBottom: '40px', padding: '35px 25px', backgroundColor: '#12101a', border: '1px solid rgba(214, 180, 108, 0.34)', borderRadius: '12px', textAlign: 'center', boxShadow: '0 20px 48px rgba(0, 0, 0, 0.5)' }}>
             <p style={{ color: '#9e99a8', fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase' }}>
               Bilinçaltı İnanç Eşleşmesi {personalSignature ? `· İmza ${personalSignature}` : ''}
             </p>
             <h3 style={{ margin: '10px 0', color: '#f2efe9', fontSize: 'clamp(1.55rem, 5.5vw, 2.2rem)', wordBreak: 'break-word' }}>{result.belief_name.replace(/\s*\([^)]*\)/g, '').trim()}</h3>
-            <h2 style={{ margin: '0 0 10px 0', color: '#ead29c', fontSize: 'clamp(2.4rem, 9vw, 3.4rem)' }}>%{result.similarity_percentage}</h2>
+            <h2 style={{ margin: '0 0 10px 0', color: '#ead29c', fontSize: 'clamp(2.4rem, 9vw, 3.4rem)' }}>
+              <CountUpNumber target={result.similarity_percentage} prefix="%" />
+            </h2>
             {selectedZodiac && (
               <div style={{
                 display: 'inline-block',
@@ -2114,6 +2117,7 @@ export default function Home() {
                 Koda gerek kalmadan sesli canlılık doğrulamasıyla botlardan arındırılmış gerçek insanlarla eşleş ve anonim felsefi sohbet başlat.
               </p>
 
+              <div key={socialStep} className="kozmo-step-enter">
               {socialStep === 'none' && (
                 <button onClick={() => setSocialStep('opt-in')} style={{ width: '100%', padding: '15px', backgroundColor: '#e2e8f0', color: '#07060c', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px' }}>
                   Anonim Ağa Katıl
@@ -2281,6 +2285,7 @@ export default function Home() {
                   }}
                 />
               )}
+              </div>
             </div>
 
             <button onClick={() => { setResult(null); setTestType(null); setDuoResult(null); setSocialStep('none'); }} style={{ marginTop: '40px', padding: '10px', background: 'transparent', border: 'none', color: '#6b7280', textDecoration: 'underline', cursor: 'pointer' }}>
@@ -2421,7 +2426,7 @@ export default function Home() {
 
             {/* Kozmos Stack — Mini Oyun Daveti */}
             <a
-              href="https://coderuur.github.io/kozmos-stack/"
+              href={getStackGameUrl(currentUser?.username)}
               target="_blank"
               rel="noopener noreferrer"
               className="kozmo-stack-banner"
@@ -2452,7 +2457,7 @@ export default function Home() {
 
         {/* TEST ÇÖZME EKRANI */}
         {testType && !result ? (
-          <div>
+          <div key={`quiz-${testType}-${viewMode}`} className="kozmo-view-enter">
             {/* 1. KART / STEPPER MODU (Mobil & Odaklanmış Görünüm) */}
             {viewMode === 'stepper' ? (
               <div className="kozmo-stepper-card" style={{ backgroundColor: 'rgba(17, 15, 28, 0.97)', padding: '35px 25px', borderRadius: '12px', border: '1px solid rgba(212, 175, 55, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}>
@@ -2477,7 +2482,7 @@ export default function Home() {
 
                 {/* Normal Soru */}
                 {currentStep < currentQuestions.length ? (
-                  <FadeSlideContent transitionKey={currentStep}>
+                  <FadeSlideContent transitionKey={currentStep} direction={stepDirection}>
                     <p style={{ fontSize: 'clamp(16px, 4.5vw, 20px)', lineHeight: '1.6', marginBottom: '24px', color: '#f8fafc', minHeight: '60px' }}>
                       {currentQuestions[currentStep]}
                     </p>
@@ -2487,6 +2492,7 @@ export default function Home() {
                       {activeScale.map((btn) => (
                         <button
                           key={btn.val}
+                          className={vector[currentStep] === btn.val ? 'kozmo-scale-btn-active' : undefined}
                           onClick={() => {
                             handleSliderChange(currentStep, btn.val.toString());
                             playTone(400 + btn.val * 300, 'sine', 0.2, soundEnabled);
@@ -2535,7 +2541,7 @@ export default function Home() {
                   </FadeSlideContent>
                 ) : (
                   /* İkilem Senaryosu (Adım başına 1 ikilem — tek ekrana sığar) */
-                  <FadeSlideContent transitionKey={`dilemma-${currentStep}`}>
+                  <FadeSlideContent transitionKey={`dilemma-${currentStep}`} direction={stepDirection}>
                     {(() => {
                       const dIdx = Math.min(
                         Math.max(0, currentDilemmas.length - 1),
@@ -2587,6 +2593,7 @@ export default function Home() {
                   <button
                     onClick={() => {
                       if (currentStep > 0) {
+                        setStepDirection('back');
                         setCurrentStep(currentStep - 1);
                         playTone(380, 'sine', 0.2, soundEnabled);
                       }
@@ -2610,6 +2617,7 @@ export default function Home() {
                     <MagneticButton
                       type="button"
                       onClick={() => {
+                        setStepDirection('forward');
                         setCurrentStep(currentStep + 1);
                         playTone(520, 'sine', 0.2, soundEnabled);
                       }}
@@ -2719,7 +2727,7 @@ export default function Home() {
                 kozmoss.vercel.app
               </a>
               <span aria-hidden="true" style={{ opacity: 0.4 }}>·</span>
-              <a href="https://coderuur.github.io/kozmos-stack/" target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
+              <a href={getStackGameUrl(currentUser?.username)} target="_blank" rel="noopener noreferrer" style={{ color: '#ead29c', textDecoration: 'none' }}>
                 Kozmos Stack Mini Oyun ↗
               </a>
             </div>

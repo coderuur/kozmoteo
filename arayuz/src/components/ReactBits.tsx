@@ -183,6 +183,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
  */
 interface FadeSlideContentProps {
   transitionKey: string | number;
+  direction?: 'up' | 'forward' | 'back';
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
@@ -190,6 +191,7 @@ interface FadeSlideContentProps {
 
 export const FadeSlideContent: React.FC<FadeSlideContentProps> = ({
   transitionKey,
+  direction = 'up',
   className,
   style,
   children,
@@ -201,26 +203,83 @@ export const FadeSlideContent: React.FC<FadeSlideContentProps> = ({
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const fromVars =
+      direction === 'forward'
+        ? { opacity: 0, x: 24, y: 0 }
+        : direction === 'back'
+          ? { opacity: 0, x: -24, y: 0 }
+          : { opacity: 0, x: 0, y: 10 };
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { opacity: 0, y: 8 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.36,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        }
-      );
+      gsap.fromTo(el, fromVars, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        duration: 0.42,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
     }, ref);
 
     return () => ctx.revert();
-  }, [transitionKey]);
+  }, [transitionKey, direction]);
 
   return (
     <div ref={ref} className={className} style={style}>
       {children}
     </div>
+  );
+};
+
+/**
+ * Smooth GSAP CountUpNumber:
+ * Animates numeric match percentages smoothly on entrance (expo.out).
+ */
+interface CountUpNumberProps {
+  target: number;
+  prefix?: string;
+  suffix?: string;
+  duration?: number;
+}
+
+export const CountUpNumber: React.FC<CountUpNumberProps> = ({
+  target,
+  prefix = '',
+  suffix = '',
+  duration = 0.95,
+}) => {
+  const spanRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = `${prefix}${Math.round(target)}${suffix}`;
+      return;
+    }
+
+    const counter = { val: 0 };
+    const tween = gsap.to(counter, {
+      val: target,
+      duration,
+      ease: 'expo.out',
+      onUpdate: () => {
+        if (spanRef.current) {
+          spanRef.current.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+        }
+      },
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [target, prefix, suffix, duration]);
+
+  return (
+    <span ref={spanRef}>
+      {prefix}
+      {Math.round(target)}
+      {suffix}
+    </span>
   );
 };

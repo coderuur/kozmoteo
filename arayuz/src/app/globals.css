@@ -566,9 +566,21 @@ h3,
   transition: color 0.18s ease, background-color 0.18s ease;
 }
 
+.kozmo-mobile-nav-btn svg {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .kozmo-mobile-nav-btn.is-active {
   color: #ead29c;
   font-weight: 600;
+}
+
+.kozmo-mobile-nav-btn.is-active svg {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.kozmo-mobile-nav-btn:active {
+  transform: scale(0.92);
 }
 
 .kozmo-mobile-nav-badge {
@@ -595,6 +607,7 @@ h3,
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  animation: kozmoBackdropFade 0.22s ease-out both;
 }
 
 .kozmo-mobile-sheet {
@@ -1913,10 +1926,121 @@ h3,
   }
 }
 
-/* Tactile micro-interactions & reduced-motion guard */
+/* Tactile micro-interactions & smooth view transitions */
 button,
 a {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, border-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.2s ease;
+}
+
+button:not(:disabled):active,
+.kozmo-test-card:active,
+.kozmo-side-portal-card:active {
+  transform: scale(0.978);
+}
+
+@keyframes kozmoBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kozmoViewGlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kozmoStepGlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kozmoPortalCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kozmoScaleChoicePop {
+  0% { transform: scale(0.94); }
+  55% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes kozmoToastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.kozmo-view-enter {
+  animation: kozmoViewGlide 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kozmo-step-enter {
+  animation: kozmoStepGlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kozmo-toast-enter {
+  animation: kozmoToastPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kozmo-scale-btn-active {
+  animation: kozmoScaleChoicePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Ana ekran 4 yan portal kartının kademeli yumuşak girişi */
+.kozmo-side-rail-left .kozmo-side-portal-card:nth-child(1) {
+  animation: kozmoPortalCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+.kozmo-side-rail-left .kozmo-side-portal-card:nth-child(2) {
+  animation: kozmoPortalCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.kozmo-side-rail-right .kozmo-side-portal-card:nth-child(1) {
+  animation: kozmoPortalCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
+}
+.kozmo-side-rail-right .kozmo-side-portal-card:nth-child(2) {
+  animation: kozmoPortalCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+/* İlerleme çubuğu pürüzsüz geçiş */
+.kozmo-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b89249 0%, #d6b46c 55%, #f0da9e 100%);
+  transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 999px;
+}
+
+/* Hareket hassasiyeti olan kullanıcılar için tam saygı */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 button:active:not(:disabled) {
