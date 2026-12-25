@@ -689,6 +689,492 @@ MOCK_RELIGIONS = {
         "quotes": ["Gerçeklikte yalnızca atomlar ve boşluk vardır; geri kalanı yorumdur."],
         "daily_reflection": "Batıl korkuları bir kenara bırakıp karşılaştığın olayın gerçek fiziksel nedenine odaklan.",
         "archetype": "BERRAK MATERYALİST"
+    },
+    "Bahailik / İnsanlığın Birliği": {
+        "base_vector": [0.92, 0.72, 0.85, 0.62, 0.55],
+        "desc": "Tüm büyük dinler tek bir yaratıcının insanlığa çağlar boyunca gönderdiği ortak öğretilerdir; asıl amaç bütün insanlığın barış içinde birleşmesidir.",
+        "details": "Önyargıları reddeder, bilim ile inancın uyumlu olması gerektiğini ve kadın-erkek eşitliğini savunur.",
+        "figures": ["Bahaullah", "Abdülbaha"],
+        "quotes": ["Dünya tek bir ülkedir ve bütün insanlar onun yurttaşlarıdır."],
+        "daily_reflection": "Bugün senden farklı düşünen birinde ortak bir insani değer bulmaya çalış.",
+        "archetype": "BİRLİK ELÇİSİ"
+    },
+    "Ortodoks Hristiyanlık / Kadim Ayin": {
+        "base_vector": [0.96, 0.96, 0.94, 0.92, 0.3],
+        "desc": "Değişmeyen köklü gelenek, sessiz tefekkür ve görkemli ayinler aracılığıyla insanın ilahi huzura yaklaşmasıdır.",
+        "details": "İkonalar, ilahiler ve manastır geleneğiyle inancı sadece akılda değil, kalpte ve tüm duyularda yaşar.",
+        "figures": ["Aziz Yuhanna Hrisostomos", "Grigorios Palamas"],
+        "quotes": ["İçinde barışı bulursan, etrafındaki binlerce kişi de huzur bulur."],
+        "daily_reflection": "Bugün birkaç dakikanı tam sessizlik içinde kalbini dinlemeye ayır.",
+        "archetype": "KADİM AYİN BEKÇİSİ"
+    },
+    "Protestan Reformu / İman ve Birey": {
+        "base_vector": [0.94, 0.48, 0.9, 0.72, 0.28],
+        "desc": "Yaratıcı ile kul arasında hiçbir aracıya gerek yoktur; samimi iman, kişisel vicdan ve kutsal metni doğrudan anlamak esastır.",
+        "details": "Sade ibadeti, çalışkanlığı, bireysel sorumluluğu ve kendi aklıyla kutsal metni okumayı öne çıkarır.",
+        "figures": ["Martin Luther", "Jean Calvin", "Dietrich Bonhoeffer"],
+        "quotes": ["Vicdana karşı gitmek ne güvenlidir ne de doğrudur."],
+        "daily_reflection": "Bugün başkalarının yönlendirmesiyle değil, kendi dürüst vicdanınla bir karar ver.",
+        "archetype": "REFORM YOLCUSU"
+    },
+    "Kuakerizm / İçsel Işık ve Barış": {
+        "base_vector": [0.82, 0.25, 0.74, 0.22, 0.65],
+        "desc": "Her insanın içinde ilahi bir ışık vardır; gösterişli törenlere değil, sessizliğe, sade yaşama ve mutlak barışa inanır.",
+        "details": "Şiddetsizliği, eşitliği ve gösterişsiz dürüstlüğü hayatın merkezine koyar.",
+        "figures": ["George Fox", "William Penn"],
+        "quotes": ["Sessizlikte konuştuğunda insan kendi kalbinin gerçek sesini duyar."],
+        "daily_reflection": "Bugün bir tartışmada sesini yükseltmek yerine sakin ve yapıcı kalmayı seç.",
+        "archetype": "SESSİZ BARIŞÇI"
+    },
+    "Üniteryen Evrenselcilik / Açık İnanç": {
+        "base_vector": [0.55, 0.42, 0.5, 0.12, 0.68],
+        "desc": "Tek bir katı kalıba bağlı kalmadan tüm inançların, bilimin ve felsefenin iyi yanlarından beslenen özgür bir anlam arayışıdır.",
+        "details": "Her insanın kendi inanç yolculuğuna saygı duyar; sevgi, özgürlük ve dayanışmayı ortak payda görür.",
+        "figures": ["William Ellery Channing", "Theodore Parker"],
+        "quotes": ["İnanç bir kafes değil, insanın ufkunu açan bir pencere olmalıdır."],
+        "daily_reflection": "Bugün farklı bir kültürün veya düşüncenin sana katabileceği güzel bir fikri merak et.",
+        "archetype": "AÇIK KAPI BİLGE"
+    },
+    "Rastafaryanizm / Doğa ve Özgürlük": {
+        "base_vector": [0.88, 0.68, 0.72, 0.48, 0.86],
+        "desc": "Doğal yaşamı, özgürlüğü, adaleti ve baskıya karşı onurlu duruşu kutsal bir bilinçle birleştiren yaşam yoludur.",
+        "details": "Yapay tüketim düzenine mesafeli durur; doğayla uyumlu beslenmeyi, müziği ve kardeşliği savunur.",
+        "figures": ["Marcus Garvey", "Bob Marley"],
+        "quotes": ["Zihnini zincirlerden kurtar; senden başka kimse zihnini özgürleştiremez."],
+        "daily_reflection": "Bugün seni gereksiz yere geren yapay bir zorunluluktan bilinçli olarak uzaklaş.",
+        "archetype": "ÖZGÜR RUH YOLCUSU"
+    },
+    "Druidizm / Orman Bilgeliği": {
+        "base_vector": [0.38, 0.78, 0.62, 0.16, 0.98],
+        "desc": "Ormanları, mevsim döngülerini ve yeryüzünün sessiz ritmini en büyük öğretmen kabul eden kadim doğa felsefesidir.",
+        "details": "Ağaçlara, suya ve tüm canlılara saygı duyar; şiiri, hikâyeyi ve doğayla uyumu maneviyatın temeli sayar.",
+        "figures": ["Taliesin", "Ross Nichols"],
+        "quotes": ["Ormanın sessizliğini dinleyen, kendi içindeki fırtınayı da yatıştırır."],
+        "daily_reflection": "Bugün açık havada kısa bir yürüyüş yapıp mevsimin havasını ve ağaçları fark et.",
+        "archetype": "ORMAN BİLGESİ"
+    },
+    "Asatru / Kuzey Onuru ve Kader": {
+        "base_vector": [0.45, 0.74, 0.7, 0.32, 0.84],
+        "desc": "Cesaret, dürüstlük, verilen söze sadakat ve zorluklar karşısında dik durmayı merkeze alan kadim Kuzey geleneğidir.",
+        "details": "İnsanın adını ve onurunu yaşatan şeyin korkusuzca aldığı sorumluluklar olduğuna inanır.",
+        "figures": ["Snorri Sturluson", "Havamal Bilgeliği"],
+        "quotes": ["Mal mülk gider, ömür biter; ama insanın ardından kalan iyi adı yaşar."],
+        "daily_reflection": "Bugün ertelediğin zor bir görevi bahane üretmeden kararlılıkla tamamla.",
+        "archetype": "KUZEY SAVAŞÇISI"
+    },
+    "Helenizm / Antik Yunan Panteonu": {
+        "base_vector": [0.52, 0.76, 0.58, 0.28, 0.78],
+        "desc": "Ölçülülük, akıl, estetik ve misafirperverlik değerlerini doğanın ve hayatın farklı yüzlerini simgeleyen mitlerle yaşar.",
+        "details": "'Kendini bil' ve 'aşırılıktan kaçın' ilkelerini hem günlük hayatın hem de manevi dengenin temeli görür.",
+        "figures": ["Hesiodos", "Homeros", "İmparator Julianus"],
+        "quotes": ["Kendini bil ve hiçbir şeyde aşırıya kaçma."],
+        "daily_reflection": "Bugün abartıya kaçtığın bir alışkanlığında ölçülü bir denge kur.",
+        "archetype": "OLİMPOS GÖZCÜSÜ"
+    },
+    "Kemetizm / Antik Mısır Dengesi (Ma'at)": {
+        "base_vector": [0.65, 0.88, 0.92, 0.6, 0.72],
+        "desc": "Doğruluk, adalet ve evrensel denge anlamına gelen Ma'at ilkesine göre yaşayıp kalbini bir tüy kadar hafif tutmayı amaçlar.",
+        "details": "Düzenin kaos karşısında ancak dürüst sözler, adil davranışlar ve şükranla korunabileceğine inanır.",
+        "figures": ["Ptahhotep", "İmhotep"],
+        "quotes": ["Gerçek güç bağırmakta değil, adaletli ve dengeli kalmaktadır."],
+        "daily_reflection": "Bugün vicdanını hafifletecek dürüst ve adil bir adım at.",
+        "archetype": "MAAT DENGECİSİ"
+    },
+    "Animizm / Her Şeyde Canlı Ruh": {
+        "base_vector": [0.32, 0.66, 0.64, 0.1, 0.99],
+        "desc": "Sadece insanların değil; ağaçların, nehirlerin, dağların ve hayvanların da kendine özgü bir varlığı ve canlılığı olduğuna inanır.",
+        "details": "Doğayı cansız bir kaynak değil, saygı gösterilmesi gereken canlı bir komşu olarak görür.",
+        "figures": ["Edward Burnett Tylor", "Robin Wall Kimmerer"],
+        "quotes": ["Dünya nesnelerden oluşan bir depo değil, canlı varlıkların ortak evidir."],
+        "daily_reflection": "Bugün doğadaki tek bir canlıya ya da bitkiye daha dikkatli ve saygılı gözle bak.",
+        "archetype": "CANLI EVREN RUHU"
+    },
+    "Mahayana Budizmi / Şefkat Yolu": {
+        "base_vector": [0.22, 0.82, 0.86, 0.48, 0.72],
+        "desc": "Yalnızca kendi huzurunu değil, dünyadaki tüm canlıların acıdan kurtulmasını amaçlayan derin şefkat yoludur.",
+        "details": "Bencillikten arınmayı, paylaşmayı ve bütün canlılara karşı koşulsuz iyilik beslemeyi öğretir.",
+        "figures": ["Nagarjuna", "Şantideva", "Thich Nhat Hanh"],
+        "quotes": ["Dünyadaki tüm mutluluk başkalarının iyiliğini istemekten doğar."],
+        "daily_reflection": "Bugün hiç karşılık beklemeden birinin işini kolaylaştır.",
+        "archetype": "ŞEFKAT YOLCUSU"
+    },
+    "Theravada Budizmi / Arı Farkındalık": {
+        "base_vector": [0.08, 0.88, 0.76, 0.56, 0.52],
+        "desc": "Zihni sakinleştirip anı olduğu gibi gözlemleyerek öfke, takıntı ve gereksiz kaygılardan özgürleşmeyi hedefler.",
+        "details": "Düzenli nefes farkındalığı, öz disiplin ve sade yaşamla içsel berraklığa ulaşır.",
+        "figures": ["Siddhartha Gautama", "Buddhaghosa", "Ajahn Chah"],
+        "quotes": ["Zihnini eğittiğinde, dışarıdaki fırtına artık seni savuramaz."],
+        "daily_reflection": "Bugün acele etmeden üç dakika boyunca sadece nefes alıp verişini izle.",
+        "archetype": "DURU GÖZLEMCİ"
+    },
+    "Vajrayana (Tibet Budizmi) / Bilinç Dönüşümü": {
+        "base_vector": [0.28, 0.94, 0.9, 0.54, 0.68],
+        "desc": "Zor duyguları bastırmak yerine onları farkındalık, semboller ve derin odaklanma ile bilgeliğe dönüştürme sanatıdır.",
+        "details": "Mandalalar, ses titreşimleri ve sabırlı zihin çalışmalarıyla içsel dönüşümü hızlandırır.",
+        "figures": ["Padmasambhava", "Milarepa", "Dalai Lama"],
+        "quotes": ["Öfke ve korkuyu tanıyıp dönüştürdüğünde, en büyük gücüne ulaşırsın."],
+        "daily_reflection": "Bugün seni zorlayan bir duyguyu bastırmak yerine nereden geldiğini sakinçe gözlemle.",
+        "archetype": "TİBET BİLGESİ"
+    },
+    "Advaita Vedanta / İkiliksiz Birlik": {
+        "base_vector": [0.72, 0.56, 0.88, 0.36, 0.88],
+        "desc": "Görünen tüm ayrılıklar yüzeydedir; derinde insanın özü ile evrenin kaynağı aynı tek gerçekliktir.",
+        "details": "Kendi özünü tanıyanın bütün evrenle barışacağını ve korkularından sıyrılacağını öğretir.",
+        "figures": ["Adi Şankara", "Ramana Maharşi"],
+        "quotes": ["Dışarıda aradığın huzur, başından beri kendi özünde saklıdır."],
+        "daily_reflection": "Bugün kendine 'Ben sadece düşüncelerimden mi ibaretim?' diye sakinçe sor.",
+        "archetype": "BİRLİK KÂŞİFİ"
+    },
+    "Bhakti Yolu / Sevgiyle Adanış": {
+        "base_vector": [0.9, 0.84, 0.88, 0.58, 0.64],
+        "desc": "Karmaşık teorilerden çok, içten gelen saf sevgi, müzik, dua ve gönül bağlılığıyla yaratıcıya yaklaşma yoludur.",
+        "details": "Kalbin samimiyetini her türlü kural ve bilginin üstünde tutar.",
+        "figures": ["Mirabai", "Kabir", "Ramanuja"],
+        "quotes": ["Kalpten gelen tek bir samimi sevgi, binlerce kuru sözden değerlidir."],
+        "daily_reflection": "Bugün sevdiğin birine değer verdiğini açıkça ve içtenlikle söyle.",
+        "archetype": "GÖNÜL ADANMIŞI"
+    },
+    "Mevlevilik / Sema ve Aşk Yolu": {
+        "base_vector": [0.92, 0.78, 0.86, 0.42, 0.82],
+        "desc": "Hoşgörü, sanat, müzik ve gönül olgunluğuyla insanı yargılamadan kucaklayan zarif tasavvuf geleneğidir.",
+        "details": "Kibri eritmeyi, sabırla pişmeyi ve her varlığa sevgi gözüyle bakmayı öğretir.",
+        "figures": ["Mevlânâ Celâleddîn-i Rûmî", "Şems-i Tebrîzî", "Sultan Veled"],
+        "quotes": ["Ne olursan ol yine gel; gönül kapısı herkese açıktır."],
+        "daily_reflection": "Bugün birini yargılamadan önce onun hikâyesini anlamaya çalış.",
+        "archetype": "SEMA DERVİŞİ"
+    },
+    "Melamilik / Gösterişsiz Gönül": {
+        "base_vector": [0.88, 0.28, 0.78, 0.18, 0.74],
+        "desc": "İyiliği ve inancı kimseye göstermeden, övgü beklemeden ve unvanlara sığınmadan sade bir insan olarak yaşamaktır.",
+        "details": "Gösterişçi dindarlığa karşı çıkar; alın teriyle çalışmayı ve gizli iyiliği yüceltir.",
+        "figures": ["Hacı Bayram-ı Velî", "Bıçakçı Ömer Dede"],
+        "quotes": ["Gerçek olgunluk, kimse görmediğinde de aynı dürüstlüğü korumaktır."],
+        "daily_reflection": "Bugün kimseye anlatmayacağın küçük ve sessiz bir iyilik yap.",
+        "archetype": "GİZLİ GÖNÜL ERİ"
+    },
+    "Mutezile / Akıl ve Adalet Kelamı": {
+        "base_vector": [0.94, 0.62, 0.86, 0.42, 0.35],
+        "desc": "İnanç ile aklın asla çelişmeyeceğini, insanın özgür iradesi olduğunu ve adaletin temel ilke olduğunu savunur.",
+        "details": "Sorgulamayı inanca zarar veren bir şey değil, inancı sağlamlaştıran bir güç olarak görür.",
+        "figures": ["Vasıl bin Ata", "Kadı Abdülcebbar", "Cahiz"],
+        "quotes": ["İyi ile kötüyü ayırt edebilmek için insana akıl verilmiştir."],
+        "daily_reflection": "Bugün alışkanlıkla kabul ettiğin bir fikri sakince aklın süzgecinden geçir.",
+        "archetype": "AKILCI MÜTEFEKKİR"
+    },
+    "Maturidilik / Akıl ve Nakil Dengesi": {
+        "base_vector": [0.95, 0.82, 0.9, 0.74, 0.38],
+        "desc": "Geleneksel inanç köklerini korurken insanın aklına, seçme özgürlüğüne ve ölçülü düşünmeye güçlü bir yer açar.",
+        "details": "Aşırılıklardan uzak durur; hem kalbin imanını hem de aklın sorumluluğunu birlikte dengeler.",
+        "figures": ["İmam Maturidi", "Ebu'l-Muin en-Nesefi"],
+        "quotes": ["Akıl, doğru yolu bulmak için insana verilmiş en kıymetli rehberdir."],
+        "daily_reflection": "Bugün hem inançlarına sadık hem de mantıklı bir orta yol bulmaya odaklan.",
+        "archetype": "DENGELİ ALİM"
+    },
+    "Aşkıncılık (Transandantalizm) / Doğa ve Öz Güven": {
+        "base_vector": [0.58, 0.28, 0.56, 0.1, 0.95],
+        "desc": "İnsan sürü psikolojisinden sıyrılıp doğanın sade ortamında kendi iç sesine güvendiğinde gerçek özgürlüğüne ulaşır.",
+        "details": "Bireyin özgünlüğünü, sade yaşamı ve doğayla baş başa kalmanın iyileştirici gücünü savunur.",
+        "figures": ["Ralph Waldo Emerson", "Henry David Thoreau"],
+        "quotes": ["Seni sürekli başka biri yapmaya çalışan dünyada kendin kalabilmek en büyük başarıdır."],
+        "daily_reflection": "Bugün başkalarının ne düşüneceğini bir kenara bırakıp kendi kararını uygula.",
+        "archetype": "DOĞA SEZGİCİSİ"
+    },
+    "Teozofi / Evrensel Kadim Bilgelik": {
+        "base_vector": [0.66, 0.6, 0.88, 0.34, 0.76],
+        "desc": "Doğu ve Batı'daki tüm eski öğretilerin, mitlerin ve bilimin arkasında ortak bir bilgelik çekirdeği arar.",
+        "details": "İnsanlığın kardeşliğini, evrensel yasaları ve ruhsal gelişimi merakla araştırır.",
+        "figures": ["Helena Blavatsky", "Annie Besant"],
+        "quotes": ["Gerçeğin kendisinden daha yüce bir din yoktur."],
+        "daily_reflection": "Bugün ilgini çeken farklı bir kültürün atasözünü ya da düşüncesini keşfet.",
+        "archetype": "KADİM ARAŞTIRMACI"
+    },
+    "Antropozofi / Ruhsal Bilim": {
+        "base_vector": [0.62, 0.58, 0.82, 0.28, 0.84],
+        "desc": "İnsanın hem aklını hem sanat duygusunu hem de manevi yönünü dengeli biçimde geliştirmeyi amaçlayan yaşam yaklaşımıdır.",
+        "details": "Eğitimde, doğayla tarımda ve sanatta insanın bütüncül gelişimine önem verir.",
+        "figures": ["Rudolf Steiner"],
+        "quotes": ["Sağlıklı bir toplum, her bireyin kendi yeteneğini özgürce yeşertebildiği yerde kurulur."],
+        "daily_reflection": "Bugün elinle bir şey üretmeye, yazmaya ya da çizmeye küçük bir zaman ayır.",
+        "archetype": "RUHSAL MİMAR"
+    },
+    "Spiritüalizm / Özgür Maneviyat": {
+        "base_vector": [0.64, 0.44, 0.84, 0.14, 0.78],
+        "desc": "Herhangi bir kuruma bağlı kalmadan içsel huzura, sevgiye, sezgiye ve hayatın derin anlamına inanır.",
+        "details": "Katı kurallar yerine kişisel farkındalığı, şükranı ve kalpten gelen iyiliği önceler.",
+        "figures": ["Eckhart Tolle", "Alan Watts"],
+        "quotes": ["Şu anın kıymetini fark ettiğinde, geleceğin kaygısı hafifler."],
+        "daily_reflection": "Bugün kafandaki telaşı durdurup bulunduğun ana teşekkür et.",
+        "archetype": "ÖZGÜR MANEVİYATÇI"
+    },
+    "Pandeizm / Evrene Dönüşen Yaratıcı": {
+        "base_vector": [0.78, 0.12, 0.46, 0.08, 0.86],
+        "desc": "Yaratıcı güç evreni dışarıdan kurmak yerine, bizzat evrenin kendisine dönüşerek varoluşu içeriden deneyimler.",
+        "details": "Deizmin akılcılığı ile panteizmin doğa birliğini tek bir zarif fikirde birleştirir.",
+        "figures": ["Moritz Lazarus", "Max Bernhard Weinstein"],
+        "quotes": ["Evreni anlamak, yaratılışın kendi hikâyesini okumaktır."],
+        "daily_reflection": "Bugün doğadaki basit bir olayın ardındaki kusursuz düzeni fark et.",
+        "archetype": "EVRENSEL YARATILIŞÇI"
+    },
+    "İgnostisizm / Kavram Sorgulayıcı": {
+        "base_vector": [0.16, 0.06, 0.14, 0.04, 0.32],
+        "desc": "Bir şeyin var olup olmadığını tartışmadan önce, o kelimenin herkes için ne anlama geldiğinin net tanımlanması gerektiğini savunur.",
+        "details": "Kavram karmaşasından uzak durur; berrak dil ve açık düşünceyi her tartışmanın ilk adımı sayar.",
+        "figures": ["Sherwin Wine", "A. J. Ayer"],
+        "quotes": ["Ne hakkında konuştuğumuzu netleştirmeden doğru bir sonuca varamayız."],
+        "daily_reflection": "Bugün bir anlaşmazlıkta önce karşı tarafın o sözle tam olarak ne kastettiğini sor.",
+        "archetype": "KAVRAM SORGULAYICI"
+    },
+    "Apateizm / Sade Yaşama Odak": {
+        "base_vector": [0.22, 0.05, 0.18, 0.06, 0.42],
+        "desc": "Büyük soyut tartışmalar yerine bu dünyadaki iyi, dürüst ve huzurlu yaşama odaklanmayı daha anlamlı bulur.",
+        "details": "İnanç tartışmalarına enerji harcamaz; insanın günlük hayattaki iyiliğini her şeyin üstünde tutar.",
+        "figures": ["Denis Diderot", "Jonathan Rauch"],
+        "quotes": ["Önemli olan sonsuz tartışmalar değil, bugün nasıl bir insan olduğundur."],
+        "daily_reflection": "Bugün kafanı yoran soyut bir tartışma yerine sevdiklerinle güzel bir an paylaş.",
+        "archetype": "SADE YAŞAMCI"
+    },
+    "Pozitif Ateizm / Bilimsel Netlik": {
+        "base_vector": [0.01, 0.03, 0.02, 0.12, 0.36],
+        "desc": "Doğaüstü açıklamalara ihtiyaç duymadan evreni yalnızca kanıt, bilim ve özgür insan aklıyla anlamayı seçer.",
+        "details": "Hayatın tek ve kıymetli olduğunu vurgular; sorumluluğu kader yerine insanın kendi ellerine verir.",
+        "figures": ["Bertrand Russell", "Richard Dawkins", "Christopher Hitchens"],
+        "quotes": ["Kanıtsız kabul edilen bir iddia, kanıtsız da reddedilebilir."],
+        "daily_reflection": "Bugün duyduğun bir bilgiyi paylaşmadan önce kaynağını ve doğruluğunu kontrol et.",
+        "archetype": "BİLİMSEL NETLİK"
+    },
+    "Agnostik Teizm / Mütevazı İnanç": {
+        "base_vector": [0.72, 0.36, 0.64, 0.22, 0.54],
+        "desc": "Yaratıcının varlığı kesin olarak kanıtlanamasa da kalben inanmayı seçen, alçakgönüllü ve hoşgörülü inanç yoludur.",
+        "details": "Kendi inancını kimseye dayatmaz; hem şüpheye hem de umuda aynı anda yer açar.",
+        "figures": ["Søren Kierkegaard", "Blaise Pascal"],
+        "quotes": ["İnanç, her şeyi bilmek değil; bilmediğin yerde bile umutla yürümektir."],
+        "daily_reflection": "Bugün kesin bilmediğin bir konuda acele yargı yerine alçakgönüllü bir merak taşı.",
+        "archetype": "MÜTEVAZI İNANAN"
+    },
+    "Agnostik Ateizm / Açık Fikirli Kuşku": {
+        "base_vector": [0.14, 0.08, 0.12, 0.08, 0.46],
+        "desc": "Şu an eldeki kanıtlarla doğaüstü bir güce inanmaz; ama yeni ve sağlam kanıtlara karşı zihnini daima açık tutar.",
+        "details": "Katı inkârdan da kör inançtan da uzak durur; dürüst merakı ve bilimsel yöntemi rehber edinir.",
+        "figures": ["Thomas Henry Huxley", "Carl Sagan"],
+        "quotes": ["Bilmediğimizi dürüstçe söylemek, sahte bir kesinlikten çok daha değerlidir."],
+        "daily_reflection": "Bugün haklı çıkmaya çalışmak yerine yeni bir şey öğrenmeye açık ol.",
+        "archetype": "AÇIK FİKİRLİ KUŞKUCU"
+    },
+    "Fenomenoloji / Saf Deneyim Felsefesi": {
+        "base_vector": [0.26, 0.3, 0.32, 0.14, 0.58],
+        "desc": "Önyargıları paranteze alıp hayatı ve olayları doğrudan kendi yaşadığımız deneyimin berraklığıyla anlamaya çalışır.",
+        "details": "Hazır etiketlerle bakmak yerine, bir anın bize gerçekte nasıl hissettirdiğine dikkat kesilir.",
+        "figures": ["Edmund Husserl", "Maurice Merleau-Ponty"],
+        "quotes": ["Önyargıları kenara koyduğunda, dünya sana yeniden ilk kezmiş gibi görünür."],
+        "daily_reflection": "Bugün her gün geçtiğin bir sokağa ilk defa görüyormuş gibi dikkatle bak.",
+        "archetype": "BİLİNÇ GÖZLEMCİSİ"
+    },
+    "Yorumsamacılık (Hermenötik) / Anlam Sanatı": {
+        "base_vector": [0.44, 0.38, 0.42, 0.26, 0.52],
+        "desc": "Her sözün, metnin ve olayın kendi zamanı ve bağlamı içinde derinlemesine anlaşılabileceğini savunur.",
+        "details": "Gerçek diyaloğun karşı tarafı dinleyip onun bakış açısını anlamakla başladığına inanır.",
+        "figures": ["Hans-Georg Gadamer", "Paul Ricœur"],
+        "quotes": ["Gerçekten anlamak, karşındakinin haklı olabileceğini baştan kabul etmektir."],
+        "daily_reflection": "Bugün birini dinlerken vereceğin cevabı hazırlamak yerine sadece onu anlamaya odaklan.",
+        "archetype": "ANLAM USTASI"
+    },
+    "Eleştirel Akılcılık / Sınanabilir Bilgi": {
+        "base_vector": [0.18, 0.08, 0.14, 0.05, 0.4],
+        "desc": "Hiçbir fikir eleştiriden muaf değildir; gerçek ilerleme hatalarımızı korkmadan fark edip düzeltmekle olur.",
+        "details": "Açık toplumu, özgür tartışmayı ve yanlışını kabul edebilme cesaretini savunur.",
+        "figures": ["Karl Popper"],
+        "quotes": ["Gerçek bilgi, yanılmamak değil; yanıldığını fark edip düzeltebilmektir."],
+        "daily_reflection": "Bugün çok emin olduğun bir konuda 'Ya yanılıyorsam?' diye kendini dürüstçe sına.",
+        "archetype": "BİLİMSEL ELEŞTİRMEN"
+    },
+    "Erdem Etiği (Aristoteles) / Altın Orta": {
+        "base_vector": [0.42, 0.34, 0.36, 0.38, 0.62],
+        "desc": "İyi bir hayat; cesaret, ölçülülük, dürüstlük ve dostluk gibi erdemleri alışkanlığa dönüştürmekle kurulur.",
+        "details": "Aşırılıklardan uzak durup her konuda dengeyi ('altın orta') bulmayı gerçek mutluluğun anahtarı görür.",
+        "figures": ["Aristoteles", "Farabi", "Alasdair MacIntyre"],
+        "quotes": ["Biz neyi sürekli yapıyorsak oyuz; iyilik tek bir an değil, bir alışkanlıktır."],
+        "daily_reflection": "Bugün karakterini güçlendirecek küçük ama düzenli bir alışkanlık başlat.",
+        "archetype": "ALTIN ORTA BİLGESİ"
+    },
+    "Ödev Etiği (Kantçılık) / Evrensel İlke": {
+        "base_vector": [0.56, 0.3, 0.48, 0.54, 0.34],
+        "desc": "Doğru olanı çıkar için değil, gerçekten doğru olduğu için yapmayı ve hiçbir insanı araç olarak görmemeyi öğütler.",
+        "details": "Bir davranışın doğruluğunu 'Herkes böyle davransa dünya nasıl olurdu?' sorusuyla ölçer.",
+        "figures": ["Immanuel Kant"],
+        "quotes": ["İnsanlığı hem kendinde hem başkasında asla sadece bir araç olarak değil, amaç olarak gör."],
+        "daily_reflection": "Bugün vereceğin bir kararda 'Herkes aynı şeyi yapsa doğru olur muydu?' diye düşün.",
+        "archetype": "İLKE MİMARI"
+    },
+    "Kişiselcilik (Personalizm) / İnsan Onuru": {
+        "base_vector": [0.76, 0.46, 0.7, 0.44, 0.48],
+        "desc": "Her insan tek başına eşsiz bir değer ve onura sahiptir; sistemler insanı ezmek için değil, insana hizmet etmek için vardır.",
+        "details": "İlişkide samimiyeti, empatiyi ve her bireyin saygınlığını koruyan sıcak bir ahlak anlayışı sunar.",
+        "figures": ["Emmanuel Mounier", "Martin Buber"],
+        "quotes": ["Gerçek hayat, iki insanın birbirine maskesizce 'sen' diyebildiği yerde başlar."],
+        "daily_reflection": "Bugün gün içinde karşılaştığın insanlara acele etmeden gerçekten gözlerinin içine bakarak selam ver.",
+        "archetype": "ONUR SAVUNUCUSU"
+    },
+    "Ubuntu Felsefesi / Biz Varız, Öyleyse Ben Varım": {
+        "base_vector": [0.54, 0.62, 0.56, 0.34, 0.8],
+        "desc": "İnsan tek başına tamamlanamaz; bizi insan yapan şey paylaşmak, dayanışmak ve başkalarının iyiliğiyle sevinmektir.",
+        "details": "Güney Afrika kökenli bu bilgelik, rekabet yerine topluluk bağını ve ortak insanlığı merkeze alır.",
+        "figures": ["Desmond Tutu", "Nelson Mandela"],
+        "quotes": ["Ben, biz olduğumuz için benim."],
+        "daily_reflection": "Bugün uzun süredir aramadığın bir dostuna hal hatır soran sıcak bir mesaj at.",
+        "archetype": "DAYANIŞMA RUHU"
+    },
+    "İkigai / Yaşam Amacı Sanatı": {
+        "base_vector": [0.28, 0.54, 0.34, 0.22, 0.76],
+        "desc": "Sevdiğin şey, iyi olduğun şey ve dünyaya fayda sağlayan şey kesiştiğinde sabah yataktan kalkma sebebini bulursun.",
+        "details": "Büyük gösterişli hedefler yerine günlük küçük neşelerde, faydalı işlerde ve dostluklarda anlam arar.",
+        "figures": ["Mieko Kamiya", "Ken Mogi"],
+        "quotes": ["Mutluluk büyük sıçramalarda değil, her sabah severek yaptığın küçük adımlardadır."],
+        "daily_reflection": "Bugün sana gerçekten enerji veren ve zamanı unutturan bir uğraşa vakit ayır.",
+        "archetype": "AMAÇ USTASI"
+    },
+    "Wabi-Sabi / Kusurlu Güzellik": {
+        "base_vector": [0.2, 0.52, 0.38, 0.12, 0.92],
+        "desc": "Hiçbir şey kusursuz, kalıcı ya da tamamlanmış değildir; hayatın asıl güzelliği bu sadelik ve geçiciliktedir.",
+        "details": "Mükemmeliyetçilik baskısını bırakıp doğallığı, yaşanmışlık izlerini ve huzurlu sadeliği kucaklar.",
+        "figures": ["Sen no Rikyu", "Leonard Koren"],
+        "quotes": ["Kusurlarını saklamak yerine kabul ettiğinde, gerçek zarafet ortaya çıkar."],
+        "daily_reflection": "Bugün kusursuz olmaya çalışmayı bırakıp elindekinin sade güzelliğinin tadını çıkar.",
+        "archetype": "SADELİK SANATÇISI"
+    },
+    "Minimalist Yaşam Felsefesi / Az Çoktur": {
+        "base_vector": [0.24, 0.38, 0.24, 0.16, 0.74],
+        "desc": "Gereksiz eşyaları, gürültüyü ve sahte telaşları hayatından çıkararak gerçekten önemli olana yer açmaktır.",
+        "details": "Daha fazla tüketmek yerine daha özgür, hafif ve bilinçli bir yaşam sürmeyi savunur.",
+        "figures": ["Diogenes", "Fumio Sasaki"],
+        "quotes": ["Gerçek zenginlik çok şeye sahip olmak değil, az şeye ihtiyaç duymaktır."],
+        "daily_reflection": "Bugün hayatında gereksiz yer kaplayan bir eşyayı ya da alışkanlığı sadeleştir.",
+        "archetype": "YALIN YAŞAMCI"
+    },
+    "Ekolojik Hümanizm / Dünya Vatandaşlığı": {
+        "base_vector": [0.26, 0.22, 0.24, 0.16, 0.9],
+        "desc": "İnsan hakları ile doğayı koruma sorumluluğu birbirinden ayrılamaz; hepimiz aynı gezegenin ortak yolcularıyız.",
+        "details": "Bilimi, empatiyi ve çevre bilincini birleştirerek gelecek nesillere yaşanabilir bir dünya bırakmayı hedefler.",
+        "figures": ["Murray Bookchin", "Vandana Shiva"],
+        "quotes": ["Gezegeni atalarımızdan miras almadık, çocuklarımızdan ödünç aldık."],
+        "daily_reflection": "Bugün hem bir insana hem de doğaya iyi gelecek küçük ve bilinçli bir tercih yap.",
+        "archetype": "DÜNYA VATANDAŞI"
+    },
+    "Süreç Felsefesi / Sürekli Oluş": {
+        "base_vector": [0.64, 0.26, 0.6, 0.14, 0.84],
+        "desc": "Evren donmuş bir tablo değil, her an değişen, gelişen ve yeni olasılıklar doğuran canlı bir akıştır.",
+        "details": "İnsanın da sabit bir kalıp olmadığını; her yeni deneyimle kendini yeniden inşa ettiğini savunur.",
+        "figures": ["Herakleitos", "Alfred North Whitehead"],
+        "quotes": ["Değişmeyen tek şey, değişimin kendisidir."],
+        "daily_reflection": "Bugün geçmişteki eski bir etiketine tutunmak yerine yeni bir yönünü keşfet.",
+        "archetype": "OLUŞ FİLOZOFU"
+    },
+    "Panpsişizm / Bilinçli Evren": {
+        "base_vector": [0.48, 0.24, 0.66, 0.1, 0.94],
+        "desc": "Bilinç sadece insan beyninde sonradan ortaya çıkan bir kaza değil; evrenin en temel yapı taşlarında bile izi olan bir özelliktir.",
+        "details": "Bilimsel merak ile derin varoluş hissini birleştirerek evrene soğuk bir makine gibi bakmayı reddeder.",
+        "figures": ["Gottfried Wilhelm Leibniz", "Philip Goff", "David Chalmers"],
+        "quotes": ["Bilinç, evrenin dışarıdan eklenmiş bir süsü değil, bizzat iç yüzüdür."],
+        "daily_reflection": "Bugün etrafındaki dünyaya sıradan bir eşya yığını gibi değil, büyük bir gizem olarak bak.",
+        "archetype": "BİLİNÇLİ EVREN KAŞİFİ"
+    },
+    "Simülasyon Hipotezi / Kodlanmış Gerçeklik": {
+        "base_vector": [0.52, 0.1, 0.58, 0.08, 0.24],
+        "desc": "Evrenin matematiksel kurallarla kusursuz işlemesi, gerçekliğimizin çok ileri bir zekâ tarafından tasarlanmış bir simülasyon olabileceğini düşündürür.",
+        "details": "Fizik, bilişim ve felsefeyi birleştirir; yine de bu dünyada yaşadığımız sevgi ve seçimlerin gerçek olduğunu savunur.",
+        "figures": ["Nick Bostrom", "René Descartes"],
+        "quotes": ["Evren bir kod olsa bile, içindeki iyilik ve merak tamamen gerçektir."],
+        "daily_reflection": "Bugün hayatına sanki kendi yazdığın bir oyunun başrolüymüşsün gibi yaratıcı bir gözle bak.",
+        "archetype": "GERÇEKLİK KODLAYICI"
+    },
+    "Kozmizm / Yıldızlara Uzanan İnsan": {
+        "base_vector": [0.38, 0.26, 0.72, 0.18, 0.6],
+        "desc": "İnsanlığın görevi sadece dünyada kalmak değil; bilgi, bilim ve hayal gücüyle evrenin derinliklerine uzanmaktır.",
+        "details": "Geleceğe büyük bir umutla bakar; uzay keşfini ve bilimin sınırlarını aşmayı insanlığın ortak rüyası görür.",
+        "figures": ["Konstantin Tsiolkovski", "Nikolay Fyodorov"],
+        "quotes": ["Dünya insanlığın beşiğidir ama insan sonsuza dek beşikte kalamaz."],
+        "daily_reflection": "Bugün küçük gündelik dertlerin üstüne çıkıp gelecekle ilgili büyük bir hayalini hatırla.",
+        "archetype": "YILDIZ ÖNCÜSÜ"
+    },
+    "Ahlaki Görecelik / Çoklu Bakış Açısı": {
+        "base_vector": [0.18, 0.14, 0.22, 0.06, 0.48],
+        "desc": "Tek bir toplumun kuralları bütün insanlığa dayatılamaz; her kültürün ve bireyin kendi hikâyesi içinde anlaşılması gerekir.",
+        "details": "Keskin yargılar yerine empati, hoşgörü ve farklı yaşam biçimlerine saygı geliştirir.",
+        "figures": ["Protagoras", "Michel de Montaigne"],
+        "quotes": ["İnsan her şeyin ölçüsüdür; aynı dağa farklı yamaçlardan bakanlar farklı manzaralar görür."],
+        "daily_reflection": "Bugün sana garip gelen bir davranışa 'Ben onun yerinde büyüsem ne yapardım?' diye bak.",
+        "archetype": "ÇOKLU BAKIŞÇI"
+    },
+    "Doğal Hukuk Felsefesi / Doğuştan Hak": {
+        "base_vector": [0.68, 0.36, 0.54, 0.52, 0.62],
+        "desc": "İnsanların yaşama, özgürlük ve adalet hakları devletlerden veya yazılı yasalardan önce, doğuştan gelir.",
+        "details": "Adaletsiz bir yasa karşısında vicdanın ve evrensel insan haklarının her zaman üstün olduğunu savunur.",
+        "figures": ["Cicero", "John Locke", "Thomas Aquinas"],
+        "quotes": ["Adaletsiz bir yasa, gerçek anlamda yasa sayılmaz."],
+        "daily_reflection": "Bugün güçlü olanın değil, gerçekten haklı olanın yanında durmaya özen göster.",
+        "archetype": "DOĞAL ADALETÇİ"
+    },
+    "Toplum Sözleşmeciliği / Ortak Akıl": {
+        "base_vector": [0.24, 0.22, 0.16, 0.4, 0.38],
+        "desc": "Adil bir düzen, insanların birbirinin hakkına saygı duyarak ortak kurallar üzerinde uzlaşmasıyla kurulur.",
+        "details": "Herkesin eşit fırsatlara sahip olduğu, hakkaniyetli ve güvenilir bir toplum idealini savunur.",
+        "figures": ["Jean-Jacques Rousseau", "John Rawls"],
+        "quotes": ["Özgürlük, başkasının özgürlüğünün başladığı yerde sorumlulukla buluşur."],
+        "daily_reflection": "Bugün ortak kullanılan bir alanda başkalarının hakkını gözeterek örnek ol.",
+        "archetype": "ORTAK AKIL MİMARI"
+    },
+    "Özgürlükçü Dayanışma / Otoritesiz Birlik": {
+        "base_vector": [0.1, 0.14, 0.12, 0.02, 0.66],
+        "desc": "İnsanlar baskı ve korkuyla değil, gönüllü yardımlaşma ve eşitlik temelinde çok daha özgür bir düzen kurabilir.",
+        "details": "Kör itaati reddeder; karşılıklı yardımlaşmayı ve bireyin kendi kaderini belirlemesini savunur.",
+        "figures": ["Pyotr Kropotkin", "Emma Goldman"],
+        "quotes": ["Doğada ve toplumda en güçlü yaşam ilkesi rekabet değil, karşılıklı yardımlaşmadır."],
+        "daily_reflection": "Bugün bir konuda baskı kurmak yerine gönüllü iş birliğiyle çözüm üret.",
+        "archetype": "ÖZGÜR DAYANIŞMACI"
+    },
+    "Komüniteryenizm / Kökler ve Topluluk": {
+        "base_vector": [0.62, 0.7, 0.56, 0.68, 0.54],
+        "desc": "İnsan yalnızca bireysel çıkarlarıyla mutlu olamaz; aile, mahalle, kültür ve topluluk bağları ruhumuzu besler.",
+        "details": "Aşırı bireyciliğin getirdiği yalnızlığa karşı ortak değerleri, vefayı ve toplumsal sorumluluğu savunur.",
+        "figures": ["Charles Taylor", "Michael Sandel"],
+        "quotes": ["Köklerini bilen ve çevresine sahip çıkan insan, fırtınada kolay savrulmaz."],
+        "daily_reflection": "Bugün ailenden ya da yakın çevrenden birine zaman ayırıp bağını tazele.",
+        "archetype": "TOPLULUK BAĞCISI"
+    },
+    "Klasik Liberal İnsancıllık / Bireysel Özgürlük": {
+        "base_vector": [0.3, 0.16, 0.24, 0.18, 0.42],
+        "desc": "Her birey kendi hayatını, düşüncesini ve inancını kimseye zarar vermeden özgürce seçme hakkına sahiptir.",
+        "details": "İfade özgürlüğünü, hoşgörüyü ve farklı fikirlerin serbestçe yarışmasını ilerlemenin temeli görür.",
+        "figures": ["Voltaire", "John Stuart Mill", "Isaiah Berlin"],
+        "quotes": ["Fikirlerine katılmasam da onları özgürce söyleme hakkını sonuna kadar savunurum."],
+        "daily_reflection": "Bugün hiç katılmadığın bir görüşü öfkelenmeden dinleyip ifade özgürlüğüne alan aç.",
+        "archetype": "ÖZGÜRLÜK SAVUNUCUSU"
+    },
+    "Postmodern Çoğulculuk / Çok Sesli Dünya": {
+        "base_vector": [0.16, 0.18, 0.2, 0.04, 0.44],
+        "desc": "Hayatı tek bir büyük kalıba sığdırmak imkânsızdır; farklı hikâyeler, sesler ve yorumlar bir arada değerlidir.",
+        "details": "Tek tip doğrulara şüpheyle yaklaşır; yaratıcılığı, mizahı ve çok sesli düşünmeyi sever.",
+        "figures": ["Jean-François Lyotard", "Jacques Derrida", "Umberto Eco"],
+        "quotes": ["Tek bir hikâyeye saplanıp kalan, dünyanın geri kalan renklerini kaçırır."],
+        "daily_reflection": "Bugün alışık olduğun kalıbın dışına çıkıp bir olaya bambaşka bir açıdan bak.",
+        "archetype": "ÇOK SESLİ DÜŞÜNÜR"
+    },
+    "Hümanist Psikoloji / Kendini Gerçekleştirme": {
+        "base_vector": [0.34, 0.32, 0.36, 0.14, 0.66],
+        "desc": "Her insanın içinde büyüme, iyileşme ve kendi potansiyelini ortaya çıkarma gücü vardır.",
+        "details": "Suçluluk ve korku yerine öz şefkat, anlamlı bağlar ve kişisel gelişimle doyurucu bir hayat kurar.",
+        "figures": ["Abraham Maslow", "Carl Rogers", "Viktor Frankl"],
+        "quotes": ["İnsan olduğu hâliyle kabul edildiğinde, değişip gelişmeye başlar."],
+        "daily_reflection": "Bugün kendine karşı acımasız olmak yerine en yakın arkadaşına davrandığın gibi şefkatli ol.",
+        "archetype": "İÇSEL GELİŞİMCİ"
+    },
+    "Holistik Denge Felsefesi / Beden, Zihin ve Doğa": {
+        "base_vector": [0.5, 0.64, 0.58, 0.26, 0.88],
+        "desc": "Beden sağlığı, zihin huzuru, duygusal denge ve doğayla uyum bir bütündür; biri aksarsa hepsi etkilenir.",
+        "details": "Hayata parça parça değil bir bütün olarak bakar; uyku, nefes, hareket, sohbet ve anlamı dengeler.",
+        "figures": ["Jan Smuts", "Fritjof Capra"],
+        "quotes": ["Bedenin, zihnin ve kalbin aynı yöne baktığında gerçek huzur başlar."],
+        "daily_reflection": "Bugün hem bedenine hem zihnine iyi gelecek küçük bir denge molası ver.",
+        "archetype": "BÜTÜNSEL DENGECİ"
     }
 }
 

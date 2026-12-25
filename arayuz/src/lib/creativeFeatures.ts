@@ -492,27 +492,27 @@ export const getTimeMood = (hour: number): TimeMood => {
     return {
       isNightWatch: true,
       label: 'GECE SESSİZLİĞİ',
-      subtitle: 'Herkes uyurken zihnin neden hâlâ uyanık? 45 düşünce ve inanç arasından sana en yakın olanı keşfet.'
+      subtitle: 'Herkes uyurken zihnin neden hâlâ uyanık? 99 düşünce ve inanç arasından sana en yakın olanı keşfet.'
     };
   }
   if (hour >= 5 && hour < 12) {
     return {
       isNightWatch: false,
       label: 'SABAH BERRAKLIĞI',
-      subtitle: 'Güne kendi bakış açınla başla: 45 felsefe ve inanç akımından hangisi sana en yakın?'
+      subtitle: 'Güne kendi bakış açınla başla: 99 felsefe ve inanç akımından hangisi sana en yakın?'
     };
   }
   if (hour >= 12 && hour < 19) {
     return {
       isNightWatch: false,
       label: 'GÜN ORTASI',
-      subtitle: 'Günün koşturmacasında kısa bir mola ver: 45 felsefe ve inançtan hangisi seni daha iyi anlatıyor?'
+      subtitle: 'Günün koşturmacasında kısa bir mola ver: 99 felsefe ve inançtan hangisi seni daha iyi anlatıyor?'
     };
   }
   return {
     isNightWatch: false,
     label: 'AKŞAM DİNGİNLİĞİ',
-    subtitle: 'Günün yorgunluğu dağılırken kendine bir soru sor: 45 felsefe ve inançtan hangisi sana en yakın?'
+    subtitle: 'Günün yorgunluğu dağılırken kendine bir soru sor: 99 felsefe ve inançtan hangisi sana en yakın?'
   };
 };
 

@@ -7,8 +7,8 @@
   <a href="https://github.com/coderuur/kozmoteo" target="_blank">
     <img src="https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github" alt="GitHub Repo" />
   </a>
-  <img src="https://img.shields.io/badge/Felsefi%20G%C3%B6r%C3%BC%C5%9F-45%20Ak%C4%B1m-D4AF37?style=for-the-badge" alt="45 Felsefi Görüş" />
-  <img src="https://img.shields.io/badge/Soru%20Havuzu-220%20Soru-8A6D3B?style=for-the-badge" alt="220 Soru" />
+  <img src="https://img.shields.io/badge/Felsefi%20G%C3%B6r%C3%BC%C5%9F-99%20Ak%C4%B1m-D4AF37?style=for-the-badge" alt="99 Felsefi Görüş" />
+  <img src="https://img.shields.io/badge/Soru%20Havuzu-999%20Soru%20%2B%20999%20%C4%B0kilem-8A6D3B?style=for-the-badge" alt="999 Soru + 999 İkilem" />
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <strong>Kozmos</strong>, bireylerin teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, <strong>45 farklı felsefi ve inanç geleneğiyle</strong> hibrit matematiksel yakınlığını hesaplayan; rüya analizi, günlük burç & yükselen hesabı, çok açılı gerçek Türk kahvesi falı, yarım ay tarot açılımı ve sıfır kayıt (zero-logging) ilkeli <strong>Anonim P2P & Grup Sohbet Ağı</strong> sunan tam kapsamlı bir web platformudur.
+  <strong>Kozmos</strong>, bireylerin teolojik, ontolojik ve ahlaki eğilimlerini 5 temel boyutta analiz eden, <strong>99 farklı felsefi ve inanç geleneğiyle</strong> hibrit matematiksel yakınlığını hesaplayan; rüya analizi, günlük burç & yükselen hesabı, çok açılı gerçek Türk kahvesi falı, yarım ay tarot açılımı ve sıfır kayıt (zero-logging) ilkeli <strong>Anonim P2P & Grup Sohbet Ağı</strong> sunan tam kapsamlı bir web platformudur.
 </p>
 
 ---
@@ -24,12 +24,12 @@
 ## ✨ Öne Çıkan Özellikler
 
 ### 🧠 5 Boyutlu Bilinçaltı & Felsefe Motoru
-- **220 Soruluk Tekrarsız Havuz:** Fisher-Yates karıştırma algoritması ve `-1` ile `+1` arası sabit 5'li katılım ölçeği.
+- **999 Soru + 999 Hayati İkilem Tekrarsız Havuzu:** Fisher-Yates karıştırma algoritması ve `-1` ile `+1` arası sabit 5'li katılım ölçeği.
 - **3 Farklı Test Modu:**
   - **Hızlı Keşif:** 12 Soru + 1 Hayati İkilem
   - **Derinleşme (Önerilen):** 24 Soru + 2 Hayati İkilem
   - **Kapsamlı Analiz:** 36 Soru + 3 Hayati İkilem
-- **45 Felsefi & İnanç Görüşü:** Kalibre edilmiş 5 boyutlu profiller, hibrit RMSE + MAE yakınlık hesabı, derin inceleme yazıları, kitap/film önerileri, zihin mührü (`MindSigil`), gölge paradoksu ve Sokrates Mahkemesi.
+- **99 Felsefi & İnanç Görüşü:** Kalibre edilmiş 5 boyutlu profiller, hibrit RMSE + MAE yakınlık hesabı, derin inceleme yazıları, kitap/film önerileri, zihin mührü (`MindSigil`), gölge paradoksu ve Sokrates Mahkemesi.
 
 ### 🔮 Dört Mistik Portal (Ana Sayfa Yan Panelleri)
 - **☕ Çok Açılı Türk Kahvesi Falı:**
@@ -62,42 +62,58 @@
 
 ## 📊 Soru Havuzu Dağılımı (Türlere Göre)
 
-Soru havuzu [`arayuz/src/lib/questions.ts`](arayuz/src/lib/questions.ts) içerisinde toplam **220 soru** olarak yapılandırılmıştır:
+Soru havuzu [`arayuz/src/lib/questions.ts`](arayuz/src/lib/questions.ts) içerisinde **999 normal soru** ve **999 hayati ikilem** (toplam **1.998 içerik**) olarak yapılandırılmıştır:
 
-| Soru Türü / Boyut | Soru Sayısı | Oran | Açıklama |
+| Soru Türü / Boyut | İçerik Sayısı | Havuz Payı | Açıklama |
 | :--- | :---: | :---: | :--- |
-| **Tektanrıcılık** | 40 | %18.2 | Aşkın yaratıcı, bilinçli tasarım, ilahi irade ve evrenin kökeni |
-| **Ritüelizm** | 40 | %18.2 | İbadet, meditasyon, sembolik eylemler, sessizlik ve manevi pratik |
-| **Ölüm Sonrası** | 40 | %18.2 | Bilincin sürekliliği, ruh, ahiret, reenkarnasyon ve kozmik dönüşüm |
-| **Dogma & Gelenek** | 40 | %18.2 | Kutsal metinler, kadim otorite, ahlakın kaynağı ve özgür yorum |
-| **Doğa Bütünlüğü** | 40 | %18.2 | Evrenle birlik, panteistik duyarlılık, ekolojik bilinç ve içkinlik |
-| **Hayati İkilemler (Senaryolar)** | 20 | %9.1 | 3 şıklı derin etik, varoluşsal ve karar temelli senaryolar |
-| **TOPLAM** | **220** | **%100** | **Fisher-Yates ile tekrarsız seçki (-1 ile +1 arası ölçek)** |
-
+| **Tektanrıcılık** | 200 | %20.0 (soru havuzu) | Yaratıcı, evrenin düzeni, kader, özgür irade ve varoluşun kaynağı |
+| **Ritüelizm** | 200 | %20.0 (soru havuzu) | İbadet, meditasyon, gelenekler, sessizlik ve manevi alışkanlıklar |
+| **Ölüm Sonrası** | 200 | %20.0 (soru havuzu) | Bilincin sürekliliği, ruh, ahiret, yeniden doğuş ve yaşamın sonluluğu |
+| **Dogma & Gelenek** | 200 | %20.0 (soru havuzu) | Kutsal metinler, köklü kurallar, ahlakın kaynağı ve özgür sorgulama |
+| **Doğa Bütünlüğü** | 199 | %19.9 (soru havuzu) | Doğa sevgisi, canlı hakları, evrenle bağ ve sade yaşam |
+| **TOPLAM NORMAL SORU HAVUZU** | **999** | **%100** | **Tekrarsız Fisher-Yates seçkisi (-1 ile +1 arası 5'li ölçek)** |
+| **Hayati İkilemler (Senaryo Havuzu)** | **999** | **Ayrı Havuz** | **3 şıklı etik, vicdani ve varoluşsal gerçek hayat ikilemleri** |
 ---
 
-## 🧭 Platformdaki 45 Felsefi & İnanç Görüşü
+## 🧭 Platformdaki 99 Felsefi & İnanç Görüşü
 
-Analiz motoru ([`backend/main.py`](backend/main.py)) kullanıcının 5 boyutlu profilini aşağıdaki **45 görüş** ile karşılaştırır:
+Analiz motoru ([`backend/main.py`](backend/main.py)) kullanıcının 5 boyutlu profilini aşağıdaki **99 görüş** ile karşılaştırır:
 
 | # | Görüş Adı | # | Görüş Adı | # | Görüş Adı |
 | :-: | :--- | :-: | :--- | :-: | :--- |
-| 1 | İslam / Geleneksel Tektanrıcılık | 16 | Transhümanizm | 31 | Zen Budizmi / Sessiz Farkındalık |
-| 2 | Hristiyanlık / İnayet ve Kurtuluş | 17 | LaVeyan Satanizm | 32 | Konfüçyüsçülük / Toplumsal Erdem |
-| 3 | Musevilik / Ahit ve Gelenek | 18 | Neo-Paganizm (Wicca) | 33 | Sihizm / Tek Gerçek ve Hizmet |
-| 4 | Budizm / İçsel Uyanış | 19 | Agnostisizm | 34 | Cainizm / Mutlak Şiddetsizlik |
-| 5 | Hinduizm / Evrensel Döngü | 20 | Sufizm / Evrensel Mistisizm | 35 | Tengricilik / Gök ve Yer Dengesi |
-| 6 | Taoizm / Akış ve Uyum | 21 | Varoluşçuluk / Radikal Özgürlük | 36 | Yeni Platonculuk / Bir'den Taşma |
-| 7 | Şamanizm / Doğa Ruhları | 22 | Sinik Felsefe / Yalın Doğallık | 37 | Kabala / Gizli Hayat Ağacı |
-| 8 | Zerdüştlük / Işık ve Karanlık | 23 | Epikürizm / Bahçe Felsefesi | 38 | Pironcu Şüphecilik / Yargıdan Kaçınma |
-| 9 | Deizm / Akılcı Yaratılış | 24 | Hermetizm / Zihinsel Simya | 39 | Rasyonalizm / Saf Akıl Mimarisi |
-| 10 | Panteizm / Kozmik Birlik | 25 | Şintoizm / Doğa Ruhlarının Uyumu | 40 | Empirizm / Deneyim ve Gözlem |
-| 11 | Stoacılık / Rasyonel İrade | 26 | İşrakilik / Nur Felsefesi | 41 | Romantik İdealizm / Ruhun Estetiği |
-| 12 | Seküler Hümanizm | 27 | Alevi-Bektaşi Geleneği / İnsan-ı Kâmil | 42 | Kozmik İyimserlik / Evrimsel Bilinç |
-| 13 | Gnostisizm / Gizli Bilgi | 28 | Pragmatizm / Yaşamsal Eylem | 43 | Faydacı Etik / Ortak İyilik |
-| 14 | Nihilizm / Kozmik Boşluk | 29 | Panenteizm / Diyalektik Kozmik Akıl | 44 | Derin Ekoloji / Biyosentrik Varlık |
-| 15 | Absürdizm / Başkaldırı | 30 | Solipsizm / Bilinç Aynası | 45 | Klasik Materyalizm / Madde ve Hareket |
-
+| 1 | İslam / Geleneksel Tektanrıcılık | 34 | Cainizm / Mutlak Şiddetsizlik | 67 | Teozofi / Evrensel Kadim Bilgelik |
+| 2 | Hristiyanlık / İnayet ve Kurtuluş | 35 | Tengricilik / Gök ve Yer Dengesi | 68 | Antropozofi / Ruhsal Bilim |
+| 3 | Musevilik / Ahit ve Gelenek | 36 | Yeni Platonculuk / Bir'den Taşma | 69 | Spiritüalizm / Özgür Maneviyat |
+| 4 | Budizm / İçsel Uyanış | 37 | Kabala / Gizli Hayat Ağacı | 70 | Pandeizm / Evrene Dönüşen Yaratıcı |
+| 5 | Hinduizm / Evrensel Döngü | 38 | Pironcu Şüphecilik / Yargıdan Kaçınma | 71 | İgnostisizm / Kavram Sorgulayıcı |
+| 6 | Taoizm / Akış ve Uyum | 39 | Rasyonalizm / Saf Akıl Mimarisi | 72 | Apateizm / Sade Yaşama Odak |
+| 7 | Şamanizm / Doğa Ruhları | 40 | Empirizm / Deneyim ve Gözlem | 73 | Pozitif Ateizm / Bilimsel Netlik |
+| 8 | Zerdüştlük / Işık ve Karanlık | 41 | Romantik İdealizm / Ruhun Estetiği | 74 | Agnostik Teizm / Mütevazı İnanç |
+| 9 | Deizm / Akılcı Yaratılış | 42 | Kozmik İyimserlik / Evrimsel Bilinç | 75 | Agnostik Ateizm / Açık Fikirli Kuşku |
+| 10 | Panteizm / Kozmik Birlik | 43 | Faydacı Etik / Ortak İyilik | 76 | Fenomenoloji / Saf Deneyim Felsefesi |
+| 11 | Stoacılık / Rasyonel İrade | 44 | Derin Ekoloji / Biyosentrik Varlık | 77 | Yorumsamacılık (Hermenötik) / Anlam Sanatı |
+| 12 | Seküler Hümanizm | 45 | Klasik Materyalizm / Madde ve Hareket | 78 | Eleştirel Akılcılık / Sınanabilir Bilgi |
+| 13 | Gnostisizm / Gizli Bilgi | 46 | Bahailik / İnsanlığın Birliği | 79 | Erdem Etiği (Aristoteles) / Altın Orta |
+| 14 | Nihilizm / Kozmik Boşluk | 47 | Ortodoks Hristiyanlık / Kadim Ayin | 80 | Ödev Etiği (Kantçılık) / Evrensel İlke |
+| 15 | Absürdizm / Başkaldırı | 48 | Protestan Reformu / İman ve Birey | 81 | Kişiselcilik (Personalizm) / İnsan Onuru |
+| 16 | Transhümanizm | 49 | Kuakerizm / İçsel Işık ve Barış | 82 | Ubuntu Felsefesi / Biz Varız, Öyleyse Ben Varım |
+| 17 | LaVeyan Satanizm | 50 | Üniteryen Evrenselcilik / Açık İnanç | 83 | İkigai / Yaşam Amacı Sanatı |
+| 18 | Neo-Paganizm (Wicca) | 51 | Rastafaryanizm / Doğa ve Özgürlük | 84 | Wabi-Sabi / Kusurlu Güzellik |
+| 19 | Agnostisizm | 52 | Druidizm / Orman Bilgeliği | 85 | Minimalist Yaşam Felsefesi / Az Çoktur |
+| 20 | Sufizm / Evrensel Mistisizm | 53 | Asatru / Kuzey Onuru ve Kader | 86 | Ekolojik Hümanizm / Dünya Vatandaşlığı |
+| 21 | Varoluşçuluk / Radikal Özgürlük | 54 | Helenizm / Antik Yunan Panteonu | 87 | Süreç Felsefesi / Sürekli Oluş |
+| 22 | Sinik Felsefe / Yalın Doğallık | 55 | Kemetizm / Antik Mısır Dengesi (Ma'at) | 88 | Panpsişizm / Bilinçli Evren |
+| 23 | Epikürizm / Bahçe Felsefesi | 56 | Animizm / Her Şeyde Canlı Ruh | 89 | Simülasyon Hipotezi / Kodlanmış Gerçeklik |
+| 24 | Hermetizm / Zihinsel Simya | 57 | Mahayana Budizmi / Şefkat Yolu | 90 | Kozmizm / Yıldızlara Uzanan İnsan |
+| 25 | Şintoizm / Doğa Ruhlarının Uyumu | 58 | Theravada Budizmi / Arı Farkındalık | 91 | Ahlaki Görecelik / Çoklu Bakış Açısı |
+| 26 | İşrakilik / Nur Felsefesi | 59 | Vajrayana (Tibet Budizmi) / Bilinç Dönüşümü | 92 | Doğal Hukuk Felsefesi / Doğuştan Hak |
+| 27 | Alevi-Bektaşi Geleneği / İnsan-ı Kâmil | 60 | Advaita Vedanta / İkiliksiz Birlik | 93 | Toplum Sözleşmeciliği / Ortak Akıl |
+| 28 | Pragmatizm / Yaşamsal Eylem | 61 | Bhakti Yolu / Sevgiyle Adanış | 94 | Özgürlükçü Dayanışma / Otoritesiz Birlik |
+| 29 | Panenteizm / Diyalektik Kozmik Akıl | 62 | Mevlevilik / Sema ve Aşk Yolu | 95 | Komüniteryenizm / Kökler ve Topluluk |
+| 30 | Solipsizm / Bilinç Aynası | 63 | Melamilik / Gösterişsiz Gönül | 96 | Klasik Liberal İnsancıllık / Bireysel Özgürlük |
+| 31 | Zen Budizmi / Sessiz Farkındalık | 64 | Mutezile / Akıl ve Adalet Kelamı | 97 | Postmodern Çoğulculuk / Çok Sesli Dünya |
+| 32 | Konfüçyüsçülük / Toplumsal Erdem | 65 | Maturidilik / Akıl ve Nakil Dengesi | 98 | Hümanist Psikoloji / Kendini Gerçekleştirme |
+| 33 | Sihizm / Tek Gerçek ve Hizmet | 66 | Aşkıncılık (Transandantalizm) / Doğa ve Öz Güven | 99 | Holistik Denge Felsefesi / Beden, Zihin ve Doğa |
 ---
 
 ## 🛡️ Güvenlik ve Gizlilik Mimarisi
@@ -121,7 +137,8 @@ Her önemli geliştirme adımı GitHub üzerinde bir **değişim noktası (annot
 
 | Etiket (Tag) | Özet |
 | :--- | :--- |
-| **`v2.10.3-plain-turkish-copy-and-questions`** | Ana menü, test kartları, quiz ilerleme mesajları, sonuç başlıkları, Günün Sorusu (`DailyOracle`), ses doğrulama (`VoiceVerification`), Gölge Paradoksu (`shadow.ts`) ve 220 soru havuzundaki (`questions.ts`) karmaşık/akademik ifadeler herkesin ilk okuyuşta rahatça anlayacağı doğal ve sade Türkçeye çevrildi |
+| **`v3.0.0-99-philosophies-999-questions-999-dilemmas`** | Büyük içerik genişlemesi: Felsefe ve inanç kataloğu 45'ten **99 görüşe** (`backend/main.py` & `shadow.ts`), soru havuzu **999 benzersiz soruya** (`200+200+200+200+199`) ve hayati ikilem havuzu **999 benzersiz senaryoya** (`questions.ts`) çıkarıldı; arayüz ve `README.md` birebir senkronize edildi |
+| `v2.10.3-plain-turkish-copy-and-questions` | Ana menü, test kartları, quiz ilerleme mesajları, sonuç başlıkları, Günün Sorusu (`DailyOracle`), ses doğrulama (`VoiceVerification`), Gölge Paradoksu (`shadow.ts`) ve 220 soru havuzundaki (`questions.ts`) karmaşık/akademik ifadeler herkesin ilk okuyuşta rahatça anlayacağı doğal ve sade Türkçeye çevrildi |
 | `v2.10.2-mobile-text-overflow-and-turkish-typos` | Mobilde uzun kelimelerin buton/kart/ızgara sınırlarından taşması giderildi (5'li soru ölçeği, `minmax(min(...,100%),1fr)` ızgaralar, `overflow-wrap`, alt gezinme & yükselen rozetleri); 220 soru havuzu (`questions.ts`), Kör Nokta soruları (`shadow.ts`) ve günlük sözlerdeki Türkçe yazım ve kişi eki hataları düzeltildi |
 | `v2.10.1-stack-global-leaderboard-api` | Kozmos Stack v2.0 için güvenli global liderlik tablosu API'si (`StackScore` tablosu, `GET /api/stack/leaderboard`, `POST /api/stack/score`, rate-limit, süre/aralık doğrulaması, `extra="forbid"`, `https://coderuur.github.io` CORS izni) ve Kozmos'tan `getStackGameUrl` ile otomatik API/kullanıcı aktarımı eklendi |
 | `v2.10.0-smooth-transitions-motion-polish` | Site geneli akıcı geçiş animasyonları eklendi: yönlü soru geçişleri (`FadeSlideContent` ileri/geri kayma), sonuç ekranı `CountUpNumber` sayaç animasyonu, tüm modallar için otomatik GSAP giriş koreografisi (`MotionPolish`), kademeli yan portal kartları, Anonim Ağ adım geçişleri, dokunsal buton/kart tepkisi, yumuşak ilerleme çubuğu ve `prefers-reduced-motion` desteği |
@@ -194,10 +211,10 @@ PROJELER/
 │       ├── components/            # CoffeeFortuneModal, TarotCardModal, DreamAnalysisModal,
 │       │                          # ZodiacPhilosophyModal, ChatRoom, FriendsModal,
 │       │                          # PartialProfileCard, ModerationModal, RadarChart, ...
-│       └── lib/                   # questions.ts (220 soru), worldLocations.ts (41 ülke / 81 il),
+│       └── lib/                   # questions.ts (999 soru + 999 ikilem), worldLocations.ts (41 ülke / 81 il),
 │                                  # audio.ts (Kozmos Noktürn), api.ts, canvas.ts, dictionary.tsx
 ├── backend/                       # FastAPI Backend
-│   ├── main.py                    # REST & WebSocket API, 45 görüş kataloğu, güvenlik filtresi
+│   ├── main.py                    # REST & WebSocket API, 99 görüş kataloğu, güvenlik filtresi
 │   ├── models.py                  # SQLAlchemy tabloları (User, Friendship, AnonGroup, SafetyAlert, ...)
 │   ├── database.py                # Neon PostgreSQL / SQLite motoru
 │   ├── security.py                # Ses F0 doğrulama, token & güvenlik yardımcıları

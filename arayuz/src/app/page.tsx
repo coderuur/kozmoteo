@@ -1306,7 +1306,7 @@ export default function Home() {
               style={{ textAlign: 'center', color: '#ead29c', fontSize: 'clamp(1.75rem, 4.6vw, 2.4rem)', fontWeight: 500, marginBottom: '4px', letterSpacing: '0.8px', lineHeight: 1.15 }}
             />
             <p data-motion="reveal" style={{ textAlign: 'center', color: '#9e99a8', fontSize: 'clamp(13px, 3.2vw, 14px)', letterSpacing: '0.2px', maxWidth: '560px', margin: '0 auto 12px auto', lineHeight: '1.5', padding: '0 4px' }}>
-              {timeMood ? timeMood.subtitle : 'Sessiz kaldığında aklından geçenler seni nereye götürüyor? 45 felsefe ve inançtan hangisi sana en yakın, keşfet.'}
+              {timeMood ? timeMood.subtitle : 'Sessiz kaldığında aklından geçenler seni nereye götürüyor? 99 felsefe ve inançtan hangisi sana en yakın, keşfet.'}
             </p>
 
             {/* Etkileşimli Editoryal Günün Fragmanı */}
