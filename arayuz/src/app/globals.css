@@ -409,9 +409,66 @@ h3,
 
   .kozmo-header-actions button,
   .kozmo-header-left button {
-    padding: 6px 10px !important;
+    padding: 5px 8px !important;
+    font-size: 10.5px !important;
+    min-height: 34px;
+    max-width: 100%;
+  }
+
+  /* Mobilde uzun Türkçe kelimelerin kart/buton/modal sınırlarından taşmasını tamamen engelle */
+  .kozmo-page p,
+  .kozmo-page h1,
+  .kozmo-page h2,
+  .kozmo-page h3,
+  .kozmo-page h4,
+  .kozmo-page h5,
+  .kozmo-page span,
+  .kozmo-page label,
+  .kozmo-page li,
+  .kozmo-page blockquote,
+  [data-lenis-prevent] p,
+  [data-lenis-prevent] h1,
+  [data-lenis-prevent] h2,
+  [data-lenis-prevent] h3,
+  [data-lenis-prevent] h4,
+  [data-lenis-prevent] span,
+  [data-lenis-prevent] label {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .kozmo-test-card,
+  .kozmo-side-portal-card,
+  .kozmo-stepper-card,
+  .kozmo-result-card,
+  .kozmo-portal-copy,
+  .kozmo-portal-title,
+  .kozmo-portal-sub {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .kozmo-mobile-nav-btn {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .kozmo-mobile-nav-btn span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: clamp(9px, 2.5vw, 10.5px);
+  }
+
+  .kozmo-rising-pill-grid button {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 6px 4px !important;
     font-size: 11px !important;
-    min-height: 36px;
   }
 
   /* iOS Safari input/textarea odaklanınca istemsiz yakınlaştırmasını önle (16px kuralı) */
@@ -487,13 +544,19 @@ h3,
 
   .kozmo-scale-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 5px !important;
+    gap: 4px !important;
   }
 
   .kozmo-scale-grid button {
-    min-height: 46px;
-    padding: 8px 3px !important;
-    font-size: 11px !important;
+    min-width: 0 !important;
+    min-height: 48px;
+    padding: 7px 2px !important;
+    font-size: clamp(9px, 2.45vw, 11px) !important;
+    line-height: 1.2 !important;
+    overflow: hidden !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    hyphens: auto;
   }
 
   .kozmo-stepper-card {

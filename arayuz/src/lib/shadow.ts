@@ -169,8 +169,8 @@ const BLIND_SPOT_QUESTIONS: Record<number, { question: string; dimension: string
   0: [ // Tektanrıcılık
     { question: 'Evrende bilinçli bir düzenin matematiksel olarak olduğuna inanır mısın, yoksa salt kaos mu var?', dimension: 'Tektanrıcılık' },
     { question: 'Tanrı kavramı sana güven verir mi, yoksa özgürlüğünü kısıtlayan bir kural mı gibi gelir?', dimension: 'Tektanrıcılık' },
-    { question: 'Kainatın, tesadüfen değil de tasarlanmış olduğu fikri seni etkilemez mi?', dimension: 'Tektanrıcılık' },
-    { question: 'Hiç tanrıya dua ettikten sonra gerçekten dinlenildiğini hissetttin mi?', dimension: 'Tektanrıcılık' },
+    { question: 'Kâinatın, tesadüfen değil de tasarlanmış olduğu fikri seni etkilemez mi?', dimension: 'Tektanrıcılık' },
+    { question: "Hiç Tanrı'ya dua ettikten sonra gerçekten dinlenildiğini hissettin mi?", dimension: 'Tektanrıcılık' },
     { question: 'Eğer Tanrı yoksa, ahlak evrensel bir temele sahip olabilir mi?', dimension: 'Tektanrıcılık' },
   ],
   1: [ // Ritüelizm
@@ -178,10 +178,10 @@ const BLIND_SPOT_QUESTIONS: Record<number, { question: string; dimension: string
     { question: 'Toplu bir ibadet ya da kutlamada hiç kozmik bir bütünlük hissettin mi?', dimension: 'Ritüelizm' },
     { question: 'Bedensel bir ritüelin (oruç, meditasyon, secde) zihni değiştirdiğine inanıyor musun?', dimension: 'Ritüelizm' },
     { question: 'Neden bazı günler tüm rutinlerin çöktüğünde kendini eksik hissedersin?', dimension: 'Ritüelizm' },
-    { question: 'Kutsal sayılan bir mekana girdiğinde gerçekten farklı bir enerji hissediyor musun?', dimension: 'Ritüelizm' },
+    { question: 'Kutsal sayılan bir mekâna girdiğinde gerçekten farklı bir enerji hissediyor musun?', dimension: 'Ritüelizm' },
   ],
   2: [ // Ölüm Sonrası
-    { question: 'Öldükten sonra bilincinizin tamamen söneceğini düşünmek sizi nasıl hissettiriyor?', dimension: 'Ölüm Sonrası' },
+    { question: 'Öldükten sonra bilincinin tamamen söneceğini düşünmek seni nasıl hissettiriyor?', dimension: 'Ölüm Sonrası' },
     { question: 'Hiç yaşamının sanki daha önce de yaşanmış gibi geldiği bir an oldu mu?', dimension: 'Ölüm Sonrası' },
     { question: 'Ölümü düşündüğünde çoğunlukla korku mu, merak mı, yoksa huzur mu hissediyorsun?', dimension: 'Ölüm Sonrası' },
     { question: 'Kaybettiğin biriyle başka bir formda yeniden buluşacağına gerçekten inanıyor musun?', dimension: 'Ölüm Sonrası' },
@@ -195,8 +195,8 @@ const BLIND_SPOT_QUESTIONS: Record<number, { question: string; dimension: string
     { question: 'Dogmasız bir dünyada insanlar daha ahlaklı mı, daha kaotik mi olurdu?', dimension: 'Dogmatizm' },
   ],
   4: [ // Doğa/Panteizm
-    { question: 'Ormanın ortasında ya da deniz kenarında gerçekten "daha büyük bir şeyin parçası" hissettim mi?', dimension: 'Doğa/Panteizm' },
-    { question: 'Bir hayvanın gözüne bakınca, orada benimkiyle eşdeğer bir bilinç gördüm mü?', dimension: 'Doğa/Panteizm' },
+    { question: 'Ormanın ortasında ya da deniz kenarında gerçekten "daha büyük bir şeyin parçası" hissettin mi?', dimension: 'Doğa/Panteizm' },
+    { question: 'Bir hayvanın gözüne bakınca, orada seninkiyle eş değer bir bilinç gördün mü?', dimension: 'Doğa/Panteizm' },
     { question: 'Vücudundaki atomların yıldızlardan geldiği gerçeği seni nasıl etkiliyor?', dimension: 'Doğa/Panteizm' },
     { question: 'Tanrı doğanın kendisiyse, o zaman bir kütüphaneyi yıkmak bir günahtan daha büyük günah mı?', dimension: 'Doğa/Panteizm' },
     { question: 'Teknoloji mi doğaya en yakın olandır, yoksa doğa mı her şeyden önce gelir?', dimension: 'Doğa/Panteizm' },

@@ -170,7 +170,7 @@ export const BeliefDetailModal: React.FC<BeliefDetailModalProps> = ({ result, on
           )}
 
           {/* Başucu Kitapları & Kült Filmler */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>
             {/* Kitaplar */}
             {deepDive.books && deepDive.books.length > 0 && (
               <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.07)', borderRadius: '10px', padding: '16px' }}>

@@ -66,14 +66,14 @@ const PHILOSOPHY_FRAGMENTS = [
   { text: "Düşünmek zor iş, o yüzden çoğu insan yargılamayı seçer.", author: "Carl Jung" },
   { text: "Beni öldürmeyen acı değil, cevapsız bıraktığım sorular güçsüzleştirir.", author: "Friedrich Nietzsche" },
   { text: "Gerçeği arayanların dostu ol, gerçeği bulduğunu iddia edenlerden ise sakın.", author: "André Gide" },
-  { text: "İnsan başkalarının gözünde bir hikaye, kendi sessizliğinde ise bir sorudur.", author: "Jean-Paul Sartre" },
+  { text: "İnsan başkalarının gözünde bir hikâye, kendi sessizliğinde ise bir sorudur.", author: "Jean-Paul Sartre" },
   { text: "Otururken sadece otur, yürürken sadece yürü; zihni ikiye bölme.", author: "Zen Atasözü" },
   { text: "Dünya benim dışımda değil, bana bakan pencerenin şekline göre kurulur.", author: "Arthur Schopenhauer" },
   { text: "Güneşin önünden çekil de karanlık kendi gölgesini tanısın.", author: "Sinoplu Diyojen" },
   { text: "Mutluluk, dışarıdaki fırtınayı durdurmak değil; içerideki rıhtımı sağlam kurmaktır.", author: "Epiküros" },
   { text: "Söylenmeyen söz kalbin sahibi, söylenen söz ise kalbin misafiridir.", author: "Hacı Bektaş-ı Veli" },
   { text: "Merak ve şüphe ölmediği sürece insan zihni hep genç kalır.", author: "Bertrand Russell" },
-  { text: "Bilge kişi, fırtınayı suçlamak yerine yelkenini rüzgara göre ayarlar.", author: "Konfüçyüs" },
+  { text: "Bilge kişi, fırtınayı suçlamak yerine yelkenini rüzgâra göre ayarlar.", author: "Konfüçyüs" },
   { text: "Hakikat bir ayna değil, her insanın kendi yüzüyle karşılaştığı duru bir sudur.", author: "Hermann Hesse" },
   { text: "Acı geçicidir, ama acının sende açtığı derinlik ömür boyu kalır.", author: "Fyodor Dostoyevski" },
   { text: "Başka birinin izinden giden kendi yolunu hiç açamaz.", author: "Simone de Beauvoir" },
@@ -1564,7 +1564,7 @@ export default function Home() {
                   )}
 
                   {/* Başucu Kitapları ve Kült Filmler - Yan Yana 2 Kolon */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '20px' }}>
                     {/* Kitaplar */}
                     {deepDive.books && deepDive.books.length > 0 && (
                       <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.07)', borderRadius: '12px', padding: '18px' }}>
@@ -1834,7 +1834,7 @@ export default function Home() {
               </div>
 
               {showDeepLab && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', marginTop: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '10px', marginTop: '16px' }}>
                   <button
                     type="button"
                     onClick={() => setShowShadowSelf(true)}
@@ -2528,15 +2528,15 @@ export default function Home() {
                       }}
                       style={{ width: '100%', cursor: 'pointer', accentColor: '#D4AF37' }}
                     />
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginTop: '10px', fontSize: '12px', color: '#6b7280' }}>
-                      <span style={{ textAlign: 'left' }}>Hiç Katılmıyorum (-1)</span>
-                      <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px', textAlign: 'center' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '6px', marginTop: '10px', fontSize: 'clamp(10.5px, 2.8vw, 12px)', lineHeight: 1.25, color: '#6b7280' }}>
+                      <span style={{ textAlign: 'left', minWidth: 0 }}>Hiç Katılmıyorum (-1)</span>
+                      <span style={{ color: '#FFE699', fontWeight: 'bold', fontSize: '14px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {(() => {
                           const s = Math.round(((vector[currentStep] ?? 0.5) * 2 - 1) * 10) / 10;
                           return s > 0 ? `+${s}` : `${s}`;
                         })()}
                       </span>
-                      <span style={{ textAlign: 'right' }}>Tamamen Katılıyorum (+1)</span>
+                      <span style={{ textAlign: 'right', minWidth: 0 }}>Tamamen Katılıyorum (+1)</span>
                     </div>
                   </FadeSlideContent>
                 ) : (
@@ -2683,7 +2683,7 @@ export default function Home() {
                       }}
                       style={{ width: '100%', cursor: 'pointer', accentColor: '#D4AF37' }}
                     />
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginTop: '8px', fontSize: '12px', color: '#6b7280' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: 'clamp(10.5px, 2.8vw, 12px)', lineHeight: 1.25, color: '#6b7280' }}>
                       <span style={{ textAlign: 'left' }}>Hiç Katılmıyorum (-1)</span>
                       <span style={{ color: '#FFE699', textAlign: 'center' }}>
                         {(() => {
